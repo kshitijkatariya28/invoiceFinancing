@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FinanceRequestForm } from "@/components/forms/finance/FinanceRequestForm";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader } from "@/components/common/Loader";
+import { Loader } from "@/components/ui/Loader";
 import { toast } from "react-hot-toast";
 
 export default function FinanceRequestPage() {

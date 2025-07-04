@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { GovernanceProposalRead } from "@/schemas/governance";
 import { GovernanceService } from "@/services/governance.service";
-import { Loader } from "@/components/common/Loader";
+import { Loader } from "@/components/ui/Loader";
 import { toast } from "react-hot-toast";
 import Link from "next/link";
 

@@ -25,4 +25,6 @@ export interface InvoiceOut {
   description?: string;
   created_at: string;
   updated_at: string;
+  issue_date: Date;
+  invoice_number: string;
 }

@@ -16,8 +16,12 @@ const kycSchema = z.object({
 });
 
 type KYCFormInputs = z.infer<typeof kycSchema>;
+type KYCUploadFormProps = {
+  onSuccess?: () => void;
+};
 
-export default function KYCUploadForm() {
+
+export default function KYCUploadForm({onSuccess}: KYCUploadFormProps) {
   const {
     register,
     handleSubmit,

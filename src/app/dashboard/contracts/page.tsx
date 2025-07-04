@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ContractRead } from "@/schemas/contract";
 import { ContractService } from "@/services/contract.service";
-import { Loader } from "@/components/common/Loader";
+import { Loader } from "@/components/ui/Loader";
 import { toast } from "react-hot-toast";
 
 export default function ContractListPage() {

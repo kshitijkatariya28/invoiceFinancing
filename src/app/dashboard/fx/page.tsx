@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react';
 import { FxService } from '@/services/fx.service';
 import { FxFeeLedgerOut } from '@/schemas/fx';
-import { fxFeeLedgerSchema, FxFeeLedgerFormInput } from '@/schemas/fx';
-import { AutoForm } from '@/components/forms/AutoForm';
+import { fxFeeLedgerSchema, FxFeeLedgerCreate } from '@/schemas/fx';
+import { AutoForm } from '@/components/forms/fx/AutoForm';
 import { toast } from '@/components/ui/use-toast';
 
 export default function FxFeeLedgerPage() {
@@ -25,7 +25,7 @@ export default function FxFeeLedgerPage() {
     }
   };
 
-  const handleCreate = async (formData: FxFeeLedgerFormInput) => {
+  const handleCreate = async (formData: FxFeeLedgerCreate) => {
     try {
       const created = await FxService.createFxFeeLedger(formData);
       toast({ title: 'FX Ledger Created', description: `ID: ${created.id}` });
@@ -47,7 +47,7 @@ export default function FxFeeLedgerPage() {
     <div className="p-6 max-w-5xl mx-auto space-y-8">
       <div>
         <h1 className="text-2xl font-bold mb-2">Create FX Fee Ledger</h1>
-        <AutoForm<FxFeeLedgerFormInput>
+        <AutoForm<FxFeeLedgerCreate>
           schema={fxFeeLedgerSchema}
           onSubmit={handleCreate}
         />

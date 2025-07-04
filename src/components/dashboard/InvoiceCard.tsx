@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 interface InvoiceCardProps {
-  invoice: InvoiceOut;
+  invoice?: InvoiceOut;
   onClick?: () => void;
   className?: string;
 }
@@ -47,10 +47,10 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onClick, className }
       </div>
 
       <div className="text-sm text-gray-600 mb-1">
-        <span className="font-medium">Buyer:</span> {invoice.buyer_name || 'N/A'}
+        <span className="font-medium">Buyer:</span> {invoice.buyer_id || 'N/A'}
       </div>
       <div className="text-sm text-gray-600 mb-1">
-        <span className="font-medium">Supplier:</span> {invoice.supplier_name || 'N/A'}
+        <span className="font-medium">Supplier:</span> {invoice.supplier_id || 'N/A'}
       </div>
 
       <div className="text-sm text-gray-600 mb-2">

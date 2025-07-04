@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { ProposalForm } from "@/components/forms/governance/ProposalForm";
-import { Loader } from "@/components/common/Loader";
+import { Loader } from "@/components/ui/Loader";
 
 export default function SubmitProposalPage() {
   const router = useRouter();

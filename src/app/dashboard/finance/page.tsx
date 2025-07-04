@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader } from "@/components/common/Loader";
+import { Loader } from "@/components/ui/Loader";
 import { FinanceBidOut, TokenizedInvoicePoolOut } from "@/schemas/finance";
 import { FinanceService } from "@/services/finance.service";
 import { toast } from "react-hot-toast";

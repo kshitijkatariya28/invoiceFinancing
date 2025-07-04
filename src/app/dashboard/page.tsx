@@ -15,12 +15,12 @@ import NotificationCard from '@/components/dashboard/NotificationCard';
 import PaymentDetails from '@/components/dashboard/PaymentDetails';
 
 export default function DashboardPage() {
-  const { user, loading, refreshUser } = useAuth();
+  const { user, loading, refresh } = useAuth();
   const router = useRouter();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    refreshUser();
+    refresh();
     setReady(true);
   }, []);
 
@@ -47,12 +47,12 @@ export default function DashboardPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="space-y-4">
-            <ContractCard />
-            <InvoiceCard />
+            <ContractCard/>
+            <InvoiceCard/>
           </div>
 
           <div className="space-y-4">
-            <DisputeCard />
+            <DisputeCard dispute={undefined}/>
             <NotificationCard />
             <PaymentDetails />
           </div>

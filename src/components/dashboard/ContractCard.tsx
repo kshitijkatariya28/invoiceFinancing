@@ -1,13 +1,13 @@
 'use client';
 
 import React from 'react';
-import { ContractOut } from '@/schemas/contracts';
+import { ContractOut } from '@/schemas/contract';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 interface ContractCardProps {
-  contract: ContractOut;
+  contract?: ContractOut;
   onClick?: () => void;
   className?: string;
 }

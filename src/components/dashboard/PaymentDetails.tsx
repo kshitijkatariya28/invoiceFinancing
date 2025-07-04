@@ -6,7 +6,7 @@ import { BanknoteIcon, CalendarIcon, InfoIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface PaymentDetailsProps {
-  payment: {
+  payment?: {
     id: string;
     invoice_id: string;
     amount: number;

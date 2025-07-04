@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { GovernanceProposalRead, GovernanceVoteCreate } from "@/schemas/governance";
 import { GovernanceService } from "@/services/governance.service";
 import { toast } from "react-hot-toast";
-import { Loader } from "@/components/common/Loader";
+import { Loader } from "@/components/ui/Loader";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function GovernanceProposalPage() {

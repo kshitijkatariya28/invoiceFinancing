@@ -7,19 +7,19 @@ import { useAuth } from '@/hooks/useAuth';
 import { Loader } from '@/components/ui/Loader';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import Header from '@/components/layout/Header';
-import Sidebar from '@/components/layout/Sidebar';
+import {Sidebar} from '@/components/ui/sidebar';
 
 interface DashboardLayoutProps {
   children: ReactNode;
 }
 
 const DashboardLayout = ({ children }: DashboardLayoutProps) => {
-  const { user, loading, refreshUser } = useAuth();
+  const { user, loading, refresh } = useAuth();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    refreshUser(); // Ensure fresh data
+    refresh(); // Ensure fresh data
     setMounted(true);
   }, []);
 

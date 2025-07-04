@@ -24,3 +24,14 @@ export interface ContractRead {
   created_at: string;
   updated_at: string;
 }
+
+export interface ContractOut{
+
+  title: string;
+  status: string;
+  description: string;
+  created_at: Date;
+  updated_at: Date;
+  expiry_date: Date;
+
+}

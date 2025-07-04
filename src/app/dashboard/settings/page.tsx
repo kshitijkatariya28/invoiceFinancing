@@ -6,7 +6,7 @@ import { toast } from 'react-hot-toast';
 
 import { UserService } from '@/services/user.service';
 import { UserOut } from '@/schemas/user';
-import Spinner from '@/components/ui/Spinner';
+import {Loader} from '@/components/ui/Loader';
 import UserSettingsForm from '@/components/forms/user/UserSettingsForm';
 
 export default function SettingsPage() {
@@ -34,10 +34,10 @@ export default function SettingsPage() {
 
       {loading ? (
         <div className="flex justify-center py-10">
-          <Spinner size="lg" />
+          <Loader size="lg" />
         </div>
       ) : user ? (
-        <Suspense fallback={<Spinner />}>
+        <Suspense fallback={<Loader />}>
           <UserSettingsForm />
         </Suspense>
       ) : (

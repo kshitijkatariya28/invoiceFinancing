@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { FinanceBidOut } from "@/schemas/finance";
 import { FinanceService } from "@/services/finance.service";
-import { Loader } from "@/components/common/Loader";
+import { Loader } from "@/components/ui/Loader";
 import { toast } from "react-hot-toast";
 
 export default function BidListPage() {

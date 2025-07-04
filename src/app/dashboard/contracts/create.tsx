@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { ContractForm } from "@/components/forms/contract/ContractForm";
-import { Loader } from "@/components/common/Loader";
+import { Loader } from "@/components/ui/Loader";
 
 export default function CreateContractPage() {
   const router = useRouter();

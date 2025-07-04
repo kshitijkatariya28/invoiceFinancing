@@ -7,7 +7,7 @@ import { NotificationOut } from '@/schemas/notification';
 import { cn } from '@/lib/utils';
 
 interface NotificationCardProps {
-  notification: NotificationOut;
+  notification?: NotificationOut;
   onClick?: () => void;
   className?: string;
 }

@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 interface DisputeCardProps {
-  dispute: DisputeOut;
+  dispute?: DisputeOut;
   onClick?: () => void;
   className?: string;
 }

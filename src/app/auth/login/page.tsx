@@ -10,7 +10,7 @@ import { AuthService } from '@/services/auth.service';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Loader } from '@/components/ui/Loader';
-import { setToken } from '@/lib/authHelpers';
+import { setTokens } from '@/lib/authHelpers';
 import { useAuth } from '@/hooks/useAuth';
 
 const LoginSchema = z.object({
@@ -22,7 +22,7 @@ type LoginForm = z.infer<typeof LoginSchema>;
 
 export default function LoginPage() {
   const router = useRouter();
-  const { refreshUser } = useAuth();
+  const { refresh } = useAuth();
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -40,8 +40,8 @@ export default function LoginPage() {
     setErrorMsg(null);
     try {
       const response = await AuthService.loginUser(data);
-      await setToken(response.access_token, response.refresh_token);
-      await refreshUser(); // update context
+      await setTokens(response.access_token, response.refresh_token);
+      await refresh(); // update context
       router.push('/dashboard');
     } catch (error: any) {
       setErrorMsg(error?.message || 'Invalid credentials');
@@ -55,21 +55,31 @@ export default function LoginPage() {
       <h1 className="text-2xl font-semibold mb-4 text-center">Login</h1>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <Input
-          label="Email"
-          type="email"
-          placeholder="you@example.com"
-          {...register('email')}
-          error={errors.email?.message}
-        />
+       <div className="space-y-1">
+  <Input
+    type="email"
+    placeholder="Enter your email"
+    aria-invalid={!!errors.email}
+    {...register('email')}
+  />
+  {errors.email?.message && (
+    <p className="text-sm text-red-600 dark:text-red-400">{errors.email.message}</p>
+  )}
+</div>
 
-        <Input
-          label="Password"
-          type="password"
-          placeholder="••••••••"
-          {...register('password')}
-          error={errors.password?.message}
-        />
+
+        <div className="space-y-1">
+  <Input
+    type="password"
+    placeholder="Enter your Password"
+    aria-invalid={!!errors.email}
+    {...register('password')}
+  />
+  {errors.email?.message && (
+    <p className="text-sm text-red-600 dark:text-red-400">{errors.password?.message}</p>
+  )}
+</div>
+
 
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? <Loader size="sm" /> : 'Login'}

@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { UserOut } from '@/schemas/user';
 import { UserService } from '@/services/user.service';
 import { useRouter } from 'next/navigation';
-import * as SecureStore from 'expo-secure-store'; // For React Native
+// import * as SecureStore from 'expo-secure-store'; // For React Native
 // If using web, fallback to localStorage
 
 const ACCESS_TOKEN_KEY = 'access_token';
@@ -16,7 +16,8 @@ export const useAuth = () => {
   // Load token from storage
   const getToken = async (): Promise<string | null> => {
     try {
-      const token = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+      // const token = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+      const token = await localStorage.getItemAsync(ACCESS_TOKEN_KEY);
       return token;
     } catch (err) {
       console.error('[useAuth] Failed to retrieve token:', err);
@@ -27,7 +28,7 @@ export const useAuth = () => {
   // Save token
   const setToken = async (token: string) => {
     try {
-      await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token);
+      await localStorage.setItemAsync(ACCESS_TOKEN_KEY, token);
     } catch (err) {
       console.error('[useAuth] Failed to save token:', err);
     }
@@ -36,7 +37,7 @@ export const useAuth = () => {
   // Remove token
   const clearToken = async () => {
     try {
-      await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
+      await localStorage.deleteItemAsync(ACCESS_TOKEN_KEY);
     } catch (err) {
       console.error('[useAuth] Failed to clear token:', err);
     }

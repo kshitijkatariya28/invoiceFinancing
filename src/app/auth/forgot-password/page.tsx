@@ -48,13 +48,18 @@ export default function ForgotPasswordPage() {
       <h1 className="text-2xl font-semibold mb-4 text-center">Forgot Password</h1>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <Input
-          label="Email Address"
-          type="email"
-          placeholder="Enter your email"
-          {...register('email')}
-          error={errors.email?.message}
-        />
+        <div className="space-y-1">
+          <Input
+            type="email"
+            placeholder="Enter your email"
+            aria-invalid={!!errors.email}
+            {...register('email')}
+          />
+          {errors.email?.message && (
+            <p className="text-sm text-red-600 dark:text-red-400">{errors.email.message}</p>
+          )}
+        </div>
+
 
         <Button type="submit" disabled={loading} className="w-full">
           {loading ? <Loader size="sm" /> : 'Send Reset Link'}

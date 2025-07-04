@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { AuthService } from '@/services/auth.service';
-import { setToken } from '@/lib/authHelpers';
+import { setTokens } from '@/lib/authHelpers';
 import { useAuth } from '@/hooks/useAuth';
 
 import { Input } from '@/components/ui/Input';
@@ -33,7 +33,7 @@ type SignupForm = z.infer<typeof SignupSchema>;
 
 export default function SignupPage() {
   const router = useRouter();
-  const { refreshUser } = useAuth();
+  const { refresh } = useAuth();
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -52,8 +52,8 @@ export default function SignupPage() {
 
     try {
       const response = await AuthService.registerUser(data);
-      await setToken(response.access_token, response.refresh_token);
-      await refreshUser();
+      await setTokens(response.access_token, response.refresh_token);
+      await refresh();
       router.push('/dashboard');
     } catch (error: any) {
       setErrorMsg(error?.message || 'Signup failed. Please try again.');
@@ -67,59 +67,91 @@ export default function SignupPage() {
       <h1 className="text-2xl font-semibold mb-4 text-center">Create Account</h1>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <Input
-          label="Full Name"
-          placeholder="Jane Doe"
-          {...register('full_name')}
-        />
+  <div>
+    <Input
+      type="text"
+      placeholder="Enter Your Full Name"
+      {...register('full_name')}
+    />
+    {errors.full_name && (
+      <p className="text-sm text-red-600 mt-1">{errors.full_name.message}</p>
+    )}
+  </div>
 
-        <Input
-          label="Email"
-          type="email"
-          placeholder="jane@example.com"
-          {...register('email')}
-          error={errors.email?.message}
-        />
+  <div>
+    <Input
+      type="email"
+      placeholder="Enter Your Email"
+      {...register('email')}
+    />
+    {errors.email && (
+      <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
+    )}
+  </div>
 
-        <Input
-          label="Mobile Number"
-          placeholder="+91XXXXXXXXXX"
-          {...register('mobile_number')}
-          error={errors.mobile_number?.message}
-        />
+  <div>
+    <Input
+      placeholder="Enter Your Mobile Number"
+      {...register('mobile_number')}
+    />
+    {errors.mobile_number && (
+      <p className="text-sm text-red-600 mt-1">{errors.mobile_number.message}</p>
+    )}
+  </div>
 
-        <Input
-          label="Country Code"
-          placeholder="IN / +91"
-          {...register('country_code')}
-        />
+  <div>
+    <Input
+      placeholder="IN / +91"
+      {...register('country_code')}
+    />
+    {errors.country_code && (
+      <p className="text-sm text-red-600 mt-1">{errors.country_code.message}</p>
+    )}
+  </div>
 
-        <Input
-          label="Referral Code"
-          placeholder="Optional"
-          {...register('referral_code')}
-        />
+  <div>
+    <Input
+      placeholder="Optional"
+      {...register('referral_code')}
+    />
+    {errors.referral_code && (
+      <p className="text-sm text-red-600 mt-1">{errors.referral_code.message}</p>
+    )}
+  </div>
 
-        <Input
-          label="Password"
-          type="password"
-          placeholder="••••••••"
-          {...register('password')}
-          error={errors.password?.message}
-        />
+  <div>
+    <Input
+      type="password"
+      placeholder="Enter Your Password"
+      {...register('password')}
+    />
+    {errors.password && (
+      <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>
+    )}
+  </div>
 
-        <Input
-          label="Confirm Password"
-          type="password"
-          placeholder="••••••••"
-          {...register('confirm_password')}
-          error={errors.confirm_password?.message}
-        />
+  <div>
+    <Input
+      type="password"
+      placeholder="Enter Confirm Password"
+      {...register('confirm_password')}
+    />
+    {errors.confirm_password && (
+      <p className="text-sm text-red-600 mt-1">{errors.confirm_password.message}</p>
+    )}
+  </div>
 
-        <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? <Loader size="sm" /> : 'Sign Up'}
-        </Button>
-      </form>
+  <Button type="submit" className="w-full" disabled={loading}>
+    {loading ? <Loader size="sm" /> : 'Sign Up'}
+  </Button>
+</form>
+
 
       {errorMsg && (
         <p className="text-red-600 dark:text-red-400 text-center mt-4 text-sm">
+          {errorMsg}
+        </p>
+      )}
+    </div>
+  );
+}

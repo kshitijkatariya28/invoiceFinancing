@@ -1,0 +1,96 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useContext, useState } from 'react';
+import { AuthContext } from '@/context/AuthContext';
+import { FaBars, FaUserCircle } from 'react-icons/fa';
+import { BiLogOut } from 'react-icons/bi';
+import { toast } from 'react-hot-toast';
+
+const Header = () => {
+  const router = useRouter();
+  const { user, logout } = useContext(AuthContext);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast.success('Logged out successfully');
+      router.push('/login');
+    } catch (err: any) {
+      console.error('[Header] Logout failed:', err);
+      toast.error(err.message || 'Logout failed');
+    }
+  };
+
+  return (
+    <header className="bg-gradient-to-r from-purple-700 via-blue-600 to-purple-700 text-white shadow-md">
+      <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+        {/* Logo / Brand */}
+        <Link href="/" className="text-2xl font-bold">
+          JumboFinance
+        </Link>
+
+        {/* Desktop Nav */}
+        <nav className="hidden md:flex space-x-6 text-sm items-center">
+          <Link href="/dashboard/invoices" className="hover:underline">Invoices</Link>
+          <Link href="/dashboard/finance" className="hover:underline">Finance</Link>
+          <Link href="/dashboard/governance" className="hover:underline">Governance</Link>
+          <Link href="/dashboard/support" className="hover:underline">Support</Link>
+          {user?.role === 'admin' && (
+            <Link href="/dashboard/admin" className="hover:underline">Admin</Link>
+          )}
+          {user ? (
+            <button
+              onClick={handleLogout}
+              className="flex items-center space-x-1 hover:text-gray-300"
+            >
+              <BiLogOut />
+              <span>Logout</span>
+            </button>
+          ) : (
+            <Link href="/login" className="hover:underline">Login</Link>
+          )}
+        </nav>
+
+        {/* Mobile Menu Button */}
+        <button
+          className="md:hidden text-white text-xl"
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+        >
+          <FaBars />
+        </button>
+      </div>
+
+      {/* Mobile Menu */}
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-purple-800 px-4 pb-4 text-sm space-y-2">
+          <Link href="/dashboard/invoices" onClick={() => setMobileMenuOpen(false)}>Invoices</Link>
+          <Link href="/dashboard/finance" onClick={() => setMobileMenuOpen(false)}>Finance</Link>
+          <Link href="/dashboard/governance" onClick={() => setMobileMenuOpen(false)}>Governance</Link>
+          <Link href="/dashboard/support" onClick={() => setMobileMenuOpen(false)}>Support</Link>
+          {user?.role === 'admin' && (
+            <Link href="/dashboard/admin" onClick={() => setMobileMenuOpen(false)}>Admin</Link>
+          )}
+          {user ? (
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                handleLogout();
+              }}
+              className="flex items-center space-x-1 text-left w-full text-white"
+            >
+              <BiLogOut />
+              <span>Logout</span>
+            </button>
+          ) : (
+            <Link href="/login" onClick={() => setMobileMenuOpen(false)}>Login</Link>
+          )}
+        </div>
+      )}
+    </header>
+  );
+};
+
+export default Header;

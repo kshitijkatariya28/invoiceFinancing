@@ -1,0 +1,119 @@
+// src/services/finance.service.ts
+
+import axios from 'axios';
+import {
+  FinanceBidCreate,
+  FinanceBidUpdate,
+  FinanceBidOut,
+  TokenizedInvoicePoolCreate,
+  TokenizedInvoicePoolUpdate,
+  TokenizedInvoicePoolOut,
+} from '@/schemas/finance';
+
+const BASE_URL = '/api/v1/finance';
+
+export class FinanceService {
+  // -------------------------------
+  // Finance Bids
+  // -------------------------------
+
+  static async createFinanceBid(payload: FinanceBidCreate): Promise<FinanceBidOut> {
+    try {
+      const response = await axios.post(`${BASE_URL}/bids`, payload);
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] Create bid failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to create finance bid');
+    }
+  }
+
+  static async getFinanceBidById(bidId: string): Promise<FinanceBidOut> {
+    try {
+      const response = await axios.get(`${BASE_URL}/bids/${bidId}`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`[FinanceService] Get bid ${bidId} failed:`, error);
+      throw new Error(error?.response?.data?.detail || 'Failed to fetch finance bid');
+    }
+  }
+
+  static async listFinanceBids(params?: {
+    invoice_id?: string;
+    financier_id?: string;
+    status?: string;
+  }): Promise<FinanceBidOut[]> {
+    try {
+      const response = await axios.get(`${BASE_URL}/bids`, { params });
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] List bids failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to list finance bids');
+    }
+  }
+
+  static async updateFinanceBid(
+    bidId: string,
+    payload: FinanceBidUpdate
+  ): Promise<FinanceBidOut> {
+    try {
+      const response = await axios.patch(`${BASE_URL}/bids/${bidId}`, payload);
+      return response.data;
+    } catch (error: any) {
+      console.error(`[FinanceService] Update bid ${bidId} failed:`, error);
+      throw new Error(error?.response?.data?.detail || 'Failed to update finance bid');
+    }
+  }
+
+  // -------------------------------
+  // Tokenized Invoice Pools
+  // -------------------------------
+
+  static async createTokenizedInvoicePool(
+    payload: TokenizedInvoicePoolCreate
+  ): Promise<TokenizedInvoicePoolOut> {
+    try {
+      const response = await axios.post(`${BASE_URL}/token-pools`, payload);
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] Create tokenized pool failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to create tokenized pool');
+    }
+  }
+
+  static async getTokenizedInvoicePoolById(poolId: string): Promise<TokenizedInvoicePoolOut> {
+    try {
+      const response = await axios.get(`${BASE_URL}/token-pools/${poolId}`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`[FinanceService] Get token pool ${poolId} failed:`, error);
+      throw new Error(error?.response?.data?.detail || 'Failed to fetch tokenized invoice pool');
+    }
+  }
+
+  static async listTokenizedInvoicePools(params?: {
+    invoice_id?: string;
+    listed_by?: string;
+    status?: string;
+  }): Promise<TokenizedInvoicePoolOut[]> {
+    try {
+      const response = await axios.get(`${BASE_URL}/token-pools`, { params });
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] List tokenized pools failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to list tokenized invoice pools');
+    }
+  }
+
+  static async updateTokenizedInvoicePool(
+    poolId: string,
+    payload: TokenizedInvoicePoolUpdate
+  ): Promise<TokenizedInvoicePoolOut> {
+    try {
+      const response = await axios.patch(`${BASE_URL}/token-pools/${poolId}`, payload);
+      return response.data;
+    } catch (error: any) {
+      console.error(`[FinanceService] Update token pool ${poolId} failed:`, error);
+      throw new Error(error?.response?.data?.detail || 'Failed to update tokenized invoice pool');
+    }
+  }
+}

@@ -1,0 +1,109 @@
+// src/services/invoice.service.ts
+
+import axios from 'axios';
+import {
+  InvoiceCreate,
+  InvoiceUpdate,
+  InvoiceOut,
+} from '@/schemas/invoice';
+
+const BASE_URL = '/api/v1/invoices';
+
+export class InvoiceService {
+  // Create invoice (supplier only)
+  static async createInvoice(payload: InvoiceCreate): Promise<InvoiceOut> {
+    try {
+      const response = await axios.post(BASE_URL, payload);
+      return response.data;
+    } catch (error: any) {
+      console.error('[InvoiceService] Create invoice failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to create invoice');
+    }
+  }
+
+  // Get invoice by ID
+  static async getInvoiceById(invoiceId: string): Promise<InvoiceOut> {
+    try {
+      const response = await axios.get(`${BASE_URL}/${invoiceId}`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`[InvoiceService] Get invoice ${invoiceId} failed:`, error);
+      throw new Error(error?.response?.data?.detail || 'Failed to fetch invoice');
+    }
+  }
+
+  // List invoices with optional filters
+  static async listInvoices(params?: {
+    supplier_id?: string;
+    buyer_id?: string;
+    status?: string;
+  }): Promise<InvoiceOut[]> {
+    try {
+      const response = await axios.get(BASE_URL, { params });
+      return response.data;
+    } catch (error: any) {
+      console.error('[InvoiceService] List invoices failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to list invoices');
+    }
+  }
+
+  // Update invoice (supplier or admin)
+  static async updateInvoice(
+    invoiceId: string,
+    payload: InvoiceUpdate
+  ): Promise<InvoiceOut> {
+    try {
+      const response = await axios.put(`${BASE_URL}/${invoiceId}`, payload);
+      return response.data;
+    } catch (error: any) {
+      console.error(`[InvoiceService] Update invoice ${invoiceId} failed:`, error);
+      throw new Error(error?.response?.data?.detail || 'Failed to update invoice');
+    }
+  }
+
+  // Delete invoice (admin only)
+  static async deleteInvoice(invoiceId: string): Promise<void> {
+    try {
+      await axios.delete(`${BASE_URL}/${invoiceId}`);
+    } catch (error: any) {
+      console.error(`[InvoiceService] Delete invoice ${invoiceId} failed:`, error);
+      throw new Error(error?.response?.data?.detail || 'Failed to delete invoice');
+    }
+  }
+
+  // Transition invoice status (submit, confirm, mark-paid)
+  static async transitionStatus(
+    invoiceId: string,
+    action: 'submit' | 'confirm' | 'mark-paid'
+  ): Promise<InvoiceOut> {
+    try {
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`[InvoiceService] ${action} invoice ${invoiceId} failed:`, error);
+      throw new Error(error?.response?.data?.detail || `Failed to ${action} invoice`);
+    }
+  }
+
+  // Tokenize invoice (supplier)
+  static async tokenizeInvoice(invoiceId: string): Promise<InvoiceOut> {
+    try {
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/tokenize`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`[InvoiceService] Tokenize invoice ${invoiceId} failed:`, error);
+      throw new Error(error?.response?.data?.detail || 'Failed to tokenize invoice');
+    }
+  }
+
+  // Mark invoice as funded (financier)
+  static async markInvoiceFunded(invoiceId: string): Promise<InvoiceOut> {
+    try {
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/mark-funded`);
+      return response.data;
+    } catch (error: any) {
+      console.error(`[InvoiceService] Mark invoice ${invoiceId} as funded failed:`, error);
+      throw new Error(error?.response?.data?.detail || 'Failed to mark invoice as funded');
+    }
+  }
+}

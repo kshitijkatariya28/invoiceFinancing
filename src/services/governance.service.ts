@@ -1,0 +1,57 @@
+// src/services/governance.service.ts
+
+import axios from 'axios';
+import {
+  GovernanceProposalCreate,
+  GovernanceProposalRead,
+  GovernanceVoteCreate,
+  GovernanceVoteRead,
+} from '@/schemas/governance';
+
+const BASE_URL = '/api/v1/governance';
+
+export class GovernanceService {
+  /**
+   * Create a new governance proposal
+   */
+  static async createProposal(
+    payload: GovernanceProposalCreate
+  ): Promise<GovernanceProposalRead> {
+    try {
+      const response = await axios.post(`${BASE_URL}/proposal`, payload);
+      return response.data;
+    } catch (error: any) {
+      console.error('[GovernanceService] Failed to create proposal:', error);
+      const message = error?.response?.data?.detail || 'Proposal creation failed';
+      throw new Error(message);
+    }
+  }
+
+  /**
+   * List all governance proposals
+   */
+  static async listProposals(): Promise<GovernanceProposalRead[]> {
+    try {
+      const response = await axios.get(`${BASE_URL}/proposals`);
+      return response.data;
+    } catch (error: any) {
+      console.error('[GovernanceService] Failed to list proposals:', error);
+      const message = error?.response?.data?.detail || 'Failed to fetch proposals';
+      throw new Error(message);
+    }
+  }
+
+  /**
+   * Cast a governance vote
+   */
+  static async castVote(payload: GovernanceVoteCreate): Promise<GovernanceVoteRead> {
+    try {
+      const response = await axios.post(`${BASE_URL}/vote`, payload);
+      return response.data;
+    } catch (error: any) {
+      console.error('[GovernanceService] Failed to cast vote:', error);
+      const message = error?.response?.data?.detail || 'Failed to cast vote';
+      throw new Error(message);
+    }
+  }
+}

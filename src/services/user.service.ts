@@ -1,0 +1,98 @@
+// src/services/user.service.ts
+
+import axios from 'axios';
+import {
+  UserOut,
+  UserUpdate,
+  PasswordResetRequest,
+  PasswordResetSubmit,
+} from '@/schemas/user';
+import {
+  UserLimitCreate,
+  UserLimitUpdate,
+  UserLimitRead,
+} from '@/schemas/limits';
+
+const BASE_URL = '/api/v1/user';
+
+export class UserService {
+  static async getProfile(): Promise<UserOut> {
+    try {
+      const response = await axios.get(`${BASE_URL}/me`);
+      return response.data;
+    } catch (error) {
+      console.error('[UserService] Failed to fetch profile:', error);
+      throw new Error('Unable to fetch profile');
+    }
+  }
+
+  static async updateProfile(payload: UserUpdate): Promise<UserOut> {
+    try {
+      const response = await axios.put(`${BASE_URL}/me`, payload);
+      return response.data;
+    } catch (error) {
+      console.error('[UserService] Failed to update profile:', error);
+      throw new Error('Failed to update profile');
+    }
+  }
+
+  static async requestPasswordReset(payload: PasswordResetRequest): Promise<{ message: string }> {
+    try {
+      const response = await axios.post(`${BASE_URL}/password-reset/request`, payload);
+      return response.data;
+    } catch (error) {
+      console.error('[UserService] Failed to request password reset:', error);
+      throw new Error('Failed to request password reset');
+    }
+  }
+
+  static async submitPasswordReset(payload: PasswordResetSubmit): Promise<{ message: string }> {
+    try {
+      const response = await axios.post(`${BASE_URL}/password-reset/submit`, payload);
+      return response.data;
+    } catch (error) {
+      console.error('[UserService] Failed to submit password reset:', error);
+      throw new Error('Failed to reset password');
+    }
+  }
+
+  static async getKYCStatus(): Promise<{ kyc_status: string }> {
+    try {
+      const response = await axios.get(`${BASE_URL}/kyc-status`);
+      return response.data;
+    } catch (error) {
+      console.error('[UserService] Failed to get KYC status:', error);
+      throw new Error('Unable to retrieve KYC status');
+    }
+  }
+
+  static async getUserLimits(): Promise<UserLimitRead[]> {
+    try {
+      const response = await axios.get(`${BASE_URL}/limits`);
+      return response.data;
+    } catch (error) {
+      console.error('[UserService] Failed to fetch user limits:', error);
+      throw new Error('Unable to fetch user limits');
+    }
+  }
+
+  static async createUserLimit(payload: UserLimitCreate): Promise<UserLimitRead> {
+    try {
+      const response = await axios.post(`${BASE_URL}/limits`, payload);
+      return response.data;
+    } catch (error) {
+      console.error('[UserService] Failed to create user limit:', error);
+      throw new Error('Unable to create user limit');
+    }
+  }
+
+  static async updateUserLimit(limitId: string, payload: UserLimitUpdate): Promise<UserLimitRead> {
+    try {
+      const response = await axios.put(`${BASE_URL}/limits/${limitId}`, payload);
+      return response.data;
+    } catch (error) {
+      console.error(`[UserService] Failed to update user limit ${limitId}:`, error);
+      throw new Error('Unable to update user limit');
+    }
+  }
+}

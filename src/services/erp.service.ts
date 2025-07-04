@@ -5,11 +5,12 @@ import {
   ERPInvoiceLinkCreate,
   ERPInvoiceLinkUpdate,
   ERPInvoiceLinkOut,
+  ErpIntegrationOut,
 } from '@/schemas/erp';
 
 const BASE_URL = '/api/v1/erp';
 
-export class ERPService {
+export class ErpService {
   /**
    * Push an invoice from ERP via webhook.
    */
@@ -39,4 +40,18 @@ export class ERPService {
       throw new Error(message);
     }
   }
+
+
+
+  static async listIntegrations(): Promise<ErpIntegrationOut[]> {
+    try {
+      const response = await axios.get(`${BASE_URL}/integrations`);
+      return response.data;
+    } catch (error) {
+      console.error('[ErpService] Failed to fetch integrations:', error);
+      throw new Error('Failed to load ERP integrations');
+    }
+  }
 }
+
+

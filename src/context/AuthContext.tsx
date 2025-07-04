@@ -15,7 +15,7 @@ import {
   OTPLoginRequest,
   Web3LoginRequest,
   TokenResponse,
-} from '@/types/auth';
+} from '@/schemas/auth';
 import { UserOut } from '@/schemas/user';
 import { AuthService } from '@/services/auth.service';
 import { UserService } from '@/services/user.service';
@@ -104,7 +104,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setError(null);
       setLoading(true);
       const res: TokenResponse = await AuthService.loginUser(payload);
-      storeTokens(res.token, res.refresh_token);
+      storeTokens(res.access_token, res.refresh_token);
       await fetchUser();
       router.push('/dashboard');
     } catch (err: any) {
@@ -120,7 +120,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setError(null);
       setLoading(true);
       const res: TokenResponse = await AuthService.loginWithOtp(payload);
-      storeTokens(res.token, res.refresh_token);
+      storeTokens(res.access_token, res.refresh_token);
       await fetchUser();
       router.push('/dashboard');
     } catch (err: any) {
@@ -136,7 +136,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setError(null);
       setLoading(true);
       const res: TokenResponse = await AuthService.loginWithWeb3(payload);
-      storeTokens(res.token, res.refresh_token);
+      storeTokens(res.access_token, res.refresh_token);
       await fetchUser();
       router.push('/dashboard');
     } catch (err: any) {

@@ -5,6 +5,7 @@ import Header from '@/components/layout/Header';
 import { AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import '@/styles/globals.css';
+import { Toaster } from 'react-hot-toast';
 
 export const metadata: Metadata = {
   title: 'Admin Dashboard | Invoice Financing',
@@ -23,6 +24,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <main className="flex-1 min-w-0 bg-white dark:bg-gray-950">
                 <Header />
                 <div className="px-6 py-6 max-w-screen-2xl mx-auto">
+
+                  <Toaster/>
                   {children}
                 </div>
               </main>

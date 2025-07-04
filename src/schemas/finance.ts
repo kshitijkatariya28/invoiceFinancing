@@ -56,3 +56,12 @@ export interface TokenizedInvoicePoolOut {
   created_at: string;
   updated_at: string;
 }
+
+export interface FinanceRequestOut {
+  id: string;
+  invoice_id: string;
+  user_id: string;
+  amount_requested: number;
+  status: 'pending' | 'approved' | 'rejected' | string;
+  created_at: string; // ISO format
+}

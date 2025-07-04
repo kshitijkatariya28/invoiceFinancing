@@ -22,3 +22,13 @@ export interface AdminUserRead {
   created_at: string;
   updated_at: string;
 }
+
+export interface AdminDashboardMetrics {
+  total_users: number;
+  pending_kyc: number;
+  active_contracts: number;
+  total_volume: number;
+  disputes_open: number;
+  failed_transactions: number;
+}
+

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { DisputeOut } from '@/schemas/dispute';
 import { DisputeService } from '@/services/dispute.service';
 import { useAuth } from '@/hooks/useAuth';
-import { toast } from 'react-toastify';
+import { toast } from 'react-hot-toast';
 
 export default function DisputesPage() {
   const { user } = useAuth();

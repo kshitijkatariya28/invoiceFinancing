@@ -29,7 +29,7 @@ export default function LandingPage() {
   }
 
   return (
-    <main className="bg-white dark:bg-gray-950 text-gray-900 dark:text-white min-h-screen">
+    <div className="bg-white dark:bg-gray-950 text-gray-900 dark:text-white min-h-screen">
       {/* Hero Section */}
       <section className="max-w-6xl mx-auto px-4 py-20 text-center">
         <h1 className="text-4xl md:text-5xl font-bold leading-tight text-blue-600 dark:text-blue-400">
@@ -88,6 +88,6 @@ export default function LandingPage() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

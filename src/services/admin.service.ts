@@ -5,6 +5,7 @@ import {
   AdminUserCreate,
   AdminUserUpdate,
   AdminUserRead,
+  AdminDashboardMetrics,
 } from '@/schemas/admin';
 
 const BASE_URL = '/api/v1/admin';
@@ -29,4 +30,15 @@ export class AdminService {
     const response = await axios.put(`${BASE_URL}/${adminId}`, payload);
     return response.data;
   }
+
+
+static async getDashboardMetrics(): Promise<AdminDashboardMetrics> {
+  try {
+    const response = await axios.get(`${BASE_URL}/dashboard-metrics`);
+    return response.data;
+  } catch (error: any) {
+    console.error('[AdminService] Failed to fetch dashboard metrics:', error);
+    throw new Error('Failed to load dashboard metrics');
+  }
+}
 }

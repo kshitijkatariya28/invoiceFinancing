@@ -95,4 +95,16 @@ export class UserService {
       throw new Error('Unable to update user limit');
     }
   }
+
+  static async getAllUsers(params: { page: number; limit: number }): Promise<UserOut[]> {
+  try {
+    const response = await axios.get(`${BASE_URL}/admin`, {
+      params,
+    });
+    return response.data;
+  } catch (error) {
+    console.error('[UserService] Failed to fetch all users:', error);
+    throw new Error('Unable to fetch users');
+  }
+}
 }

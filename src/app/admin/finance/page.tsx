@@ -112,9 +112,9 @@ export default function AdminFinancePage() {
                 {bids.map((b) => (
                   <tr key={b.id} className="border-b hover:bg-gray-50">
                     <td className="px-4 py-2">{b.id.slice(0, 6)}...</td>
-                    <td className="px-4 py-2">{b.finance_request_id}</td>
+                    {/* <td className="px-4 py-2">{b.finance_request_id}</td> */}
                     <td className="px-4 py-2">{b.financier_id}</td>
-                    <td className="px-4 py-2">{b.amount_offered}</td>
+                    {/* <td className="px-4 py-2">{b.amount_offered}</td> */}
                     <td className="px-4 py-2">{b.interest_rate}%</td>
                     <td className="px-4 py-2 capitalize">{b.status}</td>
                     <td className="px-4 py-2">{formatDate(b.created_at)}</td>

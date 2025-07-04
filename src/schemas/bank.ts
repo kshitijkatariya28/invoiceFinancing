@@ -30,3 +30,13 @@ export interface BankTransactionOut {
   created_at: string;
   confirmed_at?: string;
 }
+// File: src/schemas/bank.ts
+
+export interface BankOut {
+  id: string;
+  bank_name: string;
+  account_number: string;
+  ifsc_code: string;
+  account_type: 'savings' | 'current' | string;
+  status: 'active' | 'inactive' | string;
+}

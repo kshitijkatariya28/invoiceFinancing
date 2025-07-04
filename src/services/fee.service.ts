@@ -5,6 +5,7 @@ import {
   PlatformFeeCreate,
   PlatformFeeUpdate,
   PlatformFeeOut,
+  FeeConfig,
 } from '@/schemas/fee';
 
 const BASE_URL = '/api/v1/fees';
@@ -84,6 +85,26 @@ export class FeeService {
       console.error(`[FeeService] Failed to deactivate fee ${feeId}:`, error);
       const message = error?.response?.data?.detail || 'Failed to deactivate platform fee';
       throw new Error(message);
+    }
+  }
+
+    static async getFeeConfig(): Promise<FeeConfig> {
+    try {
+      const response = await axios.get(`${BASE_URL}/config`);
+      return response.data;
+    } catch (error) {
+      console.error('[FeeService] Failed to fetch fee config:', error);
+      throw new Error('Failed to load fee configuration');
+    }
+  }
+
+  static async updateFeeConfig(payload: FeeConfig): Promise<FeeConfig> {
+    try {
+      const response = await axios.put(`${BASE_URL}/config`, payload);
+      return response.data;
+    } catch (error) {
+      console.error('[FeeService] Failed to update fee config:', error);
+      throw new Error('Failed to update fee configuration');
     }
   }
 }

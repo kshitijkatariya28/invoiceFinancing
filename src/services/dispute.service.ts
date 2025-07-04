@@ -62,4 +62,14 @@ export class DisputeService {
       throw new Error('Failed to fetch invoice disputes');
     }
   }
+
+  static async listAllDisputes(): Promise<DisputeOut[]> {
+  try {
+    const response = await axios.get(`${BASE_URL}/all`);
+    return response.data;
+  } catch (error) {
+    console.error('[DisputeService] Failed to list all disputes:', error);
+    throw new Error('Failed to fetch all disputes');
+  }
+}
 }

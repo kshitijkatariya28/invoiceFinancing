@@ -17,7 +17,7 @@ export default function AdminTokenPage() {
   useEffect(() => {
     const fetchTokens = async () => {
       try {
-        const data = await TokenService.getAllTokens();
+        const data = await TokenService.listTokens();
         setTokens(data);
       } catch (err: any) {
         setError(err.message || 'Failed to fetch tokens');
@@ -34,7 +34,7 @@ export default function AdminTokenPage() {
       name: token.name,
       symbol: token.symbol,
       decimals: token.decimals,
-      chain_id: token.chain_id,
+      chain_id: Number(token.chain_id),
     });
   };
 
@@ -59,6 +59,8 @@ export default function AdminTokenPage() {
         symbol: 'TKN',
         decimals: 18,
         chain_id: 1,
+        address: "0x123456789abc",
+        is_native: true
       };
       const created = await TokenService.createToken(newToken);
       setTokens((prev) => [...prev, created]);
@@ -107,6 +109,8 @@ export default function AdminTokenPage() {
               <th className="px-4 py-3">Symbol</th>
               <th className="px-4 py-3">Decimals</th>
               <th className="px-4 py-3">Chain ID</th>
+              <th className="px-4 py-3">Address</th>
+              <th className="px-4 py-3">Is Native</th>
               <th className="px-4 py-3">Actions</th>
             </tr>
           </thead>
@@ -147,6 +151,32 @@ export default function AdminTokenPage() {
                     token.decimals
                   )}
                 </td>
+
+
+                <td className="px-4 py-2">
+                  {editingId === token.id ? (
+                    <input
+                      type="text"
+                      value={editData.chain_id ?? ''}
+                      onChange={(e) => handleEditChange('address', e.target.value)}
+                      className="border px-2 py-1 rounded w-24"
+                    />
+                  ) : (
+                    token.address
+                  )}
+                </td>
+                <td className="px-4 py-2">
+                  {editingId === token.id ? (
+                    <input
+                      type="text"
+                      value={editData.chain_id ?? ''}
+                      onChange={(e) => handleEditChange('is_native', e.target.value)}
+                      className="border px-2 py-1 rounded w-24"
+                    />
+                  ) : (
+                    token.is_native
+                  )}
+                </td>
                 <td className="px-4 py-2">
                   {editingId === token.id ? (
                     <input
@@ -159,6 +189,9 @@ export default function AdminTokenPage() {
                     token.chain_id
                   )}
                 </td>
+
+
+
                 <td className="px-4 py-2">
                   {editingId === token.id ? (
                     <button

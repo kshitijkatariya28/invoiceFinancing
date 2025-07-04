@@ -1,18 +1,18 @@
 import '@/styles/globals.css';
 import { ReactNode } from 'react';
 import { Metadata } from 'next';
-import { Toaster } from '@/components/ui/toaster';
-import ErrorBoundary from '@/components/ui/ErrorBoundary';
+import { Toaster } from "react-hot-toast"
+import {ErrorBoundary} from '@/components/ui/ErrorBoundary';
 
-export const metadata: Metadata = {
-  title: 'Invoice Financing Platform',
-  description: 'Manage invoices, financing, risk, and settlements with blockchain-backed security.',
-  icons: {
-    icon: '/favicon.ico',
-  },
-  viewport: 'width=device-width, initial-scale=1',
-  themeColor: '#ffffff',
-};
+// export const metadata: Metadata = {
+//   title: 'Invoice Financing Platform',
+//   description: 'Manage invoices, financing, risk, and settlements with blockchain-backed security.',
+//   icons: {
+//     icon: '/favicon.ico',
+//   },
+//   viewport: 'width=device-width, initial-scale=1',
+//   themeColor: '#ffffff',
+// };
 
 interface RootLayoutProps {
   children: ReactNode;

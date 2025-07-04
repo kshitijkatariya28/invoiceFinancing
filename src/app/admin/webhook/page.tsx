@@ -13,7 +13,7 @@ export default function AdminWebhookPage() {
   useEffect(() => {
     const fetchWebhooks = async () => {
       try {
-        const data = await WebhookService.getAllWebhookEvents();
+        const data = await WebhookService.listWebhookEvents();
         setWebhooks(data);
       } catch (err: any) {
         console.error('[AdminWebhookPage] Failed to fetch webhooks:', err);

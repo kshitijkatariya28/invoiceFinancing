@@ -1,7 +1,7 @@
 export interface TokenCreate {
   name: string;
   symbol: string;
-  chain_id: string;
+  chain_id: number;
   address: string;
   decimals: number;
   is_native: boolean;
@@ -13,6 +13,8 @@ export interface TokenUpdate {
   address?: string;
   decimals?: number;
   is_active?: boolean;
+  chain_id?: number;
+  is_native?: boolean;
 }
 
 export interface TokenRead {

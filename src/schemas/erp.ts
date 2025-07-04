@@ -36,3 +36,15 @@ export interface ERPInvoiceLinkOut {
   created_at: string;
   updated_at: string;
 }
+
+// File: src/schemas/erp.ts
+
+export interface ErpIntegrationOut {
+  id: string;
+  company_name: string;
+  erp_system: string;
+  status: 'active' | 'inactive' | string;
+  created_at: string; // ISO timestamp
+  last_synced_at?: string | null; // ISO timestamp or null
+}
+

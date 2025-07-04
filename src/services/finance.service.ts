@@ -8,6 +8,7 @@ import {
   TokenizedInvoicePoolCreate,
   TokenizedInvoicePoolUpdate,
   TokenizedInvoicePoolOut,
+  FinanceRequestOut,
 } from '@/schemas/finance';
 
 const BASE_URL = '/api/v1/finance';
@@ -116,4 +117,25 @@ export class FinanceService {
       throw new Error(error?.response?.data?.detail || 'Failed to update tokenized invoice pool');
     }
   }
-}
+
+   static async getAllFinanceRequests(): Promise<FinanceRequestOut[]> {
+    try {
+      const response = await axios.get(`${BASE_URL}/requests`);
+      return response.data;
+    } catch (error) {
+      console.error('[FinanceService] Failed to get finance requests:', error);
+      throw new Error('Failed to fetch finance requests');
+    }
+  }
+
+  static async getAllFinanceBids(): Promise<FinanceBidOut[]> {
+    try {
+      const response = await axios.get(`${BASE_URL}/bids`);
+      return response.data;
+    } catch (error) {
+      console.error('[FinanceService] Failed to get finance bids:', error);
+      throw new Error('Failed to fetch finance bids');
+    }
+  }
+
+} 

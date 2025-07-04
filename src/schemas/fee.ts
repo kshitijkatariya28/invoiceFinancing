@@ -25,3 +25,10 @@ export interface PlatformFeeOut {
   created_at: string;
   updated_at: string;
 }
+
+export interface FeeConfig {
+  transaction_fee: number;
+  withdrawal_fee: number;
+  late_payment_fee: number;
+  financing_spread: number;
+}

@@ -24,6 +24,7 @@ export interface UserOut {
   email: string;
   mobile_number: string;
   full_name?: string;
+  role: string;
   kyc_status: 'pending' | 'verified' | 'rejected';
   country_code?: string;
   is_active: boolean;

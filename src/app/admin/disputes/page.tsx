@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { DisputeOut, DisputeUpdate } from '@/schemas/dispute';
 import { DisputeService } from '@/services/dispute.service';
-import { toast } from 'react-toastify';
+import { toast } from 'react-hot-toast';
 
 export default function AdminDisputesPage() {
   const [disputes, setDisputes] = useState<DisputeOut[]>([]);

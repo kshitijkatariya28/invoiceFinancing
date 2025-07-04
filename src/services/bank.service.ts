@@ -5,6 +5,7 @@ import {
   BankTransactionCreate,
   BankTransactionUpdate,
   BankTransactionOut,
+  BankOut,
 } from '@/schemas/bank';
 import {
   FxFeeLedgerCreate,
@@ -92,4 +93,14 @@ export class BankService {
       throw new Error('Error updating FX fee');
     }
   }
+
+  static async listBanks(): Promise<BankOut[]> {
+  try {
+    const response = await axios.get(`${BASE_URL}/list`);
+    return response.data;
+  } catch (error) {
+    console.error('[BankService] Failed to list banks:', error);
+    throw new Error('Error fetching bank list');
+  }
+}
 }

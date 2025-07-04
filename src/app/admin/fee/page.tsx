@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { AlertCircle, Loader2, Save } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
 import { FeeService } from '@/services/fee.service';
 import { FeeConfig } from '@/schemas/fee';
 import toast from 'react-hot-toast';

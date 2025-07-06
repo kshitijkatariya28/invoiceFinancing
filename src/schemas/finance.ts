@@ -65,3 +65,11 @@ export interface FinanceRequestOut {
   status: 'pending' | 'approved' | 'rejected' | string;
   created_at: string; // ISO format
 }
+
+
+// src/schemas/finance.ts
+export interface FinanceRequestCreate {
+  invoice_id: string;
+  user_id: string;
+  amount_requested: number;
+}

@@ -7,7 +7,7 @@ export const toast = ({
 }: {
   title: string;
   description: string;
-  variant?: 'default' | 'destructive';
+  variant?: 'default' | 'destructive' | 'success';
 }) => {
   hotToast.custom((t) => (
     <div

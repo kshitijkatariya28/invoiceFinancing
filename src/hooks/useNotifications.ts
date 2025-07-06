@@ -12,9 +12,9 @@ export const useNotifications = () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await NotificationService.getNotifications();
+      const data = await NotificationService.listNotifications();
       setNotifications(data);
-      setUnreadCount(data.filter((n) => !n.read).length);
+      setUnreadCount(data.filter((n) => !n.is_read).length);
     } catch (err: any) {
       console.error('[useNotifications] Failed to fetch notifications:', err);
       setError(err?.message || 'Failed to load notifications');

@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import {
-  ProposalCreate,
+  GovernanceProposalCreate,
   ProposalOut,
   VoteCast,
   VoteResult,
@@ -45,7 +45,7 @@ export const useGovernance = () => {
   }, []);
 
   // Create a new proposal
-  const createProposal = useCallback(async (payload: ProposalCreate): Promise<ProposalOut | null> => {
+  const createProposal = useCallback(async (payload: GovernanceProposalCreate): Promise<ProposalOut | null> => {
     setLoading(true);
     setError(null);
     try {
@@ -66,7 +66,7 @@ export const useGovernance = () => {
     setLoading(true);
     setError(null);
     try {
-      const voteResult = await GovernanceService.voteOnProposal(proposalId, payload);
+      const voteResult = await GovernanceService.castVote(payload);
       setVotes((prev) => [...prev, voteResult]);
       return voteResult;
     } catch (err: any) {

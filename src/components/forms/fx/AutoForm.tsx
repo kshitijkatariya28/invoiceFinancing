@@ -1,28 +1,29 @@
-import { useForm, Controller } from 'react-hook-form';
-import { ZodType, z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
+'use client';
 
-interface AutoFormProps<T> {
-  schema: ZodType<T>;
-  onSubmit: (data: T) => void;
+import { useForm, Controller, FieldValues, Path } from 'react-hook-form';
+import { ZodObject, z, ZodRawShape } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Input } from '@/components/ui/Input';
+
+interface AutoFormProps<T extends ZodRawShape> {
+  schema: ZodObject<T>;
+  onSubmit: (data: z.infer<ZodObject<T>>) => void;
 }
 
-export function AutoForm<T>({ schema, onSubmit }: AutoFormProps<T>) {
+export function AutoForm<T extends ZodRawShape>({ schema, onSubmit }: AutoFormProps<T>) {
   const {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<T>({
+  } = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
   });
 
-  const shape = (schema as z.ZodObject<any>).shape;
+  const shape = schema.shape;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {Object.entries(shape).map(([key, field]) => {
-        const isOptional = field.isOptional?.() ?? false;
-
         return (
           <div key={key} className="flex flex-col">
             <label htmlFor={key} className="capitalize">
@@ -30,13 +31,17 @@ export function AutoForm<T>({ schema, onSubmit }: AutoFormProps<T>) {
             </label>
 
             <Controller
-              name={key as keyof T}
+              name={key as Path<z.infer<typeof schema>>}
               control={control}
               render={({ field }) => {
-                const inputType = field.value instanceof Number ? 'number' : 'text';
+                const inputType =
+                  field.value !== undefined && typeof field.value === 'number'
+                    ? 'number'
+                    : 'text';
                 return (
-                  <input
+                  <Input
                     {...field}
+                    value={field.value as string | number | undefined}
                     type={inputType}
                     className="border px-3 py-2 rounded"
                   />
@@ -44,9 +49,9 @@ export function AutoForm<T>({ schema, onSubmit }: AutoFormProps<T>) {
               }}
             />
 
-            {errors[key as keyof T] && (
+            {errors[key as keyof typeof errors] && (
               <span className="text-red-500 text-sm">
-                {(errors[key as keyof T]?.message as string) || 'Invalid'}
+                {(errors[key as keyof typeof errors]?.message as string) || 'Invalid'}
               </span>
             )}
           </div>

@@ -54,4 +54,24 @@ export class GovernanceService {
       throw new Error(message);
     }
   }
+
+  static async getProposal(id: string): Promise<GovernanceProposalRead> {
+  try {
+    const response = await axios.get(`${BASE_URL}/proposal/${id}`);
+    return response.data;
+  } catch (error: any) {
+    console.error(`[GovernanceService] Failed to get proposal ${id}:`, error);
+    throw new Error('Failed to fetch proposal');
+  }
+}
+
+static async getVotes(proposalId: string): Promise<GovernanceVoteRead[]> {
+  try {
+    const response = await axios.get(`${BASE_URL}/votes/${proposalId}`);
+    return response.data;
+  } catch (error: any) {
+    console.error(`[GovernanceService] Failed to get votes for ${proposalId}:`, error);
+    throw new Error('Failed to fetch votes');
+  }
+}
 }

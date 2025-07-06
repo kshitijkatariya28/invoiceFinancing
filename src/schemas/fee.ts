@@ -12,6 +12,7 @@ export interface PlatformFeeUpdate {
   min_fee_amount?: number;
   max_fee_amount?: number;
   is_active?: boolean;
+  flat_fee: string;
 }
 
 export interface PlatformFeeOut {
@@ -24,6 +25,10 @@ export interface PlatformFeeOut {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  fee_type: string;
+  flat_fee: string;
+  currency: string;
+
 }
 
 export interface FeeConfig {

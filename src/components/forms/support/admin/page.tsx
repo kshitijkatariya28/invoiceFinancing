@@ -5,9 +5,9 @@
 import { useEffect, useState } from 'react';
 import { SupportTicketOut } from '@/schemas/support';
 import { SupportService } from '@/services/support.service';
-import { Card } from '@/components/ui/card';
+import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/badge';
-import { Loader } from '@/components/Shared/Loader';
+import { Loader } from '@/components/ui/Loader';
 import { useRouter } from 'next/navigation';
 
 export default function AdminSupportTicketsPage() {

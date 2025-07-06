@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { DisputeOut, DisputeUpdate } from '@/schemas/dispute';
 import { DisputeService } from '@/services/dispute.service';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'react-hot-toast';
@@ -82,20 +82,29 @@ export default function DisputeManagement() {
                   <td className="p-2">{dispute.user_id}</td>
                   <td className="p-2">{dispute.reason}</td>
                   <td className="p-2">
+
+
                     <Select
                       value={selected[dispute.id]?.status || dispute.status}
-                      onChange={(e) =>
+                      onValueChange={(value) =>
                         setSelected((prev) => ({
                           ...prev,
-                          [dispute.id]: { ...prev[dispute.id], status: e.target.value },
+                          [dispute.id]: {
+                            ...(prev[dispute.id] || {}),
+                            status: value as DisputeUpdate["status"], // optional cast to narrow the value type
+                          },
                         }))
                       }
                     >
+
+
                       {statuses.map((status) => (
                         <option key={status} value={status}>
                           {status}
                         </option>
                       ))}
+
+
                     </Select>
                   </td>
                   <td className="p-2">

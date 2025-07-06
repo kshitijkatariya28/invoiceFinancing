@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { AdminService } from '@/services/admin.service';
 import { UserOut } from '@/schemas/user';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
+import { UserService } from '@/services/user.service';
 
 export default function UserManagement() {
   const [users, setUsers] = useState<UserOut[]>([]);
@@ -15,7 +16,7 @@ export default function UserManagement() {
     setLoading(true);
     setError(null);
     try {
-      const data = await AdminService.listUsers();
+      const data = await UserService.getAllUsers();
       setUsers(data);
     } catch (err: any) {
       console.error('[UserManagement] Failed to fetch users:', err);
@@ -27,7 +28,7 @@ export default function UserManagement() {
 
   const toggleUserStatus = async (userId: string, isActive: boolean) => {
     try {
-      await AdminService.updateUserStatus(userId, !isActive);
+      await UserService.updateUserStatus(userId, !isActive);
       toast.success(`User ${!isActive ? 'activated' : 'deactivated'} successfully.`);
       await fetchUsers();
     } catch (err: any) {
@@ -74,7 +75,7 @@ export default function UserManagement() {
                     <td className="p-2 space-x-2">
                       <Button
                         size="sm"
-                        variant={user.is_active ? 'destructive' : 'success'}
+                        // variant={user.is_active ? 'destructive' : 'success'}
                         onClick={() => toggleUserStatus(user.id, user.is_active)}
                       >
                         {user.is_active ? 'Deactivate' : 'Activate'}

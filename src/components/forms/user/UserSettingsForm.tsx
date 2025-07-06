@@ -6,9 +6,9 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'react-hot-toast';
 
-import Input from '@/components/ui/Input';
-import Button from '@/components/ui/Button';
-import Spinner from '@/components/ui/Spinner';
+import {Input} from '@/components/ui/Input';
+import {Button} from '@/components/ui/Button';
+import { Loader } from '@/components/ui/Loader';
 
 import { UserService } from '@/services/user.service';
 import { UserOut } from '@/schemas/user';
@@ -145,7 +145,7 @@ export default function UserSettingsForm() {
         </div>
 
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? <Spinner size="sm" /> : 'Save Changes'}
+          {isSubmitting ? <Loader size="sm" /> : 'Save Changes'}
         </Button>
       </form>
 
@@ -161,7 +161,7 @@ export default function UserSettingsForm() {
           </div>
 
           <Button type="submit" disabled={isSubmittingReq}>
-            {isSubmittingReq ? <Spinner size="sm" /> : 'Send OTP'}
+            {isSubmittingReq ? <Loader size="sm" /> : 'Send OTP'}
           </Button>
         </form>
 
@@ -187,7 +187,7 @@ export default function UserSettingsForm() {
           </div>
 
           <Button type="submit" disabled={isSubmittingSubmit}>
-            {isSubmittingSubmit ? <Spinner size="sm" /> : 'Reset Password'}
+            {isSubmittingSubmit ? <Loader size="sm" /> : 'Reset Password'}
           </Button>
         </form>
       </div>

@@ -77,4 +77,21 @@ export class NotificationService {
       throw new Error('Failed to fetch notification');
     }
   }
+
+  static async markNotificationAsRead(notificationId: string): Promise<void> {
+    try {
+      await axios.patch(`${BASE_URL}/${notificationId}/read`);
+    } catch (error: any) {
+      console.error(`[NotificationService] Failed to mark ${notificationId} as read:`, error);
+      throw new Error(error?.response?.data?.detail || 'Failed to mark notification as read');
+    }
+  }
+static async markAllAsRead(): Promise<void> {
+    try {
+      await axios.patch(`${BASE_URL}/read-all`);
+    } catch (error: any) {
+      console.error('[NotificationService] Failed to mark all as read:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to mark all notifications as read');
+    }
+  }
 }

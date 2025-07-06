@@ -18,7 +18,7 @@ export const useFinance = () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await FinanceService.listRequests();
+      const result = await FinanceService.getAllFinanceRequests();
       setRequests(result);
     } catch (err: any) {
       console.error('[useFinance] Failed to fetch finance requests:', err);
@@ -33,7 +33,7 @@ export const useFinance = () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await FinanceService.listBids();
+      const result = await FinanceService.getAllFinanceBids();
       setBids(result);
     } catch (err: any) {
       console.error('[useFinance] Failed to fetch finance bids:', err);
@@ -69,7 +69,7 @@ export const useFinance = () => {
       setLoading(true);
       setError(null);
       try {
-        const newBid = await FinanceService.createBid(payload);
+        const newBid = await FinanceService.createFinanceBid(payload);
         setBids((prev) => [...prev, newBid]);
         return newBid;
       } catch (err: any) {

@@ -2,7 +2,7 @@
 
 import React, { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
-import { XMarkIcon } from '@heroicons/react/24/outline';
+import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ModalProps {
@@ -85,7 +85,7 @@ export const Modal: React.FC<ModalProps> = ({
                       className="text-gray-400 hover:text-gray-700 dark:hover:text-white transition"
                       aria-label="Close modal"
                     >
-                      <XMarkIcon className="h-5 w-5" />
+                      <X className="h-5 w-5" />
                     </button>
                   )}
                 </div>

@@ -71,7 +71,17 @@ export class OrganisationService {
   /**
    * Delete an organisation
    */
-  static async deleteOrganisation(orgId: string): Promise<{ detail: string }> {
+  static async deleteOrganisation(orgId: string): Promise<{ detail: string } | void> {
     try {
       const response = await axios.delete(`${BASE_URL}/${orgId}`);
       return response.data;
+
+    }catch(error){
+
+      console.log(error);
+
+    }
+
+  }
+
+}

@@ -1,4 +1,4 @@
-import '@/styles/globals.css';
+import "../app/globals.css"
 import { ReactNode } from 'react';
 import { Metadata } from 'next';
 import { Toaster } from "react-hot-toast"

@@ -3,14 +3,16 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useContext, useState } from 'react';
-import { AuthContext } from '@/context/AuthContext';
+import { useAuthContext } from '@/context/AuthContext';
 import { FaBars, FaUserCircle } from 'react-icons/fa';
 import { BiLogOut } from 'react-icons/bi';
 import { toast } from 'react-hot-toast';
 
 const Header = () => {
   const router = useRouter();
-  const { user, logout } = useContext(AuthContext);
+
+  const { user, logout } = useAuthContext();
+  
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleLogout = async () => {

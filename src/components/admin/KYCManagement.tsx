@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/Button';
 import { UserService } from '@/services/user.service';
 import { UserOut } from '@/schemas/user';
 import { AdminService } from '@/services/admin.service';
@@ -16,7 +16,7 @@ export default function KYCManagement() {
     setLoading(true);
     setError(null);
     try {
-      const response = await AdminService.listUsers();
+      const response = await UserService.getAllUsers();
       setUsers(response);
     } catch (err: any) {
       console.error('[KYCManagement] Failed to fetch users:', err);
@@ -28,7 +28,7 @@ export default function KYCManagement() {
 
   const handleKYCUpdate = async (userId: string, status: 'Approved' | 'Rejected') => {
     try {
-      await AdminService.updateKYCStatus(userId, status);
+      await UserService.updateKYCStatus(userId, status);
       toast.success(`KYC ${status.toLowerCase()} for user`);
       await fetchUsers();
     } catch (err: any) {
@@ -70,7 +70,7 @@ export default function KYCManagement() {
                   <td className="p-2 space-x-2">
                     <Button
                       size="sm"
-                      variant="success"
+                      // variant="success"
                       onClick={() => handleKYCUpdate(user.id, 'Approved')}
                       disabled={user.kyc_status === 'verified'}
                     >

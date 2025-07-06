@@ -7,6 +7,7 @@ import {
   WalletOut,
   WalletTransferRequest,
   WalletInitRequest,
+  WalletBalance,
 } from '@/schemas/wallet';
 
 const BASE_URL = '/api/v1/wallets';
@@ -94,4 +95,14 @@ export class WalletService {
       throw new Error(error?.response?.data?.detail || 'Internal transfer failed');
     }
   }
+
+  static async getAllBalances(): Promise<WalletBalance[]> {
+  try {
+    const res = await axios.get(`${BASE_URL}/balances`);
+    return res.data;
+  } catch (error: any) {
+    console.error('[WalletService] getAllBalances:', error);
+    throw new Error(error?.response?.data?.detail || 'Failed to fetch balances');
+  }
+}
 }

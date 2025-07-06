@@ -72,4 +72,14 @@ export class DisputeService {
     throw new Error('Failed to fetch all disputes');
   }
 }
+
+static async getMyDisputes(): Promise<any[]> {
+  try {
+    const response = await axios.get('/api/v1/disputes/me');
+    return response.data;
+  } catch (error: any) {
+    console.error('[DisputeService] Failed to fetch my disputes:', error);
+    throw new Error(error?.response?.data?.detail || 'Failed to fetch my disputes');
+  }
+}
 }

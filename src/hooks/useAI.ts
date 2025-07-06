@@ -1,14 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AIService, OCRLogCreate, OCRLogUpdate, RiskScoreCreate, RiskScoreUpdate } from '@/services/ai.service';
-import { useToast } from '@/components/ui/use-toast'; // Optional for toast notifications
+import { toast } from '@/components/ui/use-toast'; // Optional for toast notifications
 
 export function useCreateOCRLog() {
-  const { toast } = useToast();
+  // const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (payload: OCRLogCreate) => AIService.createOCRLog(payload),
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       toast({ title: 'OCR Log Created', description: `ID: ${data.id}`, variant: 'success' });
       queryClient.invalidateQueries({ queryKey: ['ocr-logs'] });
     },
@@ -19,7 +19,7 @@ export function useCreateOCRLog() {
 }
 
 export function useUpdateOCRLog() {
-  const { toast } = useToast();
+  // const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -36,7 +36,7 @@ export function useUpdateOCRLog() {
 }
 
 export function useCreateRiskScore() {
-  const { toast } = useToast();
+  // const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -52,7 +52,7 @@ export function useCreateRiskScore() {
 }
 
 export function useUpdateRiskScore() {
-  const { toast } = useToast();
+  // const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({

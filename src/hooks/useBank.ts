@@ -12,7 +12,7 @@ export const useBank = () => {
     setLoading(true);
     setError(null);
     try {
-      const accounts = await BankService.getUserBankAccounts();
+      const accounts = await BankService.listBanks();
       setBankAccounts(accounts);
     } catch (err: any) {
       console.error('[useBank] Failed to fetch bank accounts:', err);

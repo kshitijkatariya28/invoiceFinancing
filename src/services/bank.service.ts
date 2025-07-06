@@ -6,6 +6,8 @@ import {
   BankTransactionUpdate,
   BankTransactionOut,
   BankOut,
+  BankAccountCreate,
+  BankAccountOut,
 } from '@/schemas/bank';
 import {
   FxFeeLedgerCreate,
@@ -103,4 +105,16 @@ export class BankService {
     throw new Error('Error fetching bank list');
   }
 }
+
+static async addBankAccount(payload: BankAccountCreate): Promise<BankAccountOut> {
+  try {
+    const response = await axios.post(`${BASE_URL}/account`, payload);
+    return response.data;
+  } catch (error) {
+    console.error('[BankService] Failed to add bank account:', error);
+    throw new Error('Error creating bank account');
+  }
+}
+
+
 }

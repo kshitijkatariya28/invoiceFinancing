@@ -106,4 +106,17 @@ export class InvoiceService {
       throw new Error(error?.response?.data?.detail || 'Failed to mark invoice as funded');
     }
   }
+
+  static async getMyInvoices(): Promise<InvoiceOut[]> {
+  try {
+    const response = await axios.get('/api/v1/invoices/me');
+    return response.data;
+  } catch (error: any) {
+    console.error('[InvoiceService] Failed to fetch my invoices:', error);
+    throw new Error(error?.response?.data?.detail || 'Failed to fetch my invoices');
+  }
+}
+
+
+
 }

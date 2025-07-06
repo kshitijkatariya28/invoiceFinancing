@@ -1,15 +1,16 @@
 // src/services/auth.service.ts
 
 import axios from 'axios';
-import { TokenResponse } from '@/types/auth';
+import { TokenResponse } from '@/schemas/auth';
 import {
   LoginRequest,
   OTPLoginRequest,
   Web3LoginRequest,
-  UserRegister,
   ForgotPasswordRequest,
   ResetPasswordRequest,
-} from '@/types/auth';
+} from '@/schemas/auth';
+
+import { UserRegister } from '@/schemas/user';
 
 const BASE_URL = '/api/v1/auth';
 

@@ -96,7 +96,7 @@ export class UserService {
     }
   }
 
-  static async getAllUsers(params: { page: number; limit: number }): Promise<UserOut[]> {
+  static async getAllUsers(params?: { page: number; limit: number }): Promise<UserOut[]> {
   try {
     const response = await axios.get(`${BASE_URL}/admin`, {
       params,
@@ -107,4 +107,25 @@ export class UserService {
     throw new Error('Unable to fetch users');
   }
 }
+
+static async updateKYCStatus(userId: string, status: 'Approved' | 'Rejected'): Promise<void> {
+  try {
+    await axios.post(`/api/v1/admin/users/${userId}/kyc-status`, { status });
+  } catch (error) {
+    console.error(`[UserService] Failed to update KYC status for user ${userId}:`, error);
+    throw new Error('Failed to update KYC status');
+  }
 }
+
+static async updateUserStatus(userId: string, isActive: boolean): Promise<void> {
+  try {
+    await axios.post(`/api/v1/admin/users/${userId}/status`, { is_active: isActive });
+  } catch (error) {
+    console.error(`[UserService] Failed to update status for user ${userId}:`, error);
+    throw new Error('Failed to update user status');
+  }
+}
+
+}
+
+

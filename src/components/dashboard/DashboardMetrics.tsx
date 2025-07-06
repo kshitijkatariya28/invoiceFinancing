@@ -29,7 +29,7 @@ export default function DashboardMetrics() {
           WalletService.getUserWallets('me'), // replace 'me' if needed
         ]);
 
-        const totalBalance = wallets.reduce((sum, wallet) => sum + parseFloat(wallet.balance || '0'), 0);
+        const totalBalance = wallets.reduce((sum: any, wallet: any) => sum + parseFloat(wallet.balance || '0'), 0);
 
         setMetrics({
           invoices: invoices.length,

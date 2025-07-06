@@ -40,3 +40,15 @@ export interface BankOut {
   account_type: 'savings' | 'current' | string;
   status: 'active' | 'inactive' | string;
 }
+
+export interface BankAccountCreate {
+  bank_name: string;
+  account_number: string;
+  ifsc_code: string;
+  account_type: 'savings' | 'current' | string;
+}
+
+export interface BankAccountOut extends BankAccountCreate {
+  id: string;
+  status: 'active' | 'inactive' | string;
+}

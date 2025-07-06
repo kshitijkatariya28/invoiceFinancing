@@ -62,4 +62,14 @@ export class ContractService {
       throw new Error('Failed to delete contract');
     }
   }
+
+  static async getMyContracts(): Promise<any[]> {
+  try {
+    const response = await axios.get('/api/v1/contracts/me');
+    return response.data;
+  } catch (error: any) {
+    console.error('[ContractService] Failed to fetch my contracts:', error);
+    throw new Error(error?.response?.data?.detail || 'Failed to fetch my contracts');
+  }
+}
 }

@@ -3,20 +3,20 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { FeeService } from '@/services/fee.service';
-import { FeeOut, FeeUpdate } from '@/schemas/fee';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { PlatformFeeOut, PlatformFeeUpdate } from '@/schemas/fee';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
 
 export default function FeeManagement() {
-  const [fees, setFees] = useState<FeeOut[]>([]);
-  const [updates, setUpdates] = useState<Record<string, FeeUpdate>>({});
+  const [fees, setFees] = useState<PlatformFeeOut[]>([]);
+  const [updates, setUpdates] = useState<Record<string, PlatformFeeUpdate>>({});
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchFees = async () => {
     setLoading(true);
     try {
-      const response = await FeeService.listFees();
+      const response = await FeeService.listPlatformFees();
       setFees(response);
     } catch (err: any) {
       console.error('Error fetching fees:', err);
@@ -26,7 +26,7 @@ export default function FeeManagement() {
     }
   };
 
-  const handleInputChange = (id: string, key: keyof FeeUpdate, value: string) => {
+  const handleInputChange = (id: string, key: keyof PlatformFeeUpdate, value: string) => {
     setUpdates((prev) => ({
       ...prev,
       [id]: {
@@ -44,7 +44,7 @@ export default function FeeManagement() {
     }
 
     try {
-      await FeeService.updateFee(id, payload);
+      await FeeService.updatePlatformFee(id, payload);
       toast.success('Fee updated successfully');
       setUpdates((prev) => {
         const copy = { ...prev };
@@ -92,9 +92,9 @@ export default function FeeManagement() {
                     <Input
                       type="number"
                       step="0.01"
-                      defaultValue={fee.percentage_rate}
+                      defaultValue={fee.fee_percentage}
                       onChange={(e) =>
-                        handleInputChange(fee.id, 'percentage_rate', e.target.value)
+                        handleInputChange(fee.id, 'fee_percentage', e.target.value)
                       }
                     />
                   </td>

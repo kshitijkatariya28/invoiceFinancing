@@ -30,3 +30,11 @@ export interface WalletTransferRequest {
   amount: string;
   remarks?: string;
 }
+
+
+
+export interface WalletBalance {
+  token_id: string;
+  available_balance: string;
+  locked_balance: string;
+}

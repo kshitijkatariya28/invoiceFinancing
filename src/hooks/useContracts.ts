@@ -2,13 +2,14 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   ContractCreate,
   ContractOut,
+  ContractRead,
   ContractUpdate,
 } from '@/schemas/contract';
 import { ContractService } from '@/services/contract.service';
 
 export const useContracts = () => {
-  const [contracts, setContracts] = useState<ContractOut[]>([]);
-  const [selectedContract, setSelectedContract] = useState<ContractOut | null>(null);
+  const [contracts, setContracts] = useState<ContractRead[]>([]);
+  const [selectedContract, setSelectedContract] = useState<ContractRead | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,7 +33,7 @@ export const useContracts = () => {
     setLoading(true);
     setError(null);
     try {
-      const contract = await ContractService.getContract(contractId);
+      const contract = await ContractService.getContractById(contractId);
       setSelectedContract(contract);
     } catch (err: any) {
       console.error(`[useContracts] Failed to fetch contract ${contractId}:`, err);
@@ -43,7 +44,7 @@ export const useContracts = () => {
   }, []);
 
   // Create new contract
-  const createContract = useCallback(async (payload: ContractCreate): Promise<ContractOut | null> => {
+  const createContract = useCallback(async (payload: ContractCreate): Promise<ContractRead | null> => {
     setLoading(true);
     setError(null);
     try {
@@ -60,7 +61,7 @@ export const useContracts = () => {
   }, []);
 
   // Update existing contract
-  const updateContract = useCallback(async (contractId: string, payload: ContractUpdate): Promise<ContractOut | null> => {
+  const updateContract = useCallback(async (contractId: string, payload: ContractUpdate): Promise<ContractRead | null> => {
     setLoading(true);
     setError(null);
     try {

@@ -9,6 +9,7 @@ import {
   TokenizedInvoicePoolUpdate,
   TokenizedInvoicePoolOut,
   FinanceRequestOut,
+  FinanceRequestCreate,
 } from '@/schemas/finance';
 
 const BASE_URL = '/api/v1/finance';
@@ -137,5 +138,15 @@ export class FinanceService {
       throw new Error('Failed to fetch finance bids');
     }
   }
+
+  static async createRequest(payload: FinanceRequestCreate): Promise<FinanceRequestOut> {
+  try {
+    const response = await axios.post(`${BASE_URL}/requests`, payload);
+    return response.data;
+  } catch (error: any) {
+    console.error('[FinanceService] Create request failed:', error);
+    throw new Error(error?.response?.data?.detail || 'Failed to create finance request');
+  }
+}
 
 } 

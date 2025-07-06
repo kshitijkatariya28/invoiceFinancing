@@ -4,7 +4,7 @@ import AdminSidebar from '@/components/layout/AdminSidebar';
 import Header from '@/components/layout/Header';
 import { AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';
-import '@/styles/globals.css';
+import '../globals.css';
 import { Toaster } from 'react-hot-toast';
 
 export const metadata: Metadata = {

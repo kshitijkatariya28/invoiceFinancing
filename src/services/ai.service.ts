@@ -16,7 +16,7 @@ export interface OCRLogCreate {
   processed_by?: string;
 }
 
-export interface OCRLogUpdate extends Partial<OCRLogCreate> {}
+export type OCRLogUpdate = Partial<OCRLogCreate>
 
 export interface OCRLogRead extends OCRLogCreate {
   id: string;
@@ -32,7 +32,7 @@ export interface RiskScoreCreate {
   flagged_risks?: Record<string, any>;
 }
 
-export interface RiskScoreUpdate extends Partial<RiskScoreCreate> {}
+export type RiskScoreUpdate = Partial<RiskScoreCreate>
 
 export interface RiskScoreRead extends RiskScoreCreate {
   id: string;

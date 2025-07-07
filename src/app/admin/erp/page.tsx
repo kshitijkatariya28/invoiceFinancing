@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { AlertCircle, Loader2 } from 'lucide-react';
-import Link from 'next/link';
-import { ErpService } from '@/services/erp.service';
 import { ErpIntegrationOut } from '@/schemas/erp';
+import { ErpService } from '@/services/erp.service';
+import { AlertCircle, Loader2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 const AdminErpPage = () => {
   const [integrations, setIntegrations] = useState<ErpIntegrationOut[]>([]);

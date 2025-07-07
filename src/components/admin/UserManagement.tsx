@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { toast } from 'react-hot-toast';
-import { AdminService } from '@/services/admin.service';
-import { UserOut } from '@/schemas/user';
 import { Button } from '@/components/ui/Button';
+import { UserOut } from '@/schemas/user';
 import { UserService } from '@/services/user.service';
+import { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 
 export default function UserManagement() {
   const [users, setUsers] = useState<UserOut[]>([]);

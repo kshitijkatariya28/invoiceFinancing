@@ -53,7 +53,7 @@ export default function BidListPage() {
   if (bids.length === 0) {
     return (
       <div className="p-6 text-center text-gray-500">
-        You haven't submitted any bids yet.
+        You haven&apos;t submitted any bids yet.
       </div>
     );
   }

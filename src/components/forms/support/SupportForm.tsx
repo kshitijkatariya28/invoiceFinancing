@@ -1,11 +1,10 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { SupportService } from '@/services/support.service';
-import { SupportTicketCreate } from '@/schemas/support';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 
 const supportSchema = z.object({
   user_id: z.string().uuid(),

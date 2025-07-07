@@ -47,7 +47,7 @@ export default function FxFeeLedgerPage() {
     <div className="p-6 max-w-5xl mx-auto space-y-8">
       <div>
         <h1 className="text-2xl font-bold mb-2">Create FX Fee Ledger</h1>
-        <AutoForm<FxFeeLedgerCreate>
+        <AutoForm
           schema={fxFeeLedgerSchema}
           onSubmit={handleCreate}
         />

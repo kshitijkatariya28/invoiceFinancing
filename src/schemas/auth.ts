@@ -10,8 +10,8 @@ export interface TokenResponse {
 export type LoginMethod = 'email_password' | 'otp' | 'web3';
 
 export interface LoginRequest {
-  login_method: LoginMethod;
-  email_or_mobile: string;
+  login_method?: LoginMethod;
+  email: string;
   password: string;
 }
 

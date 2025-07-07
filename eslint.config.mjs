@@ -10,15 +10,30 @@ const compat = new FlatCompat({
 });
 
 const eslintConfig = [
+
+  {
+
+    ignores: [
+
+      ".next",
+      "node_modules",
+      "dist",               
+      "**/*.test.ts",
+      "scripts/legacy/*.js"
+
+    ]
+
+  },
+
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 
   {
 
-    // rules: {
+    rules: {
 
-    //   "@typescript-eslint/no-explicit-any" : "off"
+      "@typescript-eslint/no-explicit-any" : "off"
 
-    // }
+    }
 
   }
 

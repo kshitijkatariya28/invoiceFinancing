@@ -1,8 +1,7 @@
-import "../app/globals.css"
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { ReactNode } from 'react';
-import { Metadata } from 'next';
-import { Toaster } from "react-hot-toast"
-import {ErrorBoundary} from '@/components/ui/ErrorBoundary';
+import { Toaster } from "react-hot-toast";
+import "../app/globals.css";
 
 // export const metadata: Metadata = {
 //   title: 'Invoice Financing Platform',

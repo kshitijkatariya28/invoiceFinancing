@@ -1,11 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
 import {
   ContractCreate,
-  ContractOut,
   ContractRead,
-  ContractUpdate,
+  ContractUpdate
 } from '@/schemas/contract';
 import { ContractService } from '@/services/contract.service';
+import { useCallback, useEffect, useState } from 'react';
 
 export const useContracts = () => {
   const [contracts, setContracts] = useState<ContractRead[]>([]);

@@ -1,11 +1,11 @@
 'use client';
 
+import { UserService } from '@/services/user.service';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
-import { UserService } from '@/services/user.service';
+import { z } from 'zod';
 
 const kycSchema = z.object({
   document_type: z.string().min(1, 'Document type is required'),
@@ -16,12 +16,13 @@ const kycSchema = z.object({
 });
 
 type KYCFormInputs = z.infer<typeof kycSchema>;
-type KYCUploadFormProps = {
-  onSuccess?: () => void;
-};
+// type KYCUploadFormProps = {
+//   onSuccess?: () => void;
+// };
 
 
-export default function KYCUploadForm({onSuccess}: KYCUploadFormProps) {
+// export default function KYCUploadForm({onSuccess}: KYCUploadFormProps) {
+export default function KYCUploadForm() {
   const {
     register,
     handleSubmit,

@@ -1,18 +1,24 @@
+import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import OrganisationEditForm from '@/components/forms/organisation/OrganisationEditForm';
-import { Metadata } from 'next';
-
-interface Props {
-  params: { orgId: string };
-}
 
 export const metadata: Metadata = {
   title: 'Edit Organisation | Dashboard',
   description: 'Edit an existing organisation',
 };
 
-export default function EditOrganisationPage({ params }: Props) {
-  const { orgId } = params;
+// type Props = {
+//   params: Promise<{ id: string }>
+//   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+// }
+
+type Props = {
+  params: Promise<{orgId: string}>;
+}
+
+export default async function EditOrganisationPage({params}: Props){
+
+  const { orgId } = await params;
 
   if (!orgId) return notFound();
 
@@ -22,7 +28,6 @@ export default function EditOrganisationPage({ params }: Props) {
       <OrganisationEditForm
         orgId={orgId}
         onSuccess={() => {
-          // Optionally redirect or show a success message
           console.log('Organisation updated');
         }}
       />

@@ -1,17 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useForm, useFormContext } from 'react-hook-form';
-import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
+import { z } from 'zod';
 
-import {Input} from '@/components/ui/Input';
-import {Button} from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 import { Loader } from '@/components/ui/Loader';
 
-import { UserService } from '@/services/user.service';
 import { UserOut } from '@/schemas/user';
+import { UserService } from '@/services/user.service';
 
 const profileSchema = z.object({
   full_name: z.string().min(2, 'Name must be at least 2 characters').optional(),

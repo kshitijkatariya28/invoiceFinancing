@@ -1,12 +1,12 @@
 'use client';
 
+import { useAuthContext } from '@/context/AuthContext';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useContext, useState } from 'react';
-import { useAuthContext } from '@/context/AuthContext';
-import { FaBars, FaUserCircle } from 'react-icons/fa';
-import { BiLogOut } from 'react-icons/bi';
+import { useState } from 'react';
 import { toast } from 'react-hot-toast';
+import { BiLogOut } from 'react-icons/bi';
+import { FaBars } from 'react-icons/fa';
 
 const Header = () => {
   const router = useRouter();

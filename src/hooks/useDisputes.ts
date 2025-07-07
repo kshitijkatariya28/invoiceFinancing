@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
 import {
   DisputeCreate,
   DisputeOut,
   DisputeUpdate,
 } from '@/schemas/dispute';
 import { DisputeService } from '@/services/dispute.service';
+import { useCallback, useState } from 'react';
 
 export const useDisputes = () => {
   const [disputes, setDisputes] = useState<DisputeOut[]>([]);

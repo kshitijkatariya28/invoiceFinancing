@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Loader2, Pencil, Save, Plus, AlertTriangle } from 'lucide-react';
+import { TokenCreate, TokenRead, TokenUpdate } from '@/schemas/token';
 import { TokenService } from '@/services/token.service';
-import { TokenCreate, TokenUpdate, TokenRead } from '@/schemas/token';
-import { cn } from '@/lib/utils';
+import { AlertTriangle, Loader2, Pencil, Plus, Save } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export default function AdminTokenPage() {
   const [tokens, setTokens] = useState<TokenRead[]>([]);
@@ -54,6 +53,8 @@ export default function AdminTokenPage() {
 
   const handleCreate = async () => {
     try {
+
+      setCreating(true);
       const newToken: TokenCreate = {
         name: 'New Token',
         symbol: 'TKN',
@@ -66,6 +67,10 @@ export default function AdminTokenPage() {
       setTokens((prev) => [...prev, created]);
     } catch (err: any) {
       alert(err.message || 'Failed to create token');
+    }finally{
+
+      setCreating(false);
+
     }
   };
 

@@ -1,9 +1,8 @@
 'use client';
 
-import Link from 'next/link';
-import Image from 'next/image';
-import { useEffect, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
 export default function LandingPage() {
   const [hasError, setHasError] = useState(false);

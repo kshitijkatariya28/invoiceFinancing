@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
-import { format } from 'date-fns';
-import { BanknoteIcon, CalendarIcon, InfoIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+import { BanknoteIcon, InfoIcon } from 'lucide-react';
+import React from 'react';
 
 interface PaymentDetailsProps {
   payment?: {

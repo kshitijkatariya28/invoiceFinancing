@@ -1,13 +1,12 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { Suspense, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 
-import { UserService } from '@/services/user.service';
-import { UserOut } from '@/schemas/user';
-import {Loader} from '@/components/ui/Loader';
 import UserSettingsForm from '@/components/forms/user/UserSettingsForm';
+import { Loader } from '@/components/ui/Loader';
+import { UserOut } from '@/schemas/user';
+import { UserService } from '@/services/user.service';
 
 export default function SettingsPage() {
   const [user, setUser] = useState<UserOut | null>(null);

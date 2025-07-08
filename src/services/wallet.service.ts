@@ -10,7 +10,9 @@ import {
   WalletBalance,
 } from '@/schemas/wallet';
 
-const BASE_URL = '/api/v1/wallets';
+import { API_BASE_URL } from '@/lib/constants';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/wallets`;
 
 export class WalletService {
   /**

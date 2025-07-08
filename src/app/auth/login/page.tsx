@@ -12,9 +12,10 @@ import { Button } from '@/components/ui/Button';
 import { Loader } from '@/components/ui/Loader';
 import { setTokens } from '@/lib/authHelpers';
 import { useAuth } from '@/hooks/useAuth';
+import toast from 'react-hot-toast';
 
 const LoginSchema = z.object({
-  email: z.string().email({ message: 'Enter a valid email' }),
+  email_or_mobile: z.string().email({ message: 'Enter a valid email_or_mobile' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters' }),
 });
 
@@ -40,7 +41,16 @@ export default function LoginPage() {
     setErrorMsg(null);
     try {
       const response = await AuthService.loginUser(data);
-      await setTokens(response.access_token, response.refresh_token);
+
+      console.log("The repsonse we are getting from login response is", response);
+
+      if(!response){
+
+        toast?.error("Failed To Login, Please Try Again");
+        return;
+
+      }
+      setTokens(response.access_token, response.refresh_token);
       await refresh(); // update context
       router.push('/dashboard');
     } catch (error: any) {
@@ -57,13 +67,13 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
        <div className="space-y-1">
   <Input
-    type="email"
-    placeholder="Enter your email"
-    aria-invalid={!!errors.email}
-    {...register('email')}
+    type="email_or_mobile"
+    placeholder="Enter your email_or_mobile"
+    aria-invalid={!!errors.email_or_mobile}
+    {...register('email_or_mobile')}
   />
-  {errors.email?.message && (
-    <p className="text-sm text-red-600 dark:text-red-400">{errors.email.message}</p>
+  {errors.email_or_mobile?.message && (
+    <p className="text-sm text-red-600 dark:text-red-400">{errors.email_or_mobile.message}</p>
   )}
 </div>
 
@@ -72,10 +82,10 @@ export default function LoginPage() {
   <Input
     type="password"
     placeholder="Enter your Password"
-    aria-invalid={!!errors.email}
+    aria-invalid={!!errors.email_or_mobile}
     {...register('password')}
   />
-  {errors.email?.message && (
+  {errors.email_or_mobile?.message && (
     <p className="text-sm text-red-600 dark:text-red-400">{errors.password?.message}</p>
   )}
 </div>

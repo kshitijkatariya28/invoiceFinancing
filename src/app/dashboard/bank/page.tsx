@@ -1,3 +1,5 @@
+"use client"
+
 import { BankAccountForm } from "@/components/forms/bank/BankAccountForm";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useState } from "react";

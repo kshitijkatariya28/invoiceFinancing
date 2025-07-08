@@ -11,7 +11,7 @@ export type LoginMethod = 'email_password' | 'otp' | 'web3';
 
 export interface LoginRequest {
   login_method?: LoginMethod;
-  email: string;
+  email_or_mobile: string;
   password: string;
 }
 
@@ -33,4 +33,11 @@ export interface ForgotPasswordRequest {
 export interface ResetPasswordRequest {
   token: string;
   new_password: string;
+}
+
+export interface VerifyOtp{
+
+  email: string;
+  otp: string;
+
 }

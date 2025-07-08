@@ -7,7 +7,9 @@ import {
   ContractUpdate,
 } from '@/schemas/contract';
 
-const BASE_URL = '/api/v1/contracts';
+import { API_BASE_URL } from '@/lib/constants';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/contracts`;
 
 export class ContractService {
   static async createContract(payload: ContractCreate): Promise<ContractRead> {
@@ -65,7 +67,7 @@ export class ContractService {
 
   static async getMyContracts(): Promise<any[]> {
   try {
-    const response = await axios.get('/api/v1/contracts/me');
+    const response = await axios.get(`${BASE_URL}/api/v1/contracts/me`);
     return response.data;
   } catch (error: any) {
     console.error('[ContractService] Failed to fetch my contracts:', error);

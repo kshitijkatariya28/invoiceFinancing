@@ -13,12 +13,25 @@ import {
   UserLimitRead,
 } from '@/schemas/limits';
 
-const BASE_URL = '/api/v1/user';
+import { API_BASE_URL } from '@/lib/constants';
+import { getAccessToken } from '@/lib/authHelpers';
+
+
+const BASE_URL = `${API_BASE_URL}/api/v1/user`;
 
 export class UserService {
   static async getProfile(): Promise<UserOut> {
+    const token = getAccessToken();
     try {
-      const response = await axios.get(`${BASE_URL}/me`);
+      const response = await axios.get(`${BASE_URL}/me`, {
+
+          headers:{
+
+            "Authorization": `Bearer ${token}`
+
+          }
+
+      });
       return response.data;
     } catch (error) {
       console.error('[UserService] Failed to fetch profile:', error);
@@ -48,7 +61,8 @@ export class UserService {
 
   static async submitPasswordReset(payload: PasswordResetSubmit): Promise<{ message: string }> {
     try {
-      const response = await axios.post(`${BASE_URL}/password-reset/submit`, payload);
+      const token = getAccessToken();
+      const response = await axios.post(`${API_BASE_URL}/api/v1/auth/reset-password`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error) {
       console.error('[UserService] Failed to submit password reset:', error);
@@ -58,7 +72,18 @@ export class UserService {
 
   static async getKYCStatus(): Promise<{ kyc_status: string }> {
     try {
-      const response = await axios.get(`${BASE_URL}/kyc-status`);
+
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/kyc-status`, {
+
+        headers:{
+
+          "Authorization": `Bearer ${token}`
+
+        }
+
+      });
       return response.data;
     } catch (error) {
       console.error('[UserService] Failed to get KYC status:', error);

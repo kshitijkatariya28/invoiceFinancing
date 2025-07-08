@@ -1,6 +1,6 @@
 // src/services/auth.service.ts
 
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
 import { TokenResponse } from '@/schemas/auth';
 import {
   LoginRequest,
@@ -8,20 +8,33 @@ import {
   Web3LoginRequest,
   ForgotPasswordRequest,
   ResetPasswordRequest,
+  VerifyOtp
 } from '@/schemas/auth';
 
-import { UserRegister } from '@/schemas/user';
+import { API_BASE_URL } from '@/lib/constants';
 
-const BASE_URL = '/api/v1/auth';
+import { UserRegister } from '@/schemas/user';
+import { getAccessToken } from '@/lib/authHelpers';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/auth`;
 
 export class AuthService {
-  static async registerUser(payload: UserRegister): Promise<TokenResponse> {
+  // static async registerUser(payload: UserRegister): Promise<TokenResponse> {
+  static async registerUser(payload: UserRegister): Promise<AxiosResponse> {
+
+    console.log("The base url is", BASE_URL);
     const response = await axios.post(`${BASE_URL}/register`, payload);
-    return response.data;
+    return response?.data;
   }
 
   static async loginUser(payload: LoginRequest): Promise<TokenResponse> {
     const response = await axios.post(`${BASE_URL}/login`, payload);
+    return response.data;
+  }
+
+  static async verifyOtp(payload: VerifyOtp): Promise<TokenResponse> {
+    const token = getAccessToken();
+    const response = await axios.post(`${BASE_URL}/verify-otp`, payload, {headers: {"Authorization": `Bearer ${token}`}});
     return response.data;
   }
 

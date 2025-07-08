@@ -7,7 +7,9 @@ import {
   DisputeOut,
 } from '@/schemas/dispute';
 
-const BASE_URL = '/api/v1/disputes';
+import { API_BASE_URL } from '@/lib/constants';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/disputes`;
 
 export class DisputeService {
   static async createDispute(payload: DisputeCreate): Promise<DisputeOut> {
@@ -75,7 +77,7 @@ export class DisputeService {
 
 static async getMyDisputes(): Promise<any[]> {
   try {
-    const response = await axios.get('/api/v1/disputes/me');
+    const response = await axios.get(`${BASE_URL}/api/v1/disputes/me`);
     return response.data;
   } catch (error: any) {
     console.error('[DisputeService] Failed to fetch my disputes:', error);

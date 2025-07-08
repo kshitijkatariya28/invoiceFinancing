@@ -6,7 +6,7 @@ import { InvoiceService } from '@/services/invoice.service';
 import { InvoiceOut } from '@/schemas/invoice';
 import { toast } from 'react-hot-toast';
 
-export default function InvoicesListPage() {
+export default function Page() {
   const [invoices, setInvoices] = useState<InvoiceOut[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -14,9 +14,25 @@ export default function InvoicesListPage() {
   useEffect(() => {
     const fetchInvoices = async () => {
       try {
+
+        setLoading(true);
         const data = await InvoiceService.listInvoices();
-        setInvoices(data);
+
+        if(data){
+
+          console.log("The data we are getting from list invoices is", data);
+          setInvoices(data);
+
+        }else{
+
+          toast.error("Failed To Load Invoices");
+          return;
+
+        }
       } catch (err: any) {
+
+        console.log("The error we are getting from list invoices is", err);
+
         const msg = err?.message || 'Failed to load invoices';
         setError(msg);
         toast.error(msg);
@@ -32,7 +48,7 @@ export default function InvoicesListPage() {
     <div className="max-w-6xl mx-auto px-4 py-6">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-2xl font-semibold">Invoices</h1>
-        <Link href="/dashboard/invoices/create" className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+        <Link href="/dashboard/invoices/createInvoice" className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
           + New Invoice
         </Link>
       </div>
@@ -81,3 +97,5 @@ export default function InvoicesListPage() {
     </div>
   );
 }
+
+

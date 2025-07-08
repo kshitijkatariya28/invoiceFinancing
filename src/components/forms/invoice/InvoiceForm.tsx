@@ -39,10 +39,15 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
   const onSubmit = async (data: InvoiceFormValues) => {
     setSubmitError(null);
     try {
-      await InvoiceService.createInvoice(data);
-      toast.success('Invoice created successfully');
-      reset();
-      onSuccess?.();
+      const response = await InvoiceService.createInvoice(data);
+
+      console.log("the response we are getting from creating invoice is", response);
+      if(response){
+        
+        toast.success('Invoice created successfully');
+        reset();
+        onSuccess?.();
+      }
     } catch (error: any) {
       const message = error?.message || 'Failed to create invoice';
       setSubmitError(message);

@@ -17,7 +17,7 @@ export const useAuth = () => {
   const getToken = async (): Promise<string | null> => {
     try {
       // const token = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
-      const token = await localStorage.getItemAsync(ACCESS_TOKEN_KEY);
+      const token = localStorage.getItem(ACCESS_TOKEN_KEY);
       return token;
     } catch (err) {
       console.error('[useAuth] Failed to retrieve token:', err);
@@ -28,7 +28,7 @@ export const useAuth = () => {
   // Save token
   const setToken = async (token: string) => {
     try {
-      await localStorage.setItemAsync(ACCESS_TOKEN_KEY, token);
+      await localStorage.setItem(ACCESS_TOKEN_KEY, token);
     } catch (err) {
       console.error('[useAuth] Failed to save token:', err);
     }
@@ -37,7 +37,7 @@ export const useAuth = () => {
   // Remove token
   const clearToken = async () => {
     try {
-      await localStorage.deleteItemAsync(ACCESS_TOKEN_KEY);
+      await localStorage.deleteItem(ACCESS_TOKEN_KEY);
     } catch (err) {
       console.error('[useAuth] Failed to clear token:', err);
     }

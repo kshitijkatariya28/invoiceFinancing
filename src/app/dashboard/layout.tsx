@@ -7,7 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Loader } from '@/components/ui/Loader';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import Header from '@/components/layout/Header';
-import {Sidebar} from '@/components/ui/sidebar';
+import {Sidebar, SidebarProvider} from '@/components/ui/sidebar';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -29,17 +29,21 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     }
   }, [loading, user, mounted]);
 
-  if (loading || !mounted) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader />
-      </div>
-    );
-  }
+  // if (loading || !mounted) {
+  //   return (
+  //     <div className="min-h-screen flex items-center justify-center">
+  //       <Loader />
+  //     </div>
+  //   );
+  // }
 
   return (
     <div className="min-h-screen flex bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-white">
+
+      {/* <SidebarProvider>
       <Sidebar />
+
+      </SidebarProvider> */}
 
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header />
@@ -55,3 +59,5 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 };
 
 export default DashboardLayout;
+
+

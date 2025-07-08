@@ -17,6 +17,9 @@ export default function InvoiceDetailPage() {
       try {
         if (typeof invoiceId === 'string') {
           const data = await InvoiceService.getInvoiceById(invoiceId);
+
+          console.log("The data we are getting from getInvoice By id is", data)
+
           setInvoice(data);
         } else {
           throw new Error('Invalid invoice ID');

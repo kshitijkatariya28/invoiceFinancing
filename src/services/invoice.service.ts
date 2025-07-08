@@ -7,13 +7,17 @@ import {
   InvoiceOut,
 } from '@/schemas/invoice';
 
-const BASE_URL = '/api/v1/invoices';
+import { API_BASE_URL } from '@/lib/constants';
+import { getAccessToken } from '@/lib/authHelpers';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/invoices`;
 
 export class InvoiceService {
   // Create invoice (supplier only)
   static async createInvoice(payload: InvoiceCreate): Promise<InvoiceOut> {
     try {
-      const response = await axios.post(BASE_URL, payload);
+      const token = getAccessToken();
+      const response = await axios.post(`${BASE_URL}/`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[InvoiceService] Create invoice failed:', error);
@@ -24,7 +28,8 @@ export class InvoiceService {
   // Get invoice by ID
   static async getInvoiceById(invoiceId: string): Promise<InvoiceOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/${invoiceId}`);
+      const token = getAccessToken();
+      const response = await axios.get(`${BASE_URL}/${invoiceId}`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[InvoiceService] Get invoice ${invoiceId} failed:`, error);
@@ -39,7 +44,10 @@ export class InvoiceService {
     status?: string;
   }): Promise<InvoiceOut[]> {
     try {
-      const response = await axios.get(BASE_URL, { params });
+
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/`,{headers: {"Authorization": `Bearer ${token}`}, params });
       return response.data;
     } catch (error: any) {
       console.error('[InvoiceService] List invoices failed:', error);
@@ -109,7 +117,18 @@ export class InvoiceService {
 
   static async getMyInvoices(): Promise<InvoiceOut[]> {
   try {
-    const response = await axios.get('/api/v1/invoices/me');
+
+    const token = getAccessToken();
+
+    const response = await axios.get(`${BASE_URL}/api/v1/invoices/me`, {
+
+      headers: {
+
+        "Authorization": `Bearer ${token}`
+
+      }
+
+    });
     return response.data;
   } catch (error: any) {
     console.error('[InvoiceService] Failed to fetch my invoices:', error);

@@ -13,6 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Loader } from '@/components/ui/Loader';
+import toast from 'react-hot-toast';
 
 const SignupSchema = z
   .object({
@@ -29,7 +30,16 @@ const SignupSchema = z
     message: 'Passwords do not match',
   });
 
+
+const otpVerificationSchema = z.object({
+
+  // email: z.string().email({ message: "Please Provide Valid Email" }),
+  otp: z.string().length(6, { message: "Please Provide Valid OTP" })
+
+})
+
 type SignupForm = z.infer<typeof SignupSchema>;
+type OtpVerification = z.infer<typeof otpVerificationSchema>;
 
 export default function SignupPage() {
   const router = useRouter();
@@ -37,6 +47,10 @@ export default function SignupPage() {
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const [userEmail, setUserEmail] = useState<string>("");
+
+  const [modal, setModal] = useState<number>(0);
 
   const {
     register,
@@ -46,15 +60,34 @@ export default function SignupPage() {
     resolver: zodResolver(SignupSchema),
   });
 
+  const {
+    register: otpRegister,
+    handleSubmit: handleOtpSubmit,
+    formState: { errors: otpErrors },
+  } = useForm<OtpVerification>({
+    resolver: zodResolver(otpVerificationSchema),
+  });
+
   const onSubmit = async (data: SignupForm) => {
     setLoading(true);
     setErrorMsg(null);
 
     try {
       const response = await AuthService.registerUser(data);
-      await setTokens(response.access_token, response.refresh_token);
-      await refresh();
-      router.push('/dashboard');
+      console.log("The response we are getting from signup is", response);
+      if (!response) {
+
+        toast?.error("Failed To Send OTP");
+        return;
+
+      }
+
+      toast.success("Otp Has Been Sent To Your Mail");
+
+      setUserEmail(data?.email);
+
+      setModal(1);
+
     } catch (error: any) {
       setErrorMsg(error?.message || 'Signup failed. Please try again.');
     } finally {
@@ -62,89 +95,176 @@ export default function SignupPage() {
     }
   };
 
+  const onOtpSubmit = async (otp: OtpVerification) => {
+
+    try {
+
+      const data = {
+
+        email: userEmail,
+        otp: otp.otp
+
+      }
+
+      const response = await AuthService.verifyOtp(data);
+
+      console.log("The response we are getting from verify otp is", response);
+
+      if (!response) {
+
+        toast.error("Failed To Verify The OTP");
+        return;
+
+      }
+
+      // setTokens(response.access_token, response.refresh_token);
+
+      toast.success("Account Created Succesfully");
+
+      await refresh();
+      router.push('/login');
+
+    } catch (error) {
+
+      console.log(error);
+
+    }
+
+  }
+
   return (
     <div className="max-w-md mx-auto mt-12 p-6 bg-white dark:bg-gray-900 rounded-lg shadow">
-      <h1 className="text-2xl font-semibold mb-4 text-center">Create Account</h1>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-  <div>
-    <Input
-      type="text"
-      placeholder="Enter Your Full Name"
-      {...register('full_name')}
-    />
-    {errors.full_name && (
-      <p className="text-sm text-red-600 mt-1">{errors.full_name.message}</p>
-    )}
-  </div>
+      {
+        modal === 0
+        &&
 
-  <div>
-    <Input
-      type="email"
-      placeholder="Enter Your Email"
-      {...register('email')}
-    />
-    {errors.email && (
-      <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
-    )}
-  </div>
+        <>
+          <h1 className="text-2xl font-semibold mb-4 text-center">Create Account</h1>
 
-  <div>
-    <Input
-      placeholder="Enter Your Mobile Number"
-      {...register('mobile_number')}
-    />
-    {errors.mobile_number && (
-      <p className="text-sm text-red-600 mt-1">{errors.mobile_number.message}</p>
-    )}
-  </div>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <div>
+              <Input
+                type="text"
+                placeholder="Enter Your Full Name"
+                {...register('full_name')}
+                required
+              />
+              {errors.full_name && (
+                <p className="text-sm text-red-600 mt-1">{errors.full_name.message}</p>
+              )}
+            </div>
 
-  <div>
+            <div>
+              <Input
+                type="email"
+                placeholder="Enter Your Email"
+                {...register('email')}
+                required
+              />
+              {errors.email && (
+                <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div>
+              <Input
+                placeholder="Enter Your Mobile Number"
+                {...register('mobile_number')}
+                required
+                type='tel'
+              />
+              {errors.mobile_number && (
+                <p className="text-sm text-red-600 mt-1">{errors.mobile_number.message}</p>
+              )}
+            </div>
+
+            {/* <div>
     <Input
       placeholder="IN / +91"
       {...register('country_code')}
+      required
     />
     {errors.country_code && (
       <p className="text-sm text-red-600 mt-1">{errors.country_code.message}</p>
     )}
-  </div>
+  </div> */}
 
-  <div>
-    <Input
-      placeholder="Optional"
-      {...register('referral_code')}
-    />
-    {errors.referral_code && (
-      <p className="text-sm text-red-600 mt-1">{errors.referral_code.message}</p>
-    )}
-  </div>
+            <div>
+              <Input
+                placeholder="Referral Code(Optional)"
+                {...register('referral_code')}
 
-  <div>
-    <Input
-      type="password"
-      placeholder="Enter Your Password"
-      {...register('password')}
-    />
-    {errors.password && (
-      <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>
-    )}
-  </div>
+              />
+              {errors.referral_code && (
+                <p className="text-sm text-red-600 mt-1">{errors.referral_code.message}</p>
+              )}
+            </div>
 
-  <div>
-    <Input
-      type="password"
-      placeholder="Enter Confirm Password"
-      {...register('confirm_password')}
-    />
-    {errors.confirm_password && (
-      <p className="text-sm text-red-600 mt-1">{errors.confirm_password.message}</p>
-    )}
-  </div>
+            <div>
+              <Input
+                type="password"
+                placeholder="Enter Your Password"
+                {...register('password')}
+              />
+              {errors.password && (
+                <p className="text-sm text-red-600 mt-1">{errors.password.message}</p>
+              )}
+            </div>
 
-  <Button type="submit" className="w-full" disabled={loading}>
-    {loading ? <Loader size="sm" /> : 'Sign Up'}
-  </Button>
-</form>
+            <div>
+              <Input
+                type="password"
+                placeholder="Enter Confirm Password"
+                {...register('confirm_password')}
+              />
+              {errors.confirm_password && (
+                <p className="text-sm text-red-600 mt-1">{errors.confirm_password.message}</p>
+              )}
+            </div>
+
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? <Loader size="sm" /> : 'Sign Up'}
+            </Button>
+          </form>
+
+        </>
+      }
+
+      {
+
+        modal === 1
+
+        &&
+
+
+        <>
+          <h1 className="text-2xl font-semibold mb-4 text-center">Verify OTP</h1>
+
+          <form onSubmit={handleOtpSubmit(onOtpSubmit)} className="space-y-4">
+            <div>
+              <Input
+                type="text"
+                placeholder="Enter Your OTP"
+                {...otpRegister('otp')}
+                required
+              />
+              {otpErrors?.otp && (
+                <p className="text-sm text-red-600 mt-1">{otpErrors?.otp.message}</p>
+              )}
+            </div>
+           
+
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? <Loader size="sm" /> : 'Verify'}
+            </Button>
+          </form>
+
+        </>
+
+      }
+
+
 
 
       {errorMsg && (

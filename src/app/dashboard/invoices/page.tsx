@@ -48,8 +48,10 @@ export default function Page() {
     <div className="max-w-6xl mx-auto px-4 py-6">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-2xl font-semibold">Invoices</h1>
-        <Link href="/dashboard/invoices/createInvoice" className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-          + New Invoice
+        <Link href="/dashboard/invoices/createInvoice" className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+          <span className='text-white font-semibold'>
+            + New Invoice
+          </span>
         </Link>
       </div>
 
@@ -73,9 +75,10 @@ export default function Page() {
               </tr>
             </thead>
             <tbody>
-              {invoices.map((invoice) => (
+              {invoices?.map((invoice) => (
                 <tr key={invoice.id} className="border-t hover:bg-gray-50">
-                  <td className="px-4 py-2">{invoice.id.slice(0, 6)}...</td>
+                  {/* <td className="px-4 py-2">{invoice.id.slice(0, 6)}...</td> */}
+                  <td className="px-4 py-2">{invoice.id}</td>
                   <td className="px-4 py-2">{invoice.amount}</td>
                   <td className="px-4 py-2">{invoice.currency}</td>
                   <td className="px-4 py-2">{new Date(invoice.due_date).toLocaleDateString()}</td>

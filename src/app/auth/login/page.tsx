@@ -67,7 +67,7 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
        <div className="space-y-1">
   <Input
-    type="email_or_mobile"
+    type="email"
     placeholder="Enter your email_or_mobile"
     aria-invalid={!!errors.email_or_mobile}
     {...register('email_or_mobile')}
@@ -80,7 +80,7 @@ export default function LoginPage() {
 
         <div className="space-y-1">
   <Input
-    type="password"
+    type="text"
     placeholder="Enter your Password"
     aria-invalid={!!errors.email_or_mobile}
     {...register('password')}

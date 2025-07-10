@@ -9,7 +9,7 @@ export default function CreateInvoicePage() {
 
 
   const handleSuccess = () => {
-    toast.success('Invoice created!');
+    // toast.success('Invoice created!');
     router.push('/dashboard/invoices');
   };
 

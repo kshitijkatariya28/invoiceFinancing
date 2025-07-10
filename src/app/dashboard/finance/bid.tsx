@@ -73,7 +73,7 @@ export default function BidListPage() {
               <strong>Status:</strong> {bid.status}
             </p>
             <p className="text-sm">
-              <strong>Bid Amount:</strong> ₹{bid.bid_amount.toLocaleString()}
+              <strong>Bid Amount:</strong> ₹{bid.amount_offered.toLocaleString()}
             </p>
             <p className="text-sm">
               <strong>Interest Rate:</strong> {bid.interest_rate}%

@@ -12,7 +12,10 @@ import {
   FinanceRequestCreate,
 } from '@/schemas/finance';
 
-const BASE_URL = '/api/v1/finance';
+import { API_BASE_URL } from '@/lib/constants';
+import { getAccessToken } from '@/lib/authHelpers';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/finance`;
 
 export class FinanceService {
   // -------------------------------
@@ -21,7 +24,9 @@ export class FinanceService {
 
   static async createFinanceBid(payload: FinanceBidCreate): Promise<FinanceBidOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/bids`, payload);
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/bids`, payload, {headers:{"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Create bid failed:', error);
@@ -31,7 +36,10 @@ export class FinanceService {
 
   static async getFinanceBidById(bidId: string): Promise<FinanceBidOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/bids/${bidId}`);
+
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/bids/${bidId}`, {headers:{"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[FinanceService] Get bid ${bidId} failed:`, error);
@@ -45,7 +53,10 @@ export class FinanceService {
     status?: string;
   }): Promise<FinanceBidOut[]> {
     try {
-      const response = await axios.get(`${BASE_URL}/bids`, { params });
+
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/bids`, {headers:{"Authorization": `Bearer ${token}`}, params });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] List bids failed:', error);
@@ -58,7 +69,10 @@ export class FinanceService {
     payload: FinanceBidUpdate
   ): Promise<FinanceBidOut> {
     try {
-      const response = await axios.patch(`${BASE_URL}/bids/${bidId}`, payload);
+
+      const token = getAccessToken();
+
+      const response = await axios.patch(`${BASE_URL}/bids/${bidId}`, payload, {headers:{"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[FinanceService] Update bid ${bidId} failed:`, error);

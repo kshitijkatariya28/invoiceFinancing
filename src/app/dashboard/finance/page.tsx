@@ -7,6 +7,7 @@ import { Loader } from "@/components/ui/Loader";
 import { FinanceBidOut, TokenizedInvoicePoolOut } from "@/schemas/finance";
 import { FinanceService } from "@/services/finance.service";
 import { toast } from "react-hot-toast";
+import { Button } from "@/components/ui/Button";
 
 export default function FinanceDashboardPage() {
   const { user, loading: authLoading, error: authError } = useAuth();
@@ -25,6 +26,10 @@ export default function FinanceDashboardPage() {
           FinanceService.listFinanceBids({ financier_id: user.id }),
           FinanceService.listTokenizedInvoicePools({ listed_by: user.id }),
         ]);
+
+        console.log("The response from list bids is", bidsRes);
+        console.log("The response from pools bids is", poolsRes);
+      
         setBids(bidsRes);
         setPools(poolsRes);
       } catch (err: any) {
@@ -61,9 +66,6 @@ export default function FinanceDashboardPage() {
     <div className="p-6 max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">Finance Dashboard</h1>
-        <Link href="/dashboard/finance/request" className="btn btn-primary">
-          + Submit Finance Bid
-        </Link>
       </div>
 
       <section className="mb-8">
@@ -73,15 +75,25 @@ export default function FinanceDashboardPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {bids.map((bid) => (
+
+              <>
               <div key={bid.id} className="border p-4 rounded-md shadow-sm">
                 <h3 className="font-semibold mb-1">Invoice #{bid.invoice_id}</h3>
                 <p className="text-sm text-gray-600">
-                  <strong>Amount:</strong> ₹{bid.bid_amount.toLocaleString()} |{" "}
-                  <strong>Rate:</strong> {bid.interest_rate}% |{" "}
-                  <strong>Tenor:</strong> {bid.tenor_days} days
+                  <strong>Amount:</strong> ₹{bid?.amount_offered?.toLocaleString()} |{" "}
+                  <strong>Rate:</strong> {bid?.interest_rate}% |{" "}
+                  <strong>Tenor:</strong> {bid?.tenor_days} days
                 </p>
                 <p className="text-xs text-gray-400 mt-1">Status: {bid.status}</p>
+                <Link href={`/dashboard/finance/${bid.invoice_id}`}>
+          <Button className="h-[1.9rem] w-[8rem] text-[12px] mt-3">
+            + Submit Finance Bid
+            </Button>
+
+        </Link>
               </div>
+                   
+              </>
             ))}
           </div>
         )}
@@ -97,7 +109,7 @@ export default function FinanceDashboardPage() {
               <div key={pool.id} className="border p-4 rounded-md shadow-sm">
                 <h3 className="font-semibold mb-1">Invoice #{pool.invoice_id}</h3>
                 <p className="text-sm text-gray-600">
-                  <strong>Total Tokens:</strong> {pool.total_tokens} @ ₹{pool.token_price} <br />
+                  <strong>Total Tokens:</strong> {pool.total_tokens} @ ₹{pool.price} <br />
                   <strong>Status:</strong> {pool.status}
                 </p>
                 <p className="text-xs text-gray-400 mt-1">

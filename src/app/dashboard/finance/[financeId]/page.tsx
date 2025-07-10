@@ -1,28 +1,32 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { FinanceRequestForm } from "@/components/forms/finance/FinanceRequestForm";
 import { useAuth } from "@/hooks/useAuth";
 import { Loader } from "@/components/ui/Loader";
 import { toast } from "react-hot-toast";
 
+
 export default function FinanceRequestPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const params = useParams();
   const { user, loading: authLoading, error: authError } = useAuth();
   const [invoiceId, setInvoiceId] = useState<string | null>(null);
   const [clientReady, setClientReady] = useState(false);
 
   useEffect(() => {
-    const idFromQuery = searchParams.get("invoiceId");
+    const idFromQuery = params.financeId as string;
+
+    console.log("Id from Query is", idFromQuery)
+
     if (idFromQuery) {
       setInvoiceId(idFromQuery);
     } else {
       toast.error("Missing invoice ID in URL");
     }
     setClientReady(true);
-  }, [searchParams]);
+  }, [invoiceId]);
 
   if (!clientReady || authLoading) {
     return (
@@ -56,9 +60,8 @@ export default function FinanceRequestPage() {
 
   return (
     <div className="p-6 max-w-3xl mx-auto">
-      <h1 className="text-2xl font-bold mb-4">Submit Finance Bid</h1>
+      {/* <h1 className="text-2xl font-bold mb-4">Submit Finance Bid</h1> */}
       <FinanceRequestForm invoiceId={invoiceId} financierId={user.id} />
     </div>
   );
 }
-

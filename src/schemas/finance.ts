@@ -19,7 +19,8 @@ export interface FinanceBidOut {
   id: string;
   invoice_id: string;
   financier_id: string;
-  bid_amount: number;
+  // bid_amount: number;
+  amount_offered: number;
   interest_rate: number;
   tenor_days: number;
   status: string;
@@ -49,7 +50,8 @@ export interface TokenizedInvoicePoolOut {
   invoice_id: string;
   listed_by: string;
   total_tokens: number;
-  token_price: number;
+  // token_price: number;
+  price: number;
   status: string;
   expiry_date: string;
   metadata_url?: string;

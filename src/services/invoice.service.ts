@@ -1,6 +1,6 @@
 // src/services/invoice.service.ts
 
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
 import {
   InvoiceCreate,
   InvoiceUpdate,
@@ -61,7 +61,10 @@ export class InvoiceService {
     payload: InvoiceUpdate
   ): Promise<InvoiceOut> {
     try {
-      const response = await axios.put(`${BASE_URL}/${invoiceId}`, payload);
+
+      const token = getAccessToken();
+
+      const response = await axios.put(`${BASE_URL}/${invoiceId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[InvoiceService] Update invoice ${invoiceId} failed:`, error);
@@ -70,9 +73,12 @@ export class InvoiceService {
   }
 
   // Delete invoice (admin only)
-  static async deleteInvoice(invoiceId: string): Promise<void> {
+  static async deleteInvoice(invoiceId: string): Promise<AxiosResponse> {
     try {
-      await axios.delete(`${BASE_URL}/${invoiceId}`);
+      const token = getAccessToken();
+      const response = await axios.delete(`${BASE_URL}/${invoiceId}`, {headers: {"Authorization": `Bearer ${token}`}});
+
+      return response?.data;
     } catch (error: any) {
       console.error(`[InvoiceService] Delete invoice ${invoiceId} failed:`, error);
       throw new Error(error?.response?.data?.detail || 'Failed to delete invoice');
@@ -85,7 +91,10 @@ export class InvoiceService {
     action: 'submit' | 'confirm' | 'mark-paid'
   ): Promise<InvoiceOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}`);
+
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}`, {}, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[InvoiceService] ${action} invoice ${invoiceId} failed:`, error);
@@ -96,7 +105,9 @@ export class InvoiceService {
   // Tokenize invoice (supplier)
   static async tokenizeInvoice(invoiceId: string): Promise<InvoiceOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/${invoiceId}/tokenize`);
+
+      const token = getAccessToken();
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/tokenize`, {}, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[InvoiceService] Tokenize invoice ${invoiceId} failed:`, error);
@@ -107,7 +118,9 @@ export class InvoiceService {
   // Mark invoice as funded (financier)
   static async markInvoiceFunded(invoiceId: string): Promise<InvoiceOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/${invoiceId}/mark-funded`);
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/mark-funded`, {}, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[InvoiceService] Mark invoice ${invoiceId} as funded failed:`, error);

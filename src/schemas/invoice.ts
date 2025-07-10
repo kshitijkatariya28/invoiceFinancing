@@ -3,9 +3,12 @@ export interface InvoiceCreate {
   buyer_id: string;
   amount: number;
   currency: string;
+  issue_date: string;
   due_date: string;
   description?: string;
 }
+
+ 
 
 export interface InvoiceUpdate {
   amount?: number;
@@ -18,6 +21,8 @@ export interface InvoiceOut {
   id: string;
   supplier_id: string;
   buyer_id: string;
+  // financer_id: string;
+  financier_id: string;
   amount: number;
   currency: string;
   due_date: string;

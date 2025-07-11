@@ -52,7 +52,7 @@ const Header = () => {
               <span>Logout</span>
             </button>
           ) : (
-            <Link href="/login" className="hover:underline">Login</Link>
+            <Link href="/auth/login" className="hover:underline">Login</Link>
           )}
         </nav>
 

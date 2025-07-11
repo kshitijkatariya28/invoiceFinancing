@@ -23,13 +23,14 @@ export default function FinanceDashboardPage() {
 
       try {
         const [bidsRes, poolsRes] = await Promise.all([
+        // const [bidsRes] = await Promise.all([
           FinanceService.listFinanceBids({ financier_id: user.id }),
           FinanceService.listTokenizedInvoicePools({ listed_by: user.id }),
         ]);
 
         console.log("The response from list bids is", bidsRes);
         console.log("The response from pools bids is", poolsRes);
-      
+
         setBids(bidsRes);
         setPools(poolsRes);
       } catch (err: any) {
@@ -76,30 +77,44 @@ export default function FinanceDashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {bids.map((bid) => (
 
-              <>
-              <div key={bid.id} className="border p-4 rounded-md shadow-sm">
-                <h3 className="font-semibold mb-1">Invoice #{bid.invoice_id}</h3>
-                <p className="text-sm text-gray-600">
-                  <strong>Amount:</strong> ₹{bid?.amount_offered?.toLocaleString()} |{" "}
-                  <strong>Rate:</strong> {bid?.interest_rate}% |{" "}
-                  <strong>Tenor:</strong> {bid?.tenor_days} days
-                </p>
-                <p className="text-xs text-gray-400 mt-1">Status: {bid.status}</p>
-                <Link href={`/dashboard/finance/${bid.invoice_id}`}>
-          <Button className="h-[1.9rem] w-[8rem] text-[12px] mt-3">
-            + Submit Finance Bid
-            </Button>
+                <div key={bid.id} className="border p-4 rounded-md shadow-sm">
+                  <h3 className="font-semibold mb-1">Invoice #{bid.invoice_id}</h3>
+                  <Link href={`/dashboard/finance/bid/${bid?.id}`}><h3 className="font-semibold mb-1">Bid #{bid.id}</h3></Link>
+                  <p className="text-sm text-gray-600">
+                    <strong>Amount:</strong> ₹{bid?.amount_offered?.toLocaleString()} |{" "}
+                    <strong>Rate:</strong> {bid?.interest_rate}% |{" "}
+                    <strong>Tenor:</strong> {bid?.tenure} days
+                  </p>
+                  <p className="text-xs text-gray-400 mt-1">Status: {bid.status}</p>
+                  {bid.status?.toLowerCase() === 'pending' && (
+                    <Link href={`/dashboard/finance/createFinance/${bid.invoice_id}`}>
+                      <Button className="h-[1.9rem] w-[8rem] text-[12px] mt-3">
+                        + Submit Finance Bid
+                      </Button>
+                    </Link>
+                  )}
 
-        </Link>
-              </div>
-                   
-              </>
+                  {/* {bid.status?.toLowerCase() === 'accepted' && ( */}
+                  {bid.status?.toLowerCase() === 'pending' && (
+                    <Link href={`/dashboard/finance/createPool/${bid.invoice_id}`}>
+                      <Button className="h-[1.9rem] w-[8rem] text-[12px] mt-3">
+                        + Create Pool
+                      </Button>
+                    </Link>
+                  )}
+
+                </div>
+
             ))}
           </div>
         )}
       </section>
 
-      <section>
+      {
+      pools?.length > 0 
+
+      &&
+       <section>
         <h2 className="text-xl font-semibold mb-4">Your Tokenized Pools</h2>
         {pools.length === 0 ? (
           <p className="text-gray-500">No tokenized invoice pools created yet.</p>
@@ -108,6 +123,7 @@ export default function FinanceDashboardPage() {
             {pools.map((pool) => (
               <div key={pool.id} className="border p-4 rounded-md shadow-sm">
                 <h3 className="font-semibold mb-1">Invoice #{pool.invoice_id}</h3>
+                <Link href={`/dashboard/finance/pool/${pool?.id}`}><h3 className="font-semibold mb-1">Pool #{pool.id}</h3></Link>
                 <p className="text-sm text-gray-600">
                   <strong>Total Tokens:</strong> {pool.total_tokens} @ ₹{pool.price} <br />
                   <strong>Status:</strong> {pool.status}
@@ -120,6 +136,9 @@ export default function FinanceDashboardPage() {
           </div>
         )}
       </section>
+
+      }
+     
     </div>
   );
 }

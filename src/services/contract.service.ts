@@ -8,6 +8,7 @@ import {
 } from '@/schemas/contract';
 
 import { API_BASE_URL } from '@/lib/constants';
+import { getAccessToken } from '@/lib/authHelpers';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/contracts`;
 
@@ -24,7 +25,9 @@ export class ContractService {
 
   static async listContracts(): Promise<ContractRead[]> {
     try {
-      const response = await axios.get(BASE_URL);
+
+      const token = getAccessToken();
+      const response = await axios.get(`${BASE_URL}/`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error) {
       console.error('[ContractService] Failed to list contracts:', error);

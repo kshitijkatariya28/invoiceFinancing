@@ -25,17 +25,36 @@ export function FinanceRequestForm({ invoiceId, financierId }: Props) {
     defaultValues: {
       invoice_id: invoiceId,
       financier_id: financierId,
-      bid_amount: 0,
+      amount_offered: 0,
       interest_rate: 0,
-      tenor_days: 30,
-      comments: "",
+      tenure: 30,
+      notes: "",
     },
   });
 
   const onSubmit = async (data: FinanceBidCreate) => {
+
+    console.log("The payload we are sending is", data)
+
     try {
       setServerError(null);
-      await FinanceService.createFinanceBid(data);
+
+      const payload = {
+
+      invoice_id: invoiceId,
+      financier_id: financierId,
+      amount_offered: Number(data?.amount_offered),
+      interest_rate: Number(data?.interest_rate),
+      tenure: Number(data?.tenure),
+      notes: data?.notes,
+
+      }
+
+    console.log("The payload we are sending is", payload)
+
+
+      const response = await FinanceService.createFinanceBid(payload);
+      console.log("The response we are getting from creating finance bid is", response)
       toast.success("Finance bid submitted successfully!");
       reset();
       router.push("/dashboard/finance"); // Adjust route if needed
@@ -58,14 +77,14 @@ export function FinanceRequestForm({ invoiceId, financierId }: Props) {
         <input
           type="number"
           step="0.01"
-          {...register("bid_amount", {
+          {...register("amount_offered", {
             required: "Bid amount is required",
             min: { value: 1, message: "Must be greater than 0" },
           })}
           className="input input-bordered w-full"
         />
-        {errors.bid_amount && (
-          <p className="text-red-500 text-sm">{errors.bid_amount.message}</p>
+        {errors.amount_offered && (
+          <p className="text-red-500 text-sm">{errors.amount_offered.message}</p>
         )}
       </div>
 
@@ -89,21 +108,21 @@ export function FinanceRequestForm({ invoiceId, financierId }: Props) {
         <label className="block font-medium mb-1">Tenor (Days)</label>
         <input
           type="number"
-          {...register("tenor_days", {
+          {...register("tenure", {
             required: "Tenor is required",
             min: { value: 1, message: "Must be at least 1 day" },
           })}
           className="input input-bordered w-full"
         />
-        {errors.tenor_days && (
-          <p className="text-red-500 text-sm">{errors.tenor_days.message}</p>
+        {errors.tenure && (
+          <p className="text-red-500 text-sm">{errors.tenure.message}</p>
         )}
       </div>
 
       <div>
-        <label className="block font-medium mb-1">Comments (optional)</label>
+        <label className="block font-medium mb-1">Notes (optional)</label>
         <textarea
-          {...register("comments")}
+          {...register("notes")}
           className="textarea textarea-bordered w-full"
           rows={3}
         />

@@ -41,6 +41,7 @@ export default function LoginPage() {
     setErrorMsg(null);
     try {
       const response = await AuthService.loginUser(data);
+      // const response = await AuthService.loginAdmin(data);
 
       console.log("The repsonse we are getting from login response is", response);
 

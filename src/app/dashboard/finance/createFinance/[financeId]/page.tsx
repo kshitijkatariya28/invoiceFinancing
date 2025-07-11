@@ -26,7 +26,7 @@ export default function FinanceRequestPage() {
       toast.error("Missing invoice ID in URL");
     }
     setClientReady(true);
-  }, [invoiceId]);
+  }, []);
 
   if (!clientReady || authLoading) {
     return (

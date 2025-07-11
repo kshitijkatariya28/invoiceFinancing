@@ -88,7 +88,9 @@ export class FinanceService {
     payload: TokenizedInvoicePoolCreate
   ): Promise<TokenizedInvoicePoolOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/token-pools`, payload);
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/token-pools`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Create tokenized pool failed:', error);
@@ -98,7 +100,10 @@ export class FinanceService {
 
   static async getTokenizedInvoicePoolById(poolId: string): Promise<TokenizedInvoicePoolOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/token-pools/${poolId}`);
+
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/token-pools/${poolId}`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[FinanceService] Get token pool ${poolId} failed:`, error);
@@ -112,7 +117,9 @@ export class FinanceService {
     status?: string;
   }): Promise<TokenizedInvoicePoolOut[]> {
     try {
-      const response = await axios.get(`${BASE_URL}/token-pools`, { params });
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/token-pools`, { headers: {"Authorization": `Bearer ${token}`}, params });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] List tokenized pools failed:', error);
@@ -125,7 +132,10 @@ export class FinanceService {
     payload: TokenizedInvoicePoolUpdate
   ): Promise<TokenizedInvoicePoolOut> {
     try {
-      const response = await axios.patch(`${BASE_URL}/token-pools/${poolId}`, payload);
+
+      const token = getAccessToken();
+
+      const response = await axios.patch(`${BASE_URL}/token-pools/${poolId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[FinanceService] Update token pool ${poolId} failed:`, error);

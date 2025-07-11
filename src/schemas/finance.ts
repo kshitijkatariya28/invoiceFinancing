@@ -1,48 +1,108 @@
 export interface FinanceBidCreate {
   invoice_id: string;
   financier_id: string;
-  bid_amount: number;
+  // bid_amount: number;
+  amount_offered: number;
   interest_rate: number;
-  tenor_days: number;
-  comments?: string;
+  tenure: number;
+  // comments?: string;
+  notes?: string;
 }
 
+// export interface FinanceBidUpdate {
+//   bid_amount?: number;
+//   interest_rate?: number;
+//   tenor_days?: number;
+//   status?: 'pending' | 'accepted' | 'rejected' | 'expired';
+//   comments?: string;
+//   amount_offered: number;
+//   notes: string;
+// }
+
+// export interface FinanceBidOut {
+//   id: string;
+//   invoice_id: string;
+//   financier_id: string;
+//   // bid_amount: number;
+//   amount_offered: number;
+//   interest_rate: number;
+//   tenure: number;
+//   status: string;
+//   comments?: string;
+//   created_at: string;
+//   updated_at: string;
+//   submitted_at?: string;
+// }
+
 export interface FinanceBidUpdate {
-  bid_amount?: number;
+  amount_offered?: number;
   interest_rate?: number;
-  tenor_days?: number;
-  status?: 'pending' | 'accepted' | 'rejected' | 'expired';
-  comments?: string;
+  tenure?: number;
+  status?: 'Pending' | 'Accepted' | 'Rejected' | 'Expired';
+  notes?: string;
+  bid_type?: string;
+  vault_wallet?: string;
+  tx_hash?: string;
+  disbursement_mode?: string;
+  collateral_type?: string;
+  collateral_id?: string | null;
+  advance_pct?: string;
+  expected_return?: string;
+  bid_expiry?: string; // ISO format
 }
+
+
 
 export interface FinanceBidOut {
   id: string;
   invoice_id: string;
   financier_id: string;
-  // bid_amount: number;
   amount_offered: number;
   interest_rate: number;
-  tenor_days: number;
+  tenure: number;
   status: string;
-  comments?: string;
+  notes: string;
+  bid_type: string;
+  vault_wallet: string;
+  tx_hash: string;
+  disbursement_mode: string;
+  collateral_type: string;
+  collateral_id: string | null;
+  advance_pct: string;
+  expected_return: string;
+  bid_expiry: string;
+  accepted_at: string | null;
+  rejected_at: string | null;
+  submitted_at: string;
   created_at: string;
   updated_at: string;
 }
 
+
+// export interface TokenizedInvoicePoolCreate {
+//   invoice_id: string;
+//   listed_by: string;
+//   total_tokens: number;
+//   token_price: number;
+//   expiry_date: string;
+//   metadata_url?: string;
+// }
+
 export interface TokenizedInvoicePoolCreate {
   invoice_id: string;
   listed_by: string;
-  total_tokens: number;
-  token_price: number;
-  expiry_date: string;
-  metadata_url?: string;
+  token_id: string;
+  price: number;
+  currency: string;
+  status: 'Listed' | 'Unlisted' | 'Closed' | string; // You can adjust the union type based on known statuses
 }
 
+
 export interface TokenizedInvoicePoolUpdate {
-  token_price?: number;
-  expiry_date?: string;
+  price?: number;
+  // expiry_date?: string;
   status?: 'listed' | 'filled' | 'expired';
-  metadata_url?: string;
+  // metadata_url?: string;
 }
 
 export interface TokenizedInvoicePoolOut {
@@ -57,6 +117,7 @@ export interface TokenizedInvoicePoolOut {
   metadata_url?: string;
   created_at: string;
   updated_at: string;
+  token_id: string;
 }
 
 export interface FinanceRequestOut {

@@ -15,7 +15,9 @@ const BASE_URL = `${API_BASE_URL}/api/v1/contracts`;
 export class ContractService {
   static async createContract(payload: ContractCreate): Promise<ContractRead> {
     try {
-      const response = await axios.post(BASE_URL, payload);
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/`, payload,{headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error) {
       console.error('[ContractService] Failed to create contract:', error);
@@ -37,7 +39,9 @@ export class ContractService {
 
   static async getContractById(contractId: string): Promise<ContractRead> {
     try {
-      const response = await axios.get(`${BASE_URL}/${contractId}`);
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/${contractId}`,{headers:{"Authorization":`Bearer ${token}`}});
       return response.data;
     } catch (error) {
       console.error(`[ContractService] Failed to fetch contract ${contractId}:`, error);
@@ -50,7 +54,9 @@ export class ContractService {
     payload: ContractUpdate
   ): Promise<ContractRead> {
     try {
-      const response = await axios.put(`${BASE_URL}/${contractId}`, payload);
+      const token = getAccessToken();
+
+      const response = await axios.put(`${BASE_URL}/${contractId}`, payload,{headers:{"Authorization":`Bearer ${token}`}});
       return response.data;
     } catch (error) {
       console.error(`[ContractService] Failed to update contract ${contractId}:`, error);
@@ -60,7 +66,9 @@ export class ContractService {
 
   static async deleteContract(contractId: string): Promise<{ detail: string }> {
     try {
-      const response = await axios.delete(`${BASE_URL}/${contractId}`);
+      const token = getAccessToken();
+
+      const response = await axios.delete(`${BASE_URL}/${contractId}`,{headers:{"Authorization":`Bearer ${token}`}});
       return response.data;
     } catch (error) {
       console.error(`[ContractService] Failed to delete contract ${contractId}:`, error);
@@ -70,7 +78,9 @@ export class ContractService {
 
   static async getMyContracts(): Promise<any[]> {
   try {
-    const response = await axios.get(`${BASE_URL}/api/v1/contracts/me`);
+      const token = getAccessToken();
+
+    const response = await axios.get(`${BASE_URL}/api/v1/contracts/me`,{headers:{"Authorization":`Bearer ${token}`}});
     return response.data;
   } catch (error: any) {
     console.error('[ContractService] Failed to fetch my contracts:', error);

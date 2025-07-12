@@ -7,7 +7,10 @@ import {
   RepaymentOut,
 } from '@/schemas/repayment';
 
-const BASE_URL = '/api/v1/repayments';
+import { API_BASE_URL } from '@/lib/constants';
+import { getAccessToken } from '@/lib/authHelpers';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/repayments`;
 
 export class RepaymentService {
   /**
@@ -15,7 +18,10 @@ export class RepaymentService {
    */
   static async createRepayment(payload: RepaymentCreate): Promise<RepaymentOut> {
     try {
-      const response = await axios.post(BASE_URL, payload);
+
+      const token = getAccessToken();
+     
+      const response = await axios.post(BASE_URL, payload,{headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[RepaymentService] Failed to create repayment:', error);
@@ -28,7 +34,9 @@ export class RepaymentService {
    */
   static async getRepayment(repaymentId: string): Promise<RepaymentOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/${repaymentId}`);
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/${repaymentId}`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[RepaymentService] Failed to fetch repayment ${repaymentId}:`, error);
@@ -44,7 +52,9 @@ export class RepaymentService {
     payer_id?: string;
   }): Promise<RepaymentOut[]> {
     try {
-      const response = await axios.get(BASE_URL, { params });
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/`, {headers: {"Authorization": `Bearer ${token}`},params });
       return response.data;
     } catch (error: any) {
       console.error('[RepaymentService] Failed to list repayments:', error);
@@ -60,7 +70,9 @@ export class RepaymentService {
     payload: RepaymentUpdate
   ): Promise<RepaymentOut> {
     try {
-      const response = await axios.put(`${BASE_URL}/${repaymentId}`, payload);
+      const token = getAccessToken();
+
+      const response = await axios.put(`${BASE_URL}/${repaymentId}`, payload,  {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[RepaymentService] Failed to update repayment ${repaymentId}:`, error);
@@ -73,7 +85,10 @@ export class RepaymentService {
    */
   static async deleteRepayment(repaymentId: string): Promise<void> {
     try {
-      await axios.delete(`${BASE_URL}/${repaymentId}`);
+
+      const token = getAccessToken();
+
+      await axios.delete(`${BASE_URL}/${repaymentId}`, {headers: {"Authorization": `Bearer ${token}`}});
     } catch (error: any) {
       console.error(`[RepaymentService] Failed to delete repayment ${repaymentId}:`, error);
       throw new Error(error?.response?.data?.detail || 'Failed to delete repayment');

@@ -7,7 +7,10 @@ import {
   TokenUpdate,
 } from '@/schemas/token';
 
-const BASE_URL = '/api/v1/token';
+import { API_BASE_URL } from '@/lib/constants';
+import { getAccessToken } from '@/lib/authHelpers';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/token`;
 
 export class TokenService {
   /**
@@ -15,7 +18,9 @@ export class TokenService {
    */
   static async createToken(payload: TokenCreate): Promise<TokenRead> {
     try {
-      const res = await axios.post(BASE_URL, payload);
+      const token = getAccessToken();
+
+      const res = await axios.post(`${BASE_URL}/`, payload,{headers: {"Authorization": `Bearer ${token}`}});
       return res.data;
     } catch (error: any) {
       console.error('[TokenService] Create Token Error:', error);
@@ -30,7 +35,9 @@ export class TokenService {
    */
   static async listTokens(): Promise<TokenRead[]> {
     try {
-      const res = await axios.get(BASE_URL);
+      const token = getAccessToken();
+      
+      const res = await axios.get(BASE_URL,{headers: {"Authorization": `Bearer ${token}`}});
       return res.data;
     } catch (error: any) {
       console.error('[TokenService] List Tokens Error:', error);
@@ -43,7 +50,9 @@ export class TokenService {
    */
   static async getTokenById(tokenId: string): Promise<TokenRead> {
     try {
-      const res = await axios.get(`${BASE_URL}/${tokenId}`);
+      const token = getAccessToken();
+
+      const res = await axios.get(`${BASE_URL}/${tokenId}`,{headers: {"Authorization": `Bearer ${token}`}});
       return res.data;
     } catch (error: any) {
       console.error(`[TokenService] Get Token ${tokenId} Error:`, error);
@@ -58,7 +67,10 @@ export class TokenService {
    */
   static async updateToken(tokenId: string, payload: TokenUpdate): Promise<TokenRead> {
     try {
-      const res = await axios.put(`${BASE_URL}/${tokenId}`, payload);
+
+      const token = getAccessToken();
+
+      const res = await axios.put(`${BASE_URL}/${tokenId}`, payload,{headers: {"Authorization": `Bearer ${token}`}});
       return res.data;
     } catch (error: any) {
       console.error(`[TokenService] Update Token ${tokenId} Error:`, error);
@@ -74,7 +86,10 @@ export class TokenService {
    */
   static async deleteToken(tokenId: string): Promise<void> {
     try {
-      await axios.delete(`${BASE_URL}/${tokenId}`);
+
+      const token = getAccessToken();
+
+      await axios.delete(`${BASE_URL}/${tokenId}`,{headers: {"Authorization": `Bearer ${token}`}});
     } catch (error: any) {
       console.error(`[TokenService] Delete Token ${tokenId} Error:`, error);
       const message = error?.response?.data?.detail || 'Failed to delete token';

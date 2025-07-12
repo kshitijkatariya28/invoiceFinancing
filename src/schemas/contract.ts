@@ -1,28 +1,43 @@
 export interface ContractCreate {
-  title: string;
-  description?: string;
-  start_date: string;  // ISO8601 format
-  end_date: string;
-  status: 'draft' | 'active' | 'expired' | 'terminated';
+  // title: string;
+  // description?: string;
+  // start_date: string;  // ISO8601 format
+  // end_date: string;
+  // status: 'draft' | 'active' | 'expired' | 'terminated';
+
+    name: string,
+    description: string,
+    address: string,
+    contract_type: string,
+    chain_id: string,
+    abi: string
 }
 
 export interface ContractUpdate {
-  title?: string;
+  // title?: string;
+  // description?: string;
+  // start_date?: string;
+  // end_date?: string;
+  // status?: 'draft' | 'active' | 'expired' | 'terminated';
+  id?: string;
+  name?: string;
+  address?: string;
+  chain_id?: string;
   description?: string;
-  start_date?: string;
-  end_date?: string;
-  status?: 'draft' | 'active' | 'expired' | 'terminated';
+  abi?:string;
+  created_by?:string;
+  contract_type?: string;
 }
 
 export interface ContractRead {
   id: string;
-  title: string;
+  name: string;
+  address: string;
+  chain_id: string;
   description?: string;
-  start_date: string;
-  end_date: string;
-  status: 'draft' | 'active' | 'expired' | 'terminated';
-  created_at: string;
-  updated_at: string;
+  abi?:string;
+  created_by:string;
+  contract_type: string;
 }
 
 export interface ContractOut{

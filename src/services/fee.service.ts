@@ -5,10 +5,13 @@ import {
   PlatformFeeCreate,
   PlatformFeeUpdate,
   PlatformFeeOut,
-  FeeConfig,
-} from '@/schemas/fee';
 
-const BASE_URL = '/api/v1/fees';
+} from '@/schemas/fee';
+import { getAccessToken } from '@/lib/authHelpers';
+
+import { API_BASE_URL } from '@/lib/constants';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/fees`;
 
 export class FeeService {
   /**
@@ -16,7 +19,9 @@ export class FeeService {
    */
   static async createPlatformFee(payload: PlatformFeeCreate): Promise<PlatformFeeOut> {
     try {
-      const response = await axios.post(BASE_URL, payload);
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[FeeService] Failed to create fee:', error);
@@ -30,7 +35,10 @@ export class FeeService {
    */
   static async getPlatformFeeById(feeId: string): Promise<PlatformFeeOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/${feeId}`);
+
+      const token = getAccessToken();
+      
+      const response = await axios.get(`${BASE_URL}/${feeId}`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[FeeService] Failed to get fee ${feeId}:`, error);
@@ -48,7 +56,9 @@ export class FeeService {
     scope?: string;
   }): Promise<PlatformFeeOut[]> {
     try {
-      const response = await axios.get(BASE_URL, { params });
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/`, {headers: {"Authorization": `Bearer ${token}`}, params });
       return response.data;
     } catch (error: any) {
       console.error('[FeeService] Failed to list fees:', error);
@@ -65,7 +75,9 @@ export class FeeService {
     payload: PlatformFeeUpdate
   ): Promise<PlatformFeeOut> {
     try {
-      const response = await axios.patch(`${BASE_URL}/${feeId}`, payload);
+      const token = getAccessToken();
+
+      const response = await axios.patch(`${BASE_URL}/${feeId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[FeeService] Failed to update fee ${feeId}:`, error);
@@ -79,7 +91,9 @@ export class FeeService {
    */
   static async deactivatePlatformFee(feeId: string): Promise<PlatformFeeOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/${feeId}/deactivate`);
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/${feeId}/deactivate`, {}, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[FeeService] Failed to deactivate fee ${feeId}:`, error);
@@ -88,23 +102,23 @@ export class FeeService {
     }
   }
 
-    static async getFeeConfig(): Promise<FeeConfig> {
-    try {
-      const response = await axios.get(`${BASE_URL}/config`);
-      return response.data;
-    } catch (error) {
-      console.error('[FeeService] Failed to fetch fee config:', error);
-      throw new Error('Failed to load fee configuration');
-    }
-  }
+  //   static async getFeeConfig(): Promise<FeeConfig> {
+  //   try {
+  //     const response = await axios.get(`${BASE_URL}/config`);
+  //     return response.data;
+  //   } catch (error) {
+  //     console.error('[FeeService] Failed to fetch fee config:', error);
+  //     throw new Error('Failed to load fee configuration');
+  //   }
+  // }
 
-  static async updateFeeConfig(payload: FeeConfig): Promise<FeeConfig> {
-    try {
-      const response = await axios.put(`${BASE_URL}/config`, payload);
-      return response.data;
-    } catch (error) {
-      console.error('[FeeService] Failed to update fee config:', error);
-      throw new Error('Failed to update fee configuration');
-    }
-  }
+  // static async updateFeeConfig(payload: FeeConfig): Promise<FeeConfig> {
+  //   try {
+  //     const response = await axios.put(`${BASE_URL}/config`, payload);
+  //     return response.data;
+  //   } catch (error) {
+  //     console.error('[FeeService] Failed to update fee config:', error);
+  //     throw new Error('Failed to update fee configuration');
+  //   }
+  // }
 }

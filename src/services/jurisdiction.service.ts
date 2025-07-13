@@ -7,15 +7,19 @@ import {
   JurisdictionRuleOut,
 } from '@/schemas/jurisdiction';
 
-const BASE_URL = '/api/v1/jurisdictions';
+import { API_BASE_URL } from '@/lib/constants';
+import { getAccessToken } from '@/lib/authHelpers';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/jurisdictions`;
 
 export class JurisdictionService {
-  /**
-   * Create a new jurisdiction rule (admin only)
-   */
+
   static async createRule(payload: JurisdictionRuleCreate): Promise<JurisdictionRuleOut> {
     try {
-      const response = await axios.post(BASE_URL, payload);
+
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[JurisdictionService] Create rule failed:', error);
@@ -23,9 +27,7 @@ export class JurisdictionService {
     }
   }
 
-  /**
-   * List all jurisdiction rules with optional filters
-   */
+
   static async listRules(params?: {
     country?: string;
     state?: string;
@@ -33,7 +35,9 @@ export class JurisdictionService {
     is_active?: boolean;
   }): Promise<JurisdictionRuleOut[]> {
     try {
-      const response = await axios.get(BASE_URL, { params });
+      const token = getAccessToken();
+
+      const response = await axios.get(BASE_URL, {headers: {"Authorization": `Bearer ${token}`}, params });
       return response.data;
     } catch (error: any) {
       console.error('[JurisdictionService] List rules failed:', error);
@@ -41,12 +45,12 @@ export class JurisdictionService {
     }
   }
 
-  /**
-   * Get a single jurisdiction rule by ID
-   */
+
   static async getRuleById(ruleId: string): Promise<JurisdictionRuleOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/${ruleId}`);
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/${ruleId}`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[JurisdictionService] Get rule ${ruleId} failed:`, error);
@@ -54,15 +58,14 @@ export class JurisdictionService {
     }
   }
 
-  /**
-   * Update a jurisdiction rule (admin only)
-   */
   static async updateRule(
     ruleId: string,
     payload: JurisdictionRuleUpdate
   ): Promise<JurisdictionRuleOut> {
     try {
-      const response = await axios.put(`${BASE_URL}/${ruleId}`, payload);
+      const token = getAccessToken();
+
+      const response = await axios.put(`${BASE_URL}/${ruleId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[JurisdictionService] Update rule ${ruleId} failed:`, error);
@@ -70,12 +73,12 @@ export class JurisdictionService {
     }
   }
 
-  /**
-   * Delete a jurisdiction rule (admin only)
-   */
+
   static async deleteRule(ruleId: string): Promise<void> {
     try {
-      await axios.delete(`${BASE_URL}/${ruleId}`);
+      const token = getAccessToken();
+
+      await axios.delete(`${BASE_URL}/${ruleId}`, {headers: {"Authorization": `Bearer ${token}`}});
     } catch (error: any) {
       console.error(`[JurisdictionService] Delete rule ${ruleId} failed:`, error);
       throw new Error(error?.response?.data?.detail || 'Failed to delete jurisdiction rule');

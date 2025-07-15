@@ -5,50 +5,49 @@ import {
   PlatformFeeCreate,
   PlatformFeeUpdate,
   PlatformFeeOut,
-
 } from '@/schemas/fee';
 import { getAccessToken } from '@/lib/authHelpers';
-
 import { API_BASE_URL } from '@/lib/constants';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/fees`;
 
 export class FeeService {
+  private static getAuthHeaders() {
+    return {
+      headers: {
+        Authorization: `Bearer ${getAccessToken()}`,
+      },
+    };
+  }
+
   /**
    * Create a new platform fee configuration.
    */
   static async createPlatformFee(payload: PlatformFeeCreate): Promise<PlatformFeeOut> {
     try {
-      const token = getAccessToken();
-
-      const response = await axios.post(`${BASE_URL}/`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.post(`${BASE_URL}/`, payload, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error('[FeeService] Failed to create fee:', error);
-      const message = error?.response?.data?.detail || 'Failed to create platform fee';
-      throw new Error(message);
+      throw new Error(error?.response?.data?.detail || 'Failed to create platform fee');
     }
   }
 
   /**
-   * Fetch a fee configuration by its ID.
+   * Get platform fee configuration by ID.
    */
   static async getPlatformFeeById(feeId: string): Promise<PlatformFeeOut> {
     try {
-
-      const token = getAccessToken();
-      
-      const response = await axios.get(`${BASE_URL}/${feeId}`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/${feeId}`, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[FeeService] Failed to get fee ${feeId}:`, error);
-      const message = error?.response?.data?.detail || 'Failed to retrieve platform fee';
-      throw new Error(message);
+      throw new Error(error?.response?.data?.detail || 'Failed to retrieve platform fee');
     }
   }
 
   /**
-   * List all platform fees with optional filters.
+   * List all platform fee configurations with optional filters.
    */
   static async listPlatformFees(params?: {
     is_active?: boolean;
@@ -56,69 +55,120 @@ export class FeeService {
     scope?: string;
   }): Promise<PlatformFeeOut[]> {
     try {
-      const token = getAccessToken();
-
-      const response = await axios.get(`${BASE_URL}/`, {headers: {"Authorization": `Bearer ${token}`}, params });
+      const response = await axios.get(`${BASE_URL}/`, {
+        ...this.getAuthHeaders(),
+        params,
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FeeService] Failed to list fees:', error);
-      const message = error?.response?.data?.detail || 'Failed to fetch platform fees';
-      throw new Error(message);
+      throw new Error(error?.response?.data?.detail || 'Failed to fetch platform fees');
     }
   }
 
   /**
-   * Update a fee configuration by ID (PATCH).
+   * Update a platform fee configuration by ID.
    */
-  static async updatePlatformFee(
-    feeId: string,
-    payload: PlatformFeeUpdate
-  ): Promise<PlatformFeeOut> {
+  static async updatePlatformFee(feeId: string, payload: PlatformFeeUpdate): Promise<PlatformFeeOut> {
     try {
-      const token = getAccessToken();
-
-      const response = await axios.patch(`${BASE_URL}/${feeId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.patch(`${BASE_URL}/${feeId}`, payload, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[FeeService] Failed to update fee ${feeId}:`, error);
-      const message = error?.response?.data?.detail || 'Failed to update platform fee';
-      throw new Error(message);
+      throw new Error(error?.response?.data?.detail || 'Failed to update platform fee');
     }
   }
 
   /**
-   * Soft-delete (deactivate) a fee by ID.
+   * Deactivate (soft-delete) a platform fee by ID.
    */
   static async deactivatePlatformFee(feeId: string): Promise<PlatformFeeOut> {
     try {
-      const token = getAccessToken();
-
-      const response = await axios.post(`${BASE_URL}/${feeId}/deactivate`, {}, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.post(`${BASE_URL}/${feeId}/deactivate`, {}, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[FeeService] Failed to deactivate fee ${feeId}:`, error);
-      const message = error?.response?.data?.detail || 'Failed to deactivate platform fee';
-      throw new Error(message);
+      throw new Error(error?.response?.data?.detail || 'Failed to deactivate platform fee');
     }
   }
 
-  //   static async getFeeConfig(): Promise<FeeConfig> {
-  //   try {
-  //     const response = await axios.get(`${BASE_URL}/config`);
-  //     return response.data;
-  //   } catch (error) {
-  //     console.error('[FeeService] Failed to fetch fee config:', error);
-  //     throw new Error('Failed to load fee configuration');
-  //   }
-  // }
+  // -------------------------------------
+  // Blockchain Operations
+  // -------------------------------------
 
-  // static async updateFeeConfig(payload: FeeConfig): Promise<FeeConfig> {
-  //   try {
-  //     const response = await axios.put(`${BASE_URL}/config`, payload);
-  //     return response.data;
-  //   } catch (error) {
-  //     console.error('[FeeService] Failed to update fee config:', error);
-  //     throw new Error('Failed to update fee configuration');
-  //   }
-  // }
+  /**
+   * Distribute platform fees on-chain (Admin only).
+   */
+  static async distributeFees(
+    recipients: string[],
+    amounts: number[]
+  ): Promise<{ status: string; tx_hash: string }> {
+    try {
+      const response = await axios.post(
+        `${BASE_URL}/distribute`,
+        { recipients, amounts },
+        this.getAuthHeaders()
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('[FeeService] Failed to distribute fees:', error);
+      throw new Error(error?.response?.data?.detail || 'Fee distribution failed');
+    }
+  }
+
+  /**
+   * Sweep accumulated fees to treasury (Admin only).
+   */
+  static async sweepToTreasury(): Promise<{ status: string; tx_hash: string }> {
+    try {
+      const response = await axios.post(`${BASE_URL}/sweep`, {}, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[FeeService] Failed to sweep to treasury:', error);
+      throw new Error(error?.response?.data?.detail || 'Sweep to treasury failed');
+    }
+  }
+
+  /**
+   * Set new treasury address (Admin only).
+   */
+  static async setTreasuryAddress(newAddress: string): Promise<{ status: string; tx_hash: string }> {
+    try {
+      const response = await axios.post(
+        `${BASE_URL}/set-treasury`,
+        { new_address: newAddress },
+        this.getAuthHeaders()
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error('[FeeService] Failed to set treasury address:', error);
+      throw new Error(error?.response?.data?.detail || 'Set treasury address failed');
+    }
+  }
+
+  /**
+   * Get current treasury address.
+   */
+  static async getTreasuryAddress(): Promise<{ treasury_address: string }> {
+    try {
+      const response = await axios.get(`${BASE_URL}/treasury-address`, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[FeeService] Failed to get treasury address:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to fetch treasury address');
+    }
+  }
+
+  /**
+   * Get available undistributed platform fees.
+   */
+  static async getAvailableFees(): Promise<{ available_fees: string }> {
+    try {
+      const response = await axios.get(`${BASE_URL}/available`, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[FeeService] Failed to get available fees:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to fetch available fees');
+    }
+  }
 }

@@ -18,15 +18,20 @@ import { getAccessToken } from '@/lib/authHelpers';
 const BASE_URL = `${API_BASE_URL}/api/v1/finance`;
 
 export class FinanceService {
+  private static getAuthHeaders() {
+    return {
+      headers: {
+        Authorization: `Bearer ${getAccessToken()}`,
+      },
+    };
+  }
+
   // -------------------------------
   // Finance Bids
   // -------------------------------
-
   static async createFinanceBid(payload: FinanceBidCreate): Promise<FinanceBidOut> {
     try {
-      const token = getAccessToken();
-
-      const response = await axios.post(`${BASE_URL}/bids`, payload, {headers:{"Authorization": `Bearer ${token}`}});
+      const response = await axios.post(`${BASE_URL}/bids`, payload, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Create bid failed:', error);
@@ -36,10 +41,7 @@ export class FinanceService {
 
   static async getFinanceBidById(bidId: string): Promise<FinanceBidOut> {
     try {
-
-      const token = getAccessToken();
-
-      const response = await axios.get(`${BASE_URL}/bids/${bidId}`, {headers:{"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/bids/${bidId}`, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[FinanceService] Get bid ${bidId} failed:`, error);
@@ -49,14 +51,13 @@ export class FinanceService {
 
   static async listFinanceBids(params?: {
     invoice_id?: string;
-    financier_id?: string;
     status?: string;
   }): Promise<FinanceBidOut[]> {
     try {
-
-      const token = getAccessToken();
-
-      const response = await axios.get(`${BASE_URL}/bids`, {headers:{"Authorization": `Bearer ${token}`}, params });
+      const response = await axios.get(`${BASE_URL}/bids`, {
+        ...this.getAuthHeaders(),
+        params,
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] List bids failed:', error);
@@ -64,15 +65,9 @@ export class FinanceService {
     }
   }
 
-  static async updateFinanceBid(
-    bidId: string,
-    payload: FinanceBidUpdate
-  ): Promise<FinanceBidOut> {
+  static async updateFinanceBid(bidId: string, payload: FinanceBidUpdate): Promise<FinanceBidOut> {
     try {
-
-      const token = getAccessToken();
-
-      const response = await axios.patch(`${BASE_URL}/bids/${bidId}`, payload, {headers:{"Authorization": `Bearer ${token}`}});
+      const response = await axios.patch(`${BASE_URL}/bids/${bidId}`, payload, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[FinanceService] Update bid ${bidId} failed:`, error);
@@ -83,14 +78,9 @@ export class FinanceService {
   // -------------------------------
   // Tokenized Invoice Pools
   // -------------------------------
-
-  static async createTokenizedInvoicePool(
-    payload: TokenizedInvoicePoolCreate
-  ): Promise<TokenizedInvoicePoolOut> {
+  static async createTokenizedInvoicePool(payload: TokenizedInvoicePoolCreate): Promise<TokenizedInvoicePoolOut> {
     try {
-      const token = getAccessToken();
-
-      const response = await axios.post(`${BASE_URL}/token-pools`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.post(`${BASE_URL}/token-pools`, payload, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Create tokenized pool failed:', error);
@@ -100,10 +90,7 @@ export class FinanceService {
 
   static async getTokenizedInvoicePoolById(poolId: string): Promise<TokenizedInvoicePoolOut> {
     try {
-
-      const token = getAccessToken();
-
-      const response = await axios.get(`${BASE_URL}/token-pools/${poolId}`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/token-pools/${poolId}`, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[FinanceService] Get token pool ${poolId} failed:`, error);
@@ -113,13 +100,13 @@ export class FinanceService {
 
   static async listTokenizedInvoicePools(params?: {
     invoice_id?: string;
-    listed_by?: string;
     status?: string;
   }): Promise<TokenizedInvoicePoolOut[]> {
     try {
-      const token = getAccessToken();
-
-      const response = await axios.get(`${BASE_URL}/token-pools`, { headers: {"Authorization": `Bearer ${token}`}, params });
+      const response = await axios.get(`${BASE_URL}/token-pools`, {
+        ...this.getAuthHeaders(),
+        params,
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] List tokenized pools failed:', error);
@@ -127,15 +114,9 @@ export class FinanceService {
     }
   }
 
-  static async updateTokenizedInvoicePool(
-    poolId: string,
-    payload: TokenizedInvoicePoolUpdate
-  ): Promise<TokenizedInvoicePoolOut> {
+  static async updateTokenizedInvoicePool(poolId: string, payload: TokenizedInvoicePoolUpdate): Promise<TokenizedInvoicePoolOut> {
     try {
-
-      const token = getAccessToken();
-
-      const response = await axios.patch(`${BASE_URL}/token-pools/${poolId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.patch(`${BASE_URL}/token-pools/${poolId}`, payload, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[FinanceService] Update token pool ${poolId} failed:`, error);
@@ -143,11 +124,24 @@ export class FinanceService {
     }
   }
 
-   static async getAllFinanceRequests(): Promise<FinanceRequestOut[]> {
+  // -------------------------------
+  // Finance Requests (Custom Extension)
+  // -------------------------------
+  static async createRequest(payload: FinanceRequestCreate): Promise<FinanceRequestOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/requests`);
+      const response = await axios.post(`${BASE_URL}/requests`, payload, this.getAuthHeaders());
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
+      console.error('[FinanceService] Create request failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to create finance request');
+    }
+  }
+
+  static async getAllFinanceRequests(): Promise<FinanceRequestOut[]> {
+    try {
+      const response = await axios.get(`${BASE_URL}/requests`, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
       console.error('[FinanceService] Failed to get finance requests:', error);
       throw new Error('Failed to fetch finance requests');
     }
@@ -155,22 +149,85 @@ export class FinanceService {
 
   static async getAllFinanceBids(): Promise<FinanceBidOut[]> {
     try {
-      const response = await axios.get(`${BASE_URL}/bids`);
+      const response = await axios.get(`${BASE_URL}/bids`, this.getAuthHeaders());
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       console.error('[FinanceService] Failed to get finance bids:', error);
       throw new Error('Failed to fetch finance bids');
     }
   }
 
-  static async createRequest(payload: FinanceRequestCreate): Promise<FinanceRequestOut> {
-  try {
-    const response = await axios.post(`${BASE_URL}/requests`, payload);
-    return response.data;
-  } catch (error: any) {
-    console.error('[FinanceService] Create request failed:', error);
-    throw new Error(error?.response?.data?.detail || 'Failed to create finance request');
+  // -------------------------------
+  // On-Chain Finance Pool Operations
+  // -------------------------------
+  static async depositToPool(amountWei: number): Promise<{ status: string; tx_hash: string }> {
+    try {
+      const response = await axios.post(`${BASE_URL}/onchain/deposit`, { amount_wei: amountWei }, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] Deposit to pool failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to deposit to pool');
+    }
+  }
+
+  static async withdrawFromPool(amountWei: number): Promise<{ status: string; tx_hash: string }> {
+    try {
+      const response = await axios.post(`${BASE_URL}/onchain/withdraw`, { amount_wei: amountWei }, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] Withdraw from pool failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to withdraw from pool');
+    }
+  }
+
+  static async allocateFundsToBorrower(
+    invoiceId: string,
+    borrower: string,
+    amountWei: number
+  ): Promise<{ status: string; tx_hash: string }> {
+    try {
+      const response = await axios.post(`${BASE_URL}/onchain/allocate`, {
+        invoice_id: invoiceId,
+        borrower,
+        amount_wei: amountWei,
+      }, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] Fund allocation failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to allocate funds to borrower');
+    }
+  }
+
+  static async repayFunds(invoiceId: string, amountWei: number): Promise<{ status: string; tx_hash: string }> {
+    try {
+      const response = await axios.post(`${BASE_URL}/onchain/repay`, {
+        invoice_id: invoiceId,
+        amount_wei: amountWei,
+      }, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] Repayment failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to repay');
+    }
+  }
+
+  static async getPoolBalance(): Promise<{ pool_balance: string }> {
+    try {
+      const response = await axios.get(`${BASE_URL}/onchain/balance`, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] Failed to get pool balance:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to get pool balance');
+    }
+  }
+
+  static async getOutstandingDebt(invoiceId: string): Promise<{ outstanding_debt: string }> {
+    try {
+      const response = await axios.get(`${BASE_URL}/onchain/${invoiceId}`, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] Failed to get outstanding debt:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to get outstanding debt');
+    }
   }
 }
-
-} 

@@ -7,7 +7,10 @@ import {
   SupportTicketOut,
 } from '@/schemas/support';
 
-const BASE_URL = '/api/v1/support';
+import { API_BASE_URL } from '@/lib/constants';
+import { getAccessToken } from '@/lib/authHelpers';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/support`;
 
 export class SupportService {
   /**
@@ -15,7 +18,9 @@ export class SupportService {
    */
   static async createTicket(payload: SupportTicketCreate): Promise<SupportTicketOut> {
     try {
-      const response = await axios.post(BASE_URL, payload);
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[SupportService] Failed to create support ticket:', error);
@@ -28,7 +33,9 @@ export class SupportService {
    */
   static async getTicket(ticketId: string): Promise<SupportTicketOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/${ticketId}`);
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/${ticketId}`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[SupportService] Failed to fetch ticket ${ticketId}:`, error);
@@ -45,7 +52,11 @@ export class SupportService {
     status_filter?: string;
   }): Promise<SupportTicketOut[]> {
     try {
-      const response = await axios.get(BASE_URL, { params });
+      const token = getAccessToken();
+
+      console.log("The token we are getting is" ,token)
+
+      const response = await axios.get(`${BASE_URL}/`, {headers: {"Authorization": `Bearer ${token}`}, params });
       return response.data;
     } catch (error: any) {
       console.error('[SupportService] Failed to list tickets:', error);
@@ -53,15 +64,15 @@ export class SupportService {
     }
   }
 
-  /**
-   * Update an existing support ticket (assigned user or admin only)
-   */
+
   static async updateTicket(
     ticketId: string,
     payload: SupportTicketUpdate
   ): Promise<SupportTicketOut> {
     try {
-      const response = await axios.put(`${BASE_URL}/${ticketId}`, payload);
+      const token = getAccessToken();
+
+      const response = await axios.put(`${BASE_URL}/${ticketId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[SupportService] Failed to update ticket ${ticketId}:`, error);
@@ -69,12 +80,12 @@ export class SupportService {
     }
   }
 
-  /**
-   * Delete a support ticket (admin only)
-   */
+
   static async deleteTicket(ticketId: string): Promise<void> {
     try {
-      await axios.delete(`${BASE_URL}/${ticketId}`);
+      const token = getAccessToken();
+
+      await axios.delete(`${BASE_URL}/${ticketId}`, {headers: {"Authorization": `Bearer ${token}`}});
     } catch (error: any) {
       console.error(`[SupportService] Failed to delete ticket ${ticketId}:`, error);
       throw new Error(error?.response?.data?.detail || 'Failed to delete support ticket');

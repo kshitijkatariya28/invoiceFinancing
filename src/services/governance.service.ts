@@ -8,17 +8,21 @@ import {
   GovernanceVoteRead,
 } from '@/schemas/governance';
 
-const BASE_URL = '/api/v1/governance';
+import { API_BASE_URL } from '@/lib/constants';
+import { getAccessToken } from '@/lib/authHelpers';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/governance`;
 
 export class GovernanceService {
-  /**
-   * Create a new governance proposal
-   */
+
   static async createProposal(
     payload: GovernanceProposalCreate
   ): Promise<GovernanceProposalRead> {
     try {
-      const response = await axios.post(`${BASE_URL}/proposal`, payload);
+
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/proposal`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[GovernanceService] Failed to create proposal:', error);
@@ -27,12 +31,11 @@ export class GovernanceService {
     }
   }
 
-  /**
-   * List all governance proposals
-   */
   static async listProposals(): Promise<GovernanceProposalRead[]> {
     try {
-      const response = await axios.get(`${BASE_URL}/proposals`);
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/proposals`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[GovernanceService] Failed to list proposals:', error);
@@ -41,12 +44,13 @@ export class GovernanceService {
     }
   }
 
-  /**
-   * Cast a governance vote
-   */
+
   static async castVote(payload: GovernanceVoteCreate): Promise<GovernanceVoteRead> {
     try {
-      const response = await axios.post(`${BASE_URL}/vote`, payload);
+
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/vote`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[GovernanceService] Failed to cast vote:', error);

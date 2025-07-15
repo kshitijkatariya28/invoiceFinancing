@@ -6,13 +6,19 @@ import {
   ConversionUpdate,
   ConversionOut,
 } from '@/schemas/conversion';
+import { getAccessToken } from '@/lib/authHelpers';
 
-const BASE_URL = '/api/v1/conversions';
+import { API_BASE_URL } from '@/lib/constants';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/conversions`;
 
 export class ConversionService {
   static async createConversion(payload: ConversionCreate): Promise<ConversionOut> {
     try {
-      const response = await axios.post(BASE_URL, payload);
+
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error) {
       console.error('[ConversionService] Failed to create conversion:', error);
@@ -20,9 +26,31 @@ export class ConversionService {
     }
   }
 
+  static async listConversions(): Promise<ConversionOut[]> {
+
+    try {
+
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/`, {headers: {"Authorization": `Bearer ${token}`}});
+      return response?.data;
+      
+    } catch (error) {
+
+      console.log(error);
+      throw new Error("Failed To Get Conversions");
+      
+    }
+
+
+
+  }
+
   static async getConversion(conversionId: string): Promise<ConversionOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/${conversionId}`);
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/${conversionId}`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error) {
       console.error(`[ConversionService] Failed to retrieve conversion ${conversionId}:`, error);
@@ -35,7 +63,9 @@ export class ConversionService {
     payload: ConversionUpdate
   ): Promise<ConversionOut> {
     try {
-      const response = await axios.put(`${BASE_URL}/${conversionId}`, payload);
+      const token = getAccessToken();
+
+      const response = await axios.put(`${BASE_URL}/${conversionId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error) {
       console.error(`[ConversionService] Failed to update conversion ${conversionId}:`, error);
@@ -45,7 +75,10 @@ export class ConversionService {
 
   static async processConversion(conversionId: string): Promise<ConversionOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/${conversionId}/process`);
+      
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/${conversionId}/process`, {}, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error) {
       console.error(`[ConversionService] Failed to process conversion ${conversionId}:`, error);

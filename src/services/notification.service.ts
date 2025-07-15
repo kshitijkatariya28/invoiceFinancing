@@ -6,8 +6,11 @@ import {
   NotificationUpdate,
   NotificationOut,
 } from '@/schemas/notification';
+import { getAccessToken } from '@/lib/authHelpers';
 
-const BASE_URL = '/api/v1/notifications';
+import { API_BASE_URL } from '@/lib/constants';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/notifications`;
 
 export class NotificationService {
   /**
@@ -15,7 +18,10 @@ export class NotificationService {
    */
   static async listNotifications(): Promise<NotificationOut[]> {
     try {
-      const response = await axios.get(BASE_URL);
+
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[NotificationService] Failed to list notifications:', error);
@@ -28,7 +34,10 @@ export class NotificationService {
    */
   static async createNotification(payload: NotificationCreate): Promise<NotificationOut> {
     try {
-      const response = await axios.post(BASE_URL, payload);
+
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[NotificationService] Failed to create notification:', error);
@@ -44,7 +53,9 @@ export class NotificationService {
     payload: NotificationUpdate
   ): Promise<NotificationOut> {
     try {
-      const response = await axios.put(`${BASE_URL}/${notificationId}`, payload);
+      const token = getAccessToken();
+
+      const response = await axios.put(`${BASE_URL}/${notificationId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error(`[NotificationService] Failed to update notification ${notificationId}:`, error);
@@ -57,7 +68,10 @@ export class NotificationService {
    */
   static async deleteNotification(notificationId: string): Promise<void> {
     try {
-      await axios.delete(`${BASE_URL}/${notificationId}`);
+
+      const token = getAccessToken();
+
+      await axios.delete(`${BASE_URL}/${notificationId}`, {headers: {"Authorization": `Bearer ${token}`}});
     } catch (error: any) {
       console.error(`[NotificationService] Failed to delete notification ${notificationId}:`, error);
       throw new Error(error?.response?.data?.detail || 'Failed to delete notification');
@@ -69,7 +83,10 @@ export class NotificationService {
    */
   static async getNotification(notificationId: string): Promise<NotificationOut | null> {
     try {
-      const response = await axios.get(`${BASE_URL}/${notificationId}`);
+
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/${notificationId}`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       if (error?.response?.status === 404) return null;

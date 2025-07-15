@@ -19,7 +19,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <ThemeProvider>
           <AuthProvider>
             <div className="flex min-h-screen w-full">
-              <AdminSidebar />
+              {/* <AdminSidebar /> */}
 
               <main className="flex-1 min-w-0 bg-white dark:bg-gray-950">
                 <Header />

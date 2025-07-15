@@ -1,186 +1,156 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { SupportService } from '@/services/support.service';
 import { SupportTicketOut, SupportTicketUpdate } from '@/schemas/support';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import Link from 'next/link';
-import toast from 'react-hot-toast';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
+import { toast } from 'react-hot-toast';
 
-const UpdateTicketSchema = z.object({
-  status: z.enum(['open', 'in_progress', 'resolved', 'closed']),
-  resolution_notes: z.string().optional(),
-  assigned_to: z.string().optional(),
-});
-
-type UpdateTicketType = z.infer<typeof UpdateTicketSchema>;
-
-export default function TicketDetailPage() {
-  const { ticketId } = useParams() as { ticketId: string };
-
+export default function SupportTicketDetailPage() {
+  const { ticketId } = useParams();
+  const router = useRouter();
   const [ticket, setTicket] = useState<SupportTicketOut | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [updating, setUpdating] = useState(false);
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<UpdateTicketType>({
-    resolver: zodResolver(UpdateTicketSchema),
-  });
-
-  const fetchTicket = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await SupportService.getTicket(ticketId);
-      setTicket(response);
-      reset({
-        status: response.status as UpdateTicketType['status'],
-        resolution_notes: response.resolution_notes || '',
-        assigned_to: response.assigned_to || '',
-      });
-    } catch (err: any) {
-      setError(err?.message || 'Failed to load ticket');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [editing, setEditing] = useState(false);
+  const [formData, setFormData] = useState<SupportTicketUpdate>({});
 
   useEffect(() => {
+    async function fetchTicket() {
+      try {
+        const data = await SupportService.getTicket(ticketId as string);
+        setTicket(data);
+        setFormData({
+          // description: data.description,
+          priority: data.priority as any,
+          status: data.status as any,
+          resolution_notes: data.resolution_notes,
+          assigned_to: data?.assigned_to
+        });
+      } catch (err: any) {
+        toast.error(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
     fetchTicket();
   }, [ticketId]);
 
-  const onSubmit = async (values: UpdateTicketType) => {
-    setUpdating(true);
+  const handleUpdate = async () => {
+    if (!ticket) return;
     try {
-      const updated = await SupportService.updateTicket(ticketId, values as SupportTicketUpdate);
-      toast.success('Ticket updated successfully');
+      const updated = await SupportService.updateTicket(ticket.id, formData);
       setTicket(updated);
+      setEditing(false);
+      toast.success('Ticket updated');
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to update ticket');
-    } finally {
-      setUpdating(false);
+      toast.error(err.message);
     }
   };
 
+  const handleDelete = async () => {
+    if (!ticket || !confirm('Delete this ticket?')) return;
+    try {
+      const response = await SupportService.deleteTicket(ticket.id);
+      console.log("The response we are getting from deleting ticket is", response)
+      toast.success('Ticket deleted');
+      router.push('/dashboard/support');
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+
+  if (loading) return <p className="p-6">Loading...</p>;
+  if (!ticket) return <p className="p-6">Ticket not found</p>;
+
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <Link href="/dashboard/support" className="text-blue-600 text-sm hover:underline mb-4 block">
-        ← Back to Tickets
-      </Link>
+    <div className="max-w-3xl mx-auto p-6">
+      <h1 className="text-2xl font-bold mb-4">Ticket Details</h1>
 
-      <h1 className="text-2xl font-semibold mb-2">Ticket Details</h1>
+      {!editing ? (
+        <div className="space-y-2 mb-6">
+          <Detail label="Category" value={ticket.category} />
+          <Detail label="Description" value={ticket.description} />
+          <Detail label="Priority" value={ticket.priority} />
+          <Detail label="Assigned To" value={ticket.assigned_to || '—'} />
+          <Detail label="Status" value={ticket.status} />
+          {ticket.resolution_notes && <Detail label="Resolution" value={ticket.resolution_notes} />}
+          <Detail label="Created At" value={new Date(ticket.created_at).toLocaleString()} />
+          <Detail label="Updated At" value={new Date(ticket.updated_at!).toLocaleString()} />
 
-      {loading && <p>Loading ticket...</p>}
-      {error && <p className="text-red-500">{error}</p>}
-
-      {ticket && (
-        <div className="bg-white shadow rounded-lg p-6 space-y-4 border border-gray-100">
-          <div>
-            <strong>Subject:</strong> {ticket.subject}
+          <div className="flex gap-4 mt-4">
+            <Button onClick={() => setEditing(true)}>Edit</Button>
+            <Button variant="destructive" onClick={handleDelete}>
+              Delete
+            </Button>
           </div>
-          <div>
-            <strong>Category:</strong> {ticket.category.replace('_', ' ')}
-          </div>
-          <div>
-            <strong>Description:</strong>
-            <p className="text-gray-700">{ticket.description}</p>
-          </div>
-          <div>
-            <strong>Status:</strong>{' '}
-            <span
-              className={`text-sm px-2 py-1 rounded-full font-semibold ${
-                ticket.status === 'open'
-                  ? 'bg-yellow-100 text-yellow-800'
-                  : ticket.status === 'in_progress'
-                  ? 'bg-blue-100 text-blue-800'
-                  : ticket.status === 'resolved'
-                  ? 'bg-green-100 text-green-800'
-                  : 'bg-gray-200 text-gray-700'
-              }`}
-            >
-              {ticket.status}
-            </span>
-          </div>
-          {ticket.resolution_notes && (
-            <div>
-              <strong>Resolution Notes:</strong>
-              <p className="text-gray-700">{ticket.resolution_notes}</p>
-            </div>
-          )}
-          {ticket.assigned_to && (
-            <div>
-              <strong>Assigned To:</strong> {ticket.assigned_to}
-            </div>
-          )}
         </div>
-      )}
-
-      {/* Update form */}
-      {ticket && (
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-6">
-          <h2 className="text-lg font-medium">Update Ticket</h2>
-
-          <div className="space-y-2">
-            <label className="block text-sm font-medium">Status</label>
+      ) : (
+        <div className="space-y-4">
+          {/* <div>
+            <label>Description</label>
+            <Input
+              value={formData.description ?? ''}
+              onChange={e => setFormData({ ...formData, description: e.target.value })}
+            />
+          </div> */}
+          <div>
+            <label>Priority</label>
             <select
-              {...register('status')}
-              className="w-full border rounded px-3 py-2"
-              defaultValue={ticket.status}
+              value={formData.priority}
+              onChange={e => setFormData({ ...formData, priority: e.target.value as any })}
+              className="select select-bordered w-full"
             >
-              <option value="open">Open</option>
-              <option value="in_progress">In Progress</option>
-              <option value="resolved">Resolved</option>
-              <option value="closed">Closed</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
             </select>
-            {errors.status && (
-              <p className="text-sm text-red-600">{errors.status.message}</p>
-            )}
           </div>
-
-          <div className="space-y-2">
-            <label className="block text-sm font-medium">Resolution Notes</label>
-            <textarea
-              {...register('resolution_notes')}
-              rows={4}
-              className="w-full border rounded px-3 py-2"
-              placeholder="Enter resolution notes if applicable"
+          <div>
+            <label>Status</label>
+            <select
+              value={formData.status}
+              onChange={e => setFormData({ ...formData, status: e.target.value as any })}
+              className="select select-bordered w-full"
+            >
+              <option value="Open">Open</option>
+              <option value="Closed">Closed</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div>
+            <label>Assigned To</label>
+            <Input
+              value={formData.assigned_to ?? ''}
+              onChange={e => setFormData({ ...formData, assigned_to: e.target.value })}
             />
-            {errors.resolution_notes && (
-              <p className="text-sm text-red-600">{errors.resolution_notes.message}</p>
-            )}
           </div>
-
-          <div className="space-y-2">
-            <label className="block text-sm font-medium">Assigned To (User ID or Email)</label>
-            <input
-              {...register('assigned_to')}
-              type="text"
-              className="w-full border rounded px-3 py-2"
-              placeholder="admin@example.com"
+          <div>
+            <label>Resolution Notes</label>
+            <Input
+              value={formData.resolution_notes ?? ''}
+              onChange={e => setFormData({ ...formData, resolution_notes: e.target.value })}
             />
-            {errors.assigned_to && (
-              <p className="text-sm text-red-600">{errors.assigned_to.message}</p>
-            )}
           </div>
 
-          <button
-            type="submit"
-            disabled={updating}
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-          >
-            {updating ? 'Updating...' : 'Update Ticket'}
-          </button>
-        </form>
+          <div className="flex gap-4 mt-4">
+            <Button onClick={handleUpdate}>Save</Button>
+            <Button variant="outline" onClick={() => setEditing(false)}>
+              Cancel
+            </Button>
+          </div>
+        </div>
       )}
     </div>
   );
 }
 
+function Detail({ label, value }: { label: string; value?: string }) {
+  return (
+    <div className="flex justify-between border-b py-2 text-sm">
+      <span className="font-semibold">{label}:</span>
+      <span>{value ?? '—'}</span>
+    </div>
+  );
+}

@@ -3,15 +3,19 @@
 import axios from 'axios';
 import { WebhookEventCreate, WebhookEventOut } from '@/schemas/webhook';
 
-const BASE_URL = '/api/v1/webhook';
+
+import { API_BASE_URL } from '@/lib/constants';
+import { getAccessToken } from '@/lib/authHelpers';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/webhook`;
 
 export class WebhookService {
-  /**
-   * Trigger a webhook event (queue + dispatch).
-   */
+
   static async triggerWebhook(payload: WebhookEventCreate): Promise<WebhookEventOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/trigger`, payload);
+      const token = getAccessToken();
+
+      const response = await axios.post(`${BASE_URL}/trigger`, payload, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[WebhookService] triggerWebhook error:', error);
@@ -21,12 +25,12 @@ export class WebhookService {
     }
   }
 
-  /**
-   * Fetch list of webhook events (admin only if enforced).
-   */
+
   static async listWebhookEvents(): Promise<WebhookEventOut[]> {
     try {
-      const response = await axios.get(BASE_URL);
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[WebhookService] listWebhookEvents error:', error);
@@ -36,12 +40,12 @@ export class WebhookService {
     }
   }
 
-  /**
-   * Get details of a specific webhook event.
-   */
+
   static async getWebhookEvent(eventId: string): Promise<WebhookEventOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/${eventId}`);
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/${eventId}`, {headers: {"Authorization": `Bearer ${token}`}});
       return response.data;
     } catch (error: any) {
       console.error('[WebhookService] getWebhookEvent error:', error);

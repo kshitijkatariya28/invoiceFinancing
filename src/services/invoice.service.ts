@@ -6,18 +6,24 @@ import {
   InvoiceUpdate,
   InvoiceOut,
 } from '@/schemas/invoice';
-
 import { API_BASE_URL } from '@/lib/constants';
 import { getAccessToken } from '@/lib/authHelpers';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/invoices`;
 
 export class InvoiceService {
-  // Create invoice (supplier only)
+  private static getAuthHeaders() {
+    return {
+      headers: {
+        Authorization: `Bearer ${getAccessToken()}`,
+      },
+    };
+  }
+
+  // Create invoice
   static async createInvoice(payload: InvoiceCreate): Promise<InvoiceOut> {
     try {
-      const token = getAccessToken();
-      const response = await axios.post(`${BASE_URL}/`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.post(`${BASE_URL}/`, payload, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error('[InvoiceService] Create invoice failed:', error);
@@ -28,8 +34,7 @@ export class InvoiceService {
   // Get invoice by ID
   static async getInvoiceById(invoiceId: string): Promise<InvoiceOut> {
     try {
-      const token = getAccessToken();
-      const response = await axios.get(`${BASE_URL}/${invoiceId}`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/${invoiceId}`, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[InvoiceService] Get invoice ${invoiceId} failed:`, error);
@@ -37,17 +42,17 @@ export class InvoiceService {
     }
   }
 
-  // List invoices with optional filters
+  // List invoices
   static async listInvoices(params?: {
     supplier_id?: string;
     buyer_id?: string;
     status?: string;
   }): Promise<InvoiceOut[]> {
     try {
-
-      const token = getAccessToken();
-
-      const response = await axios.get(`${BASE_URL}/`,{headers: {"Authorization": `Bearer ${token}`}, params });
+      const response = await axios.get(`${BASE_URL}/`, {
+        ...this.getAuthHeaders(),
+        params,
+      });
       return response.data;
     } catch (error: any) {
       console.error('[InvoiceService] List invoices failed:', error);
@@ -55,16 +60,10 @@ export class InvoiceService {
     }
   }
 
-  // Update invoice (supplier or admin)
-  static async updateInvoice(
-    invoiceId: string,
-    payload: InvoiceUpdate
-  ): Promise<InvoiceOut> {
+  // Update invoice
+  static async updateInvoice(invoiceId: string, payload: InvoiceUpdate): Promise<InvoiceOut> {
     try {
-
-      const token = getAccessToken();
-
-      const response = await axios.put(`${BASE_URL}/${invoiceId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.put(`${BASE_URL}/${invoiceId}`, payload, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[InvoiceService] Update invoice ${invoiceId} failed:`, error);
@@ -72,29 +71,20 @@ export class InvoiceService {
     }
   }
 
-  // Delete invoice (admin only)
-  static async deleteInvoice(invoiceId: string): Promise<AxiosResponse> {
+  // Delete invoice
+  static async deleteInvoice(invoiceId: string): Promise<void> {
     try {
-      const token = getAccessToken();
-      const response = await axios.delete(`${BASE_URL}/${invoiceId}`, {headers: {"Authorization": `Bearer ${token}`}});
-
-      return response?.data;
+      await axios.delete(`${BASE_URL}/${invoiceId}`, this.getAuthHeaders());
     } catch (error: any) {
       console.error(`[InvoiceService] Delete invoice ${invoiceId} failed:`, error);
       throw new Error(error?.response?.data?.detail || 'Failed to delete invoice');
     }
   }
 
-  // Transition invoice status (submit, confirm, mark-paid)
-  static async transitionStatus(
-    invoiceId: string,
-    action: 'submit' | 'confirm' | 'mark-paid'
-  ): Promise<InvoiceOut> {
+  // Submit, Confirm, Mark Paid
+  static async transitionStatus(invoiceId: string, action: 'submit' | 'confirm' | 'mark-paid'): Promise<InvoiceOut> {
     try {
-
-      const token = getAccessToken();
-
-      const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}`, {}, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}`, {}, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[InvoiceService] ${action} invoice ${invoiceId} failed:`, error);
@@ -102,12 +92,10 @@ export class InvoiceService {
     }
   }
 
-  // Tokenize invoice (supplier)
+  // Tokenize invoice
   static async tokenizeInvoice(invoiceId: string): Promise<InvoiceOut> {
     try {
-
-      const token = getAccessToken();
-      const response = await axios.post(`${BASE_URL}/${invoiceId}/tokenize`, {}, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/tokenize`, {}, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[InvoiceService] Tokenize invoice ${invoiceId} failed:`, error);
@@ -115,12 +103,10 @@ export class InvoiceService {
     }
   }
 
-  // Mark invoice as funded (financier)
+  // Mark invoice as funded
   static async markInvoiceFunded(invoiceId: string): Promise<InvoiceOut> {
     try {
-      const token = getAccessToken();
-
-      const response = await axios.post(`${BASE_URL}/${invoiceId}/mark-funded`, {}, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/mark-funded`, {}, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[InvoiceService] Mark invoice ${invoiceId} as funded failed:`, error);
@@ -128,27 +114,86 @@ export class InvoiceService {
     }
   }
 
-  static async getMyInvoices(): Promise<InvoiceOut[]> {
-  try {
-
-    const token = getAccessToken();
-
-    const response = await axios.get(`${BASE_URL}/api/v1/invoices/me`, {
-
-      headers: {
-
-        "Authorization": `Bearer ${token}`
-
-      }
-
-    });
-    return response.data;
-  } catch (error: any) {
-    console.error('[InvoiceService] Failed to fetch my invoices:', error);
-    throw new Error(error?.response?.data?.detail || 'Failed to fetch my invoices');
+  // On-chain: Create invoice
+  static async createOnChain(invoiceId: string, amount: number, dueDate: number, supplier: string, buyer: string): Promise<{ tx_hash: string }> {
+    try {
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/onchain-create`, {
+        invoice_id: invoiceId,
+        amount,
+        due_date: dueDate,
+        supplier,
+        buyer,
+      }, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[InvoiceService] On-chain create failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to create invoice on-chain');
+    }
   }
-}
 
+  // On-chain: Approve invoice
+  static async approveOnChain(invoiceId: string): Promise<{ tx_hash: string }> {
+    try {
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/onchain-approve`, {}, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[InvoiceService] On-chain approve failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to approve invoice on-chain');
+    }
+  }
 
+  // On-chain: Pay invoice
+  static async payOnChain(invoiceId: string, amount: number): Promise<{ tx_hash: string }> {
+    try {
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/onchain-pay`, { amount }, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[InvoiceService] On-chain pay failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to pay invoice on-chain');
+    }
+  }
 
+  // On-chain: Claim payment
+  static async claimOnChain(invoiceId: string): Promise<{ tx_hash: string }> {
+    try {
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/onchain-claim`, {}, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[InvoiceService] On-chain claim failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to claim invoice on-chain');
+    }
+  }
+
+  // On-chain: Get invoice details
+  static async fetchOnChain(invoiceId: string): Promise<any> {
+    try {
+      const response = await axios.get(`${BASE_URL}/${invoiceId}/onchain`, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[InvoiceService] Fetch on-chain invoice failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to fetch invoice on-chain');
+    }
+  }
+
+  // On-chain: Emergency withdraw
+  static async emergencyWithdraw(): Promise<{ tx_hash: string }> {
+    try {
+      const response = await axios.post(`${BASE_URL}/emergency-withdraw`, {}, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[InvoiceService] Emergency withdraw failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to perform emergency withdraw');
+    }
+  }
+
+  // Custom helper to fetch logged-in user's invoices
+  static async getMyInvoices(): Promise<InvoiceOut[]> {
+    try {
+      const response = await axios.get(`${BASE_URL}/me`, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[InvoiceService] Get my invoices failed:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to fetch my invoices');
+    }
+  }
 }

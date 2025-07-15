@@ -109,7 +109,7 @@ export class DisputeService {
     }
   }
 
-  // Optional: List all disputes (if implemented in backend)
+
   static async listAllDisputes(): Promise<DisputeOut[]> {
     try {
       const response = await axios.get(`${BASE_URL}/all`, this.getAuthHeaders());

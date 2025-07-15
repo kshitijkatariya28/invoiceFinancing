@@ -14,7 +14,8 @@ export default function AdminDisputesPage() {
     setLoading(true);
     setError(null);
     try {
-      const all = await DisputeService.listAllDisputes(); // You may need a backend endpoint to support this
+      const all = await DisputeService.listAllDisputes(); 
+      console.log("The disputes we are getting from list all disputes are", all)
       setDisputes(all);
     } catch (err: any) {
       console.error('[AdminDisputesPage] Failed to load:', err);

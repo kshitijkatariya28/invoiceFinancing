@@ -1,5 +1,4 @@
-import axios from '@/utils/axios'; // uses axios instance with interceptors
-import { v4 as uuidv4 } from 'uuid';
+import axios from 'axios';
 
 export interface AllocateFundsInput {
   invoice_id: string;

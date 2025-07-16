@@ -19,7 +19,9 @@ const SignupSchema = z
   .object({
     email: z.string().email({ message: 'Valid email required' }),
     mobile_number: z.string().min(10, { message: 'Mobile number required' }),
+    wallet_address: z.string().length(42, { message: "Please Provide Valid Address" }),
     password: z.string().min(8, { message: 'Password must be at least 8 characters' }),
+    role: z.string({ message: 'Please Provide Role' }),
     confirm_password: z.string(),
     full_name: z.string().optional(),
     country_code: z.string().optional(),
@@ -178,6 +180,17 @@ export default function SignupPage() {
                 <p className="text-sm text-red-600 mt-1">{errors.mobile_number.message}</p>
               )}
             </div>
+            <div>
+              <Input
+                placeholder="Enter Your Wallet Address"
+                {...register('wallet_address')}
+                required
+                type='tel'
+              />
+              {errors.wallet_address && (
+                <p className="text-sm text-red-600 mt-1">{errors.wallet_address.message}</p>
+              )}
+            </div>
 
             {/* <div>
     <Input
@@ -190,6 +203,21 @@ export default function SignupPage() {
     )}
   </div> */}
 
+            <div>
+              <select
+                {...register('role', { required: 'Role is required' })}
+                className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
+                defaultValue=""
+              >
+                <option value="" disabled>Select Role</option>
+                <option value="Supplier">Supplier</option>
+                <option value="Buyer">Buyer</option>
+              </select>
+
+              {errors.role && (
+                <p className="text-sm text-red-600 mt-1">{errors.role.message}</p>
+              )}
+            </div>
             <div>
               <Input
                 placeholder="Referral Code(Optional)"
@@ -253,7 +281,7 @@ export default function SignupPage() {
                 <p className="text-sm text-red-600 mt-1">{otpErrors?.otp.message}</p>
               )}
             </div>
-           
+
 
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? <Loader size="sm" /> : 'Verify'}

@@ -26,8 +26,11 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!loading && ready && !user) {
-      router.push('/auth/login');
+      router.push('/auth/login'); 
     }
+
+      console.log("The user we are getting is", user);
+
   }, [loading, user, ready]);
 
   if (loading || !ready || !user) {

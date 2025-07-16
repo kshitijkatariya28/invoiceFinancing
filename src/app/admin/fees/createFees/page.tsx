@@ -8,23 +8,6 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 
-type Form = {
-  role: string;
-  fee_type: string;
-  percentage: string;
-  flat_amount: string;
-  currency: string;
-  scope: string;
-  applied_on: string;
-  min_amount: string;
-  max_amount: string;
-  condition_json: string;
-  effective_from: string;
-  effective_to: string;
-  priority: string;
-  remarks: string;
-  is_active: boolean;
-};
 
 export default function CreateFeePage() {
   const router = useRouter();

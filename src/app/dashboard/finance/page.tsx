@@ -24,8 +24,8 @@ export default function FinanceDashboardPage() {
       try {
         const [bidsRes, poolsRes] = await Promise.all([
         // const [bidsRes] = await Promise.all([
-          FinanceService.listFinanceBids({ financier_id: user.id }),
-          FinanceService.listTokenizedInvoicePools({ listed_by: user.id }),
+          FinanceService.listFinanceBids({ invoice_id: user.id }),
+          FinanceService.listTokenizedInvoicePools({ invoice_id: user.id }),
         ]);
 
         console.log("The response from list bids is", bidsRes);

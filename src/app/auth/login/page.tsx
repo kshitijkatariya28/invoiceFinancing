@@ -106,6 +106,11 @@ export default function LoginPage() {
           Forgot your password?
         </a>
       </div>
+      <div className="mt-4 text-sm text-center">
+        <a href="/auth/signup" className="text-blue-600 dark:text-blue-400 hover:underline">
+          Not Registered?
+        </a>
+      </div>
     </div>
   );
 }

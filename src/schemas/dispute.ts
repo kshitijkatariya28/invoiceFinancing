@@ -10,6 +10,9 @@ export interface DisputeCreate {
 export interface DisputeUpdate {
   status?: 'open' | 'resolved' | 'escalated';
   resolution_note?: string;
+  reason?: string;
+  description?: string;
+  
 }
 
 export interface DisputeOut {

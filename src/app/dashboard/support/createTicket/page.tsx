@@ -53,7 +53,7 @@ export default function CreateSupportTicketPage() {
           </select>
         </div>
         <div>
-          <label>Assigned To (optional)</label>
+          <label>Assigned To</label>
           <Input {...register('assigned_to')} />
         </div>
         <Button type="submit" disabled={isSubmitting}>

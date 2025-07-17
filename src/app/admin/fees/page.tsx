@@ -37,7 +37,9 @@ export default function FeeListPage() {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Platform Fees</h1>
         <Link href="/admin/fees/createFees" className="btn btn-primary">
-          + New Fee
+          <Button>
+            + New Fee
+            </Button>
         </Link>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

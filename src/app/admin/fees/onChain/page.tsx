@@ -60,7 +60,7 @@ function DistributeFeesTab() {
 
   const handleSubmit = async () => {
     try {
-      const parsedAmounts = amounts.map(a => parseFloat(ethers.formatUnits(a, 18)));
+      const parsedAmounts = amounts.map(a => +ethers.parseUnits(a, 18)?.toString());
       if (recipients.length !== parsedAmounts.length || parsedAmounts.some(isNaN)) {
         toast.error('Ensure all recipients and amounts are valid');
         return;
@@ -68,7 +68,7 @@ function DistributeFeesTab() {
 
       setLoading(true);
       const result = await FeeService.distributeFees(recipients, parsedAmounts);
-      toast.success(`Fees distributed. Tx: ${result.tx_hash}`);
+      toast.success(`Fees distributed. Tx: successfull`);
     } catch (e: any) {
       toast.error(e.message);
     } finally {
@@ -123,7 +123,7 @@ function SweepTab() {
     try {
       setLoading(true);
       const result = await FeeService.sweepToTreasury();
-      toast.success(`Swept to treasury. Tx: ${result.tx_hash}`);
+      toast.success(`Swept to treasury. Tx: successfull`);
     } catch (e: any) {
       toast.error(e.message);
     } finally {
@@ -154,7 +154,7 @@ function SetTreasuryTab() {
     try {
       setLoading(true);
       const result = await FeeService.setTreasuryAddress(address);
-      toast.success(`Treasury updated. Tx: ${result.tx_hash}`);
+      toast.success(`Treasury updated. Tx: successfull`);
     } catch (e: any) {
       toast.error(e.message);
     } finally {
@@ -212,7 +212,7 @@ function AvailableFeesTab() {
   return (
     <div>
       <p className="font-semibold">Available Undistributed Fees:</p>
-      <p>{available ?? 'Not available'} Wei</p>
+      <p>{available ?? 'Not available'}</p>
     </div>
   );
 }

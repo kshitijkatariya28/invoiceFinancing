@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Loader } from '@/components/ui/Loader';
 import { toast } from 'react-hot-toast';
+import Link from 'next/link';
 
 type Form = {
   fee_type: string;
@@ -99,7 +100,7 @@ export default function FeeDetailPage() {
       applied_on: data.applied_on,
       min_amount: data.min_amount ? parseFloat(data.min_amount) : undefined,
       max_amount: data.max_amount ? parseFloat(data.max_amount) : undefined,
-      condition_json: data.condition_json || undefined,
+      // condition_json: data.condition_json || undefined,
       is_active: data.is_active,
       effective_from: data.effective_from,
       effective_to: data.effective_to || undefined,
@@ -132,7 +133,14 @@ export default function FeeDetailPage() {
 
   return (
     <div className="max-w-xl mx-auto p-6">
+      <div className='flex justify-between'>
       <h1 className="text-2xl font-bold mb-6">Platform Fee Details</h1>
+      <Link href={`/admin/fees/onChain`}>
+          <h1 className="text-2xl font-bold mb-6">On Chain Details</h1>
+      
+      </Link>
+
+      </div>
 
       {!editing ? (
         <>
@@ -250,7 +258,7 @@ export default function FeeDetailPage() {
 
             </div>
 
-         <label>Status</label>
+         {/* <label>Status</label>
   <Controller
     name="is_active"
     control={control}
@@ -266,7 +274,7 @@ export default function FeeDetailPage() {
         <option value="false">Inactive</option>
       </select>
     )}
-  />
+  /> */}
 
           <div className="flex gap-4">
             <Button type="submit">Save</Button>

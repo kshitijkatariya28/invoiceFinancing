@@ -136,8 +136,9 @@ export class FeeService {
     try {
       const response = await axios.post(
         `${BASE_URL}/set-treasury`,
-        { new_address: newAddress },
-        this.getAuthHeaders()
+        {},
+        {...this.getAuthHeaders(), params:{new_address: newAddress }}
+        
       );
       return response.data;
     } catch (error: any) {

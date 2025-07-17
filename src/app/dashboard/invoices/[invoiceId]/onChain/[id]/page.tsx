@@ -15,7 +15,9 @@ export default function ViewOnchainInvoice() {
       if (!invoiceId || typeof invoiceId !== 'string') return;
       try {
         const res = await InvoiceService.fetchOnChain(invoiceId);
-        setData(res);
+
+        console.log("The response we are getting from fetch on chain", res)
+        setData(res.invoice);
       } catch (err: any) {
         toast.error(err.message || 'Failed to fetch on-chain data');
       } finally {
@@ -35,18 +37,18 @@ export default function ViewOnchainInvoice() {
       <div className="border rounded bg-white p-4 shadow space-y-2">
         <Detail label="Invoice ID" value={invoiceId as string} />
         <Detail label="Amount" value={data.amount?.toString() || '-'} />
-        <Detail label="Currency" value={data.currency || '-'} />
+        {/* <Detail label="Currency" value={data.currency || '-'} /> */}
         <Detail label="Due Date" value={formatDate(data.due_date)} />
-        <Detail label="Issue Date" value={formatDate(data.issue_date)} />
+        {/* <Detail label="Issue Date" value={formatDate(data.issue_date)} /> */}
         <Detail label="Buyer" value={data.buyer || '-'} />
         <Detail label="Supplier" value={data.supplier || '-'} />
-        <Detail label="Financer" value={data.financer || '-'} />
-        <Detail label="Is Paid" value={String(data.is_paid)} />
-        <Detail label="Is Approved" value={String(data.is_approved)} />
-        <Detail label="Is Claimed" value={String(data.is_claimed)} />
-        <Detail label="Is Tokenized" value={String(data.is_tokenized)} />
-        <Detail label="Token Address" value={data.token_address || '-'} />
-        <Detail label="Blockchain Tx Hash" value={data.tx_hash || '-'} />
+        {/* <Detail label="Financer" value={data.financer || '-'} /> */}
+        {/* <Detail label="Is Paid" value={String(data.is_paid)} /> */}
+        {/* <Detail label="Is Approved" value={String(data.is_approved)} /> */}
+        {/* <Detail label="Is Claimed" value={String(data.is_claimed)} /> */}
+        {/* <Detail label="Is Tokenized" value={String(data.is_tokenized)} /> */}
+        {/* <Detail label="Token Address" value={data.token_address || '-'} /> */}
+        {/* <Detail label="Blockchain Tx Hash" value={data.tx_hash || '-'} /> */}
         {/* Add any more fields as needed */}
       </div>
     </div>

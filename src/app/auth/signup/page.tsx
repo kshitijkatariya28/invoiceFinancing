@@ -124,7 +124,7 @@ export default function SignupPage() {
       toast.success("Account Created Succesfully");
 
       await refresh();
-      router.push('/login');
+      router.push('/auth/login');
 
     } catch (error) {
 
@@ -212,6 +212,7 @@ export default function SignupPage() {
                 <option value="" disabled>Select Role</option>
                 <option value="Supplier">Supplier</option>
                 <option value="Buyer">Buyer</option>
+                <option value="Financier">Financier</option>
               </select>
 
               {errors.role && (

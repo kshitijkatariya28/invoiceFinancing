@@ -14,48 +14,48 @@ export default function DashboardMetrics() {
     invoices: 0,
     contracts: 0,
     disputes: 0,
-    walletBalance: 0,
+    // walletBalance: 0,
     pendingKYC: false,
   });
 
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     try {
-  //       const [invoices, contracts, disputes, kycStatus, wallets] = await Promise.all([
-  //         InvoiceService.getMyInvoices(),
-  //         ContractService.getMyContracts(),
-  //         DisputeService.getMyDisputes(),
-  //         UserService.getKYCStatus(),
-  //         WalletService.getUserWallets('me'), // replace 'me' if needed
-  //       ]);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [invoices, contracts, disputes, kycStatus, wallets] = await Promise.all([
+          InvoiceService.getMyInvoices(),
+          ContractService.getMyContracts(),
+          DisputeService.getMyDisputes(),
+          UserService.getKYCStatus(),
+          WalletService.getUserWallets('me'), // replace 'me' if needed
+        ]);
 
-  //       const totalBalance = wallets.reduce((sum: any, wallet: any) => sum + parseFloat(wallet.balance || '0'), 0);
+        const totalBalance = wallets.reduce((sum: any, wallet: any) => sum + parseFloat(wallet.balance || '0'), 0);
 
-  //       setMetrics({
-  //         invoices: invoices.length,
-  //         contracts: contracts.length,
-  //         disputes: disputes.length,
-  //         walletBalance: totalBalance,
-  //         pendingKYC: kycStatus.kyc_status === 'pending',
-  //       });
-  //     } catch (error) {
-  //       console.error('Error fetching metrics:', error);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
+        setMetrics({
+          invoices: invoices.length,
+          contracts: contracts.length,
+          disputes: disputes.length,
+          // walletBalance: totalBalance,
+          pendingKYC: kycStatus.kyc_status === 'pending',
+        });
+      } catch (error) {
+        console.error('Error fetching metrics:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  //   fetchData();
-  // }, []);
+    fetchData();
+  }, []);
 
-  if (loading) return <Loader />;
+  // if (loading) return <Loader />;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       <MetricCard title="Invoices" value={metrics.invoices} />
       <MetricCard title="Contracts" value={metrics.contracts} />
       <MetricCard title="Disputes" value={metrics.disputes} />
-      <MetricCard title="Wallet Balance" value={`₹ ${metrics.walletBalance.toFixed(2)}`} />
+      {/* <MetricCard title="Wallet Balance" value={`₹ ${metrics.walletBalance.toFixed(2)}`} /> */}
       <MetricCard title="KYC Pending" value={metrics.pendingKYC ? 'Yes' : 'No'} warning={metrics.pendingKYC} />
     </div>
   );

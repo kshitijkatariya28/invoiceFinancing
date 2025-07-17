@@ -33,18 +33,18 @@ export default function DashboardPage() {
 
   }, [loading, user, ready]);
 
-  if (loading || !ready || !user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader />
-      </div>
-    );
-  }
+  // if (loading || !ready || !user) {
+  //   return (
+  //     <div className="min-h-screen flex items-center justify-center">
+  //       <Loader />
+  //     </div>
+  //   );
+  // }
 
   return (
     <ErrorBoundary>
       <div className="space-y-6 p-4">
-        <h1 className="text-2xl font-bold">Welcome, {user.full_name || user.email}</h1>
+        <h1 className="text-2xl font-bold">Welcome, {user?.full_name || user?.email}</h1>
 
         <DashboardMetrics />
 
@@ -57,7 +57,7 @@ export default function DashboardPage() {
           <div className="space-y-4">
             <DisputeCard dispute={undefined}/>
             <NotificationCard />
-            <PaymentDetails />
+            {/* <PaymentDetails /> */}
           </div>
         </div>
       </div>

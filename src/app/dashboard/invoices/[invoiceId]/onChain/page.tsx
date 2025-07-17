@@ -26,7 +26,14 @@ export default function InvoiceOnchainPage() {
         setLoading(true);
         try {
             const res = await action();
-            toast.success(`${label} TX: ${res.tx_hash}`);
+
+            if(res){
+
+                console.log("the response we are getting is", res);
+                toast.success(`${label} Successful`);
+
+            }
+
         } catch (err: any) {
             toast.error(err.message || `Failed to perform ${label}`);
         } finally {
@@ -79,7 +86,7 @@ export default function InvoiceOnchainPage() {
                         <input
                             type="number"
                             value={dueDate}
-                            onChange={(e) => setDueDate(e.target.value)}
+                            onChange={(e) => setDueDate(e.target.value.trim())}
                             className="form-input w-full"
                         />
                     </div>
@@ -88,7 +95,7 @@ export default function InvoiceOnchainPage() {
                         <input
                             type="text"
                             value={supplier}
-                            onChange={(e) => setSupplier(e.target.value)}
+                            onChange={(e) => setSupplier(e.target.value.trim())}
                             className="form-input w-full"
                         />
                     </div>
@@ -97,7 +104,7 @@ export default function InvoiceOnchainPage() {
                         <input
                             type="text"
                             value={buyer}
-                            onChange={(e) => setBuyer(e.target.value)}
+                            onChange={(e) => setBuyer(e.target.value.trim())}
                             className="form-input w-full"
                         />
                     </div>
@@ -107,7 +114,7 @@ export default function InvoiceOnchainPage() {
                             doAction(
                                 () =>
                                     InvoiceService.createOnChain(
-                                        invoiceId,
+                                        invoiceId?.trim(),
                                         Number(amount),
                                         Number(dueDate),
                                         supplier,

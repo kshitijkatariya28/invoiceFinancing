@@ -115,21 +115,43 @@ export class InvoiceService {
   }
 
   // On-chain: Create invoice
+  // static async createOnChain(invoiceId: string, amount: number, dueDate: number, supplier: string, buyer: string): Promise<{ tx_hash: string }> {
+  //   try {
+  //     const response = await axios.post(`${BASE_URL}/${invoiceId}/onchain-create`, {
+  //       invoice_id: invoiceId,
+  //       amount,
+  //       due_date: dueDate,
+  //       supplier,
+  //       buyer,
+  //     }, this.getAuthHeaders());
+  //     return response.data;
+  //   } catch (error: any) {
+  //     console.error('[InvoiceService] On-chain create failed:', error);
+  //     throw new Error(error?.response?.data?.detail || 'Failed to create invoice on-chain');
+  //   }
+  // }
+
   static async createOnChain(invoiceId: string, amount: number, dueDate: number, supplier: string, buyer: string): Promise<{ tx_hash: string }> {
-    try {
-      const response = await axios.post(`${BASE_URL}/${invoiceId}/onchain-create`, {
-        invoice_id: invoiceId,
-        amount,
-        due_date: dueDate,
-        supplier,
-        buyer,
-      }, this.getAuthHeaders());
-      return response.data;
-    } catch (error: any) {
-      console.error('[InvoiceService] On-chain create failed:', error);
-      throw new Error(error?.response?.data?.detail || 'Failed to create invoice on-chain');
-    }
+  try {
+    const response = await axios.post(
+      `${BASE_URL}/${invoiceId}/onchain-create`,
+      null, 
+      {
+        ...this.getAuthHeaders(),
+        params: {
+          amount,
+          due_date: dueDate,
+          supplier,
+          buyer,
+        },
+      }
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error('[InvoiceService] On-chain create failed:', error);
+    throw new Error(error?.response?.data?.detail || 'Failed to create invoice on-chain');
   }
+}
 
   // On-chain: Approve invoice
   static async approveOnChain(invoiceId: string): Promise<{ tx_hash: string }> {
@@ -145,7 +167,12 @@ export class InvoiceService {
   // On-chain: Pay invoice
   static async payOnChain(invoiceId: string, amount: number): Promise<{ tx_hash: string }> {
     try {
-      const response = await axios.post(`${BASE_URL}/${invoiceId}/onchain-pay`, { amount }, this.getAuthHeaders());
+      const response = await axios.post(`${BASE_URL}/${invoiceId}/onchain-pay`, {},  {
+        ...this.getAuthHeaders(),
+        params: {
+          amount,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error('[InvoiceService] On-chain pay failed:', error);

@@ -7,6 +7,7 @@ import { InvoiceOut } from '@/schemas/invoice';
 import { toast } from 'react-hot-toast';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import Link from 'next/link';
 
 export default function InvoiceDetailPage() {
   const { invoiceId } = useParams();
@@ -156,8 +157,16 @@ export default function InvoiceDetailPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6">
+
+      <div className='flex justify-between items-center'>
+        
       <h1 className="text-2xl font-semibold mb-4">Invoice Details</h1>
 
+      <Link href={`/dashboard/invoices/${invoiceId}/onChain`}>
+          <h1 className="text-2xl font-semibold mb-4">OnChain Invoice Details</h1>
+      </Link>
+
+      </div>
       {!editing ? (
         <>
           <div className="grid gap-4 border rounded-md p-4 bg-white shadow">

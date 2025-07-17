@@ -5,11 +5,14 @@ import Link from 'next/link';
 import { InvoiceService } from '@/services/invoice.service';
 import { InvoiceOut } from '@/schemas/invoice';
 import { toast } from 'react-hot-toast';
+import { useAuthContext } from '@/context/AuthContext';
 
 export default function Page() {
   const [invoices, setInvoices] = useState<InvoiceOut[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const {user} = useAuthContext();
 
   useEffect(() => {
     const fetchInvoices = async () => {
@@ -48,11 +51,20 @@ export default function Page() {
     <div className="max-w-6xl mx-auto px-4 py-6">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-2xl font-semibold">Invoices</h1>
-        <Link href="/dashboard/invoices/createInvoice" className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+
+        {
+
+          // (user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "Admin")
+
+          // &&
+
+          <Link href="/dashboard/invoices/createInvoice" className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
           <span className='text-white font-semibold'>
             + New Invoice
           </span>
         </Link>
+
+        }
       </div>
 
       {loading && <p>Loading invoices...</p>}

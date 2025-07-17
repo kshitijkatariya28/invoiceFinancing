@@ -8,10 +8,12 @@ import { toast } from 'react-hot-toast';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function InvoiceDetailPage() {
   const { invoiceId } = useParams();
   const router = useRouter();
+  const {user} = useAuth();
 
   const [invoice, setInvoice] = useState<InvoiceOut | null>(null);
   const [loading, setLoading] = useState(true);
@@ -186,13 +188,61 @@ export default function InvoiceDetailPage() {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-4">
-            <Button onClick={() => setEditing(true)}>Edit</Button>
-            <Button variant="destructive" onClick={handleDelete}>Delete</Button>
-            <Button disabled={isSubmitting} onClick={() => handleTransition('submit')}>Submit</Button>
-            <Button disabled={isConfirming} onClick={() => handleTransition('confirm')}>Confirm</Button>
-            <Button disabled={isMarkingPaid} onClick={() => handleTransition('mark-paid')}>Mark as Paid</Button>
-            <Button disabled={isTokenizing} onClick={handleTokenize}>Tokenize</Button>
-            <Button disabled={isMarkingFunded} onClick={handleMarkingFunded}>Mark Funded</Button>
+             {
+              (user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin")
+
+                 &&
+              <Button onClick={() => setEditing(true)}>Edit</Button>
+
+              }
+               {
+
+                user?.role?.toLowerCase() === "admin"
+
+                 &&
+              <Button variant="destructive" onClick={handleDelete}>Delete</Button>
+
+              }
+               {
+              user?.role?.toLowerCase() === "supplier"
+
+                 &&
+              <Button disabled={isSubmitting} onClick={() => handleTransition('submit')}>Submit</Button>
+
+              }
+
+              {
+              (user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin")
+
+                 &&
+              <Button disabled={isConfirming} onClick={() => handleTransition('confirm')}>Confirm</Button>
+
+              }
+              {
+              (user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin")
+
+                 &&
+              <Button disabled={isMarkingPaid} onClick={() => handleTransition('mark-paid')}>Mark as Paid</Button>
+
+              }
+              {
+              (user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin")
+
+                 &&
+              <Button disabled={isTokenizing} onClick={handleTokenize}>Tokenize</Button>
+
+              }
+
+              {
+              (user?.role?.toLowerCase() === "financier" || user?.role?.toLowerCase() === "admin")
+
+                 &&
+                 <Button disabled={isMarkingFunded} onClick={handleMarkingFunded}>Mark Funded</Button>
+
+
+              }
+              
+
           </div>
         </>
       ) : (

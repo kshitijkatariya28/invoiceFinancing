@@ -1,13 +1,13 @@
-export interface FinanceBidCreate {
-  invoice_id: string;
-  financier_id: string;
-  // bid_amount: number;
-  amount_offered: number;
-  interest_rate: number;
-  tenure: number;
-  // comments?: string;
-  notes?: string;
-}
+// export interface FinanceBidCreate {
+//   invoice_id: string;
+//   // financier_id: string;
+//   // bid_amount: number;
+//   amount_offered: number;
+//   interest_rate: number;
+//   tenure: number;
+//   // comments?: string;
+//   notes?: string;
+// }
 
 // export interface FinanceBidUpdate {
 //   bid_amount?: number;
@@ -33,6 +33,23 @@ export interface FinanceBidCreate {
 //   updated_at: string;
 //   submitted_at?: string;
 // }
+export interface FinanceBidCreate {
+  invoice_id: string;
+  amount_offered: number;
+  interest_rate: number;
+  tenure: number;
+  notes?: string;
+
+  advance_pct: number;
+  expected_return: number;
+  collateral_type: string;
+  disbursement_mode: string;
+  vault_wallet: string;
+  status: string;
+  bid_type: string;
+  bid_expiry: string; // ISO date string (e.g., "2025-07-10T19:47:48.990Z")
+}
+
 
 export interface FinanceBidUpdate {
   amount_offered?: number;

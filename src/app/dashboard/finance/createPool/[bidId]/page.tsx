@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { FinanceService } from '@/services/finance.service';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/Button';
 
 // Define the payload type expected by the backend
 type TokenizedInvoicePoolCreate = {
@@ -70,9 +71,9 @@ export default function CreatePoolPage() {
         className="input input-bordered w-full"
       />
 
-      <button type="submit" className="btn btn-primary w-full">
+      <Button type="submit">
         Create Pool
-      </button>
+      </Button>
     </form>
   );
 }

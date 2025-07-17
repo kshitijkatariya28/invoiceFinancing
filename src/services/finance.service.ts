@@ -162,7 +162,7 @@ export class FinanceService {
   // -------------------------------
   static async depositToPool(amountWei: number): Promise<{ status: string; tx_hash: string }> {
     try {
-      const response = await axios.post(`${BASE_URL}/onchain/deposit`, { amount_wei: amountWei }, this.getAuthHeaders());
+      const response = await axios.post(`${BASE_URL}/onchain/deposit`, {},{...this.getAuthHeaders(), params:{amount_wei: amountWei} });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Deposit to pool failed:', error);
@@ -172,7 +172,7 @@ export class FinanceService {
 
   static async withdrawFromPool(amountWei: number): Promise<{ status: string; tx_hash: string }> {
     try {
-      const response = await axios.post(`${BASE_URL}/onchain/withdraw`, { amount_wei: amountWei }, this.getAuthHeaders());
+      const response = await axios.post(`${BASE_URL}/onchain/withdraw`, {}, {...this.getAuthHeaders(), params: {amount_wei: amountWei}});
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Withdraw from pool failed:', error);
@@ -186,11 +186,13 @@ export class FinanceService {
     amountWei: number
   ): Promise<{ status: string; tx_hash: string }> {
     try {
-      const response = await axios.post(`${BASE_URL}/onchain/allocate`, {
-        invoice_id: invoiceId,
+      const response = await axios.post(`${BASE_URL}/onchain/allocate`,{}, {...this.getAuthHeaders(), params:{
+
+        invoice_id: invoiceId.trim(),
         borrower,
         amount_wei: amountWei,
-      }, this.getAuthHeaders());
+
+      }});
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Fund allocation failed:', error);
@@ -200,10 +202,10 @@ export class FinanceService {
 
   static async repayFunds(invoiceId: string, amountWei: number): Promise<{ status: string; tx_hash: string }> {
     try {
-      const response = await axios.post(`${BASE_URL}/onchain/repay`, {
+      const response = await axios.post(`${BASE_URL}/onchain/repay`, {}, {...this.getAuthHeaders(), params: {        
         invoice_id: invoiceId,
         amount_wei: amountWei,
-      }, this.getAuthHeaders());
+      }});
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Repayment failed:', error);

@@ -5,14 +5,14 @@ import Link from 'next/link';
 import { InvoiceService } from '@/services/invoice.service';
 import { InvoiceOut } from '@/schemas/invoice';
 import { toast } from 'react-hot-toast';
-import { useAuthContext } from '@/context/AuthContext';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function Page() {
   const [invoices, setInvoices] = useState<InvoiceOut[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const {user} = useAuthContext();
+  const {user} = useAuth();
 
   useEffect(() => {
     const fetchInvoices = async () => {
@@ -24,6 +24,8 @@ export default function Page() {
         if(data){
 
           console.log("The data we are getting from list invoices is", data);
+
+          console.log("the user role is", user?.role?.toLowerCase())
           setInvoices(data);
 
         }else{
@@ -54,15 +56,15 @@ export default function Page() {
 
         {
 
-          // (user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "Admin")
+          (user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin")
 
-          // &&
+          &&
 
-          <Link href="/dashboard/invoices/createInvoice" className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
+          (<Link href="/dashboard/invoices/createInvoice" className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
           <span className='text-white font-semibold'>
             + New Invoice
           </span>
-        </Link>
+        </Link>)
 
         }
       </div>

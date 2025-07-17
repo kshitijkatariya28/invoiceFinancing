@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 import { ethers } from 'ethers';
 import { Loader } from '@/components/ui/Loader';
+import { useParams } from 'next/navigation';
 
 const TABS = [
   'Allocate Funds',
@@ -19,10 +20,11 @@ const TABS = [
 
 export default function FinanceOnChainPage() {
   const [activeTab, setActiveTab] = useState('Allocate Funds');
+  const {id:invoiceId}: {id:string} = useParams();
 
   // Common state
   const [amountWei, setAmountWei] = useState('');
-  const [invoiceId, setInvoiceId] = useState('');
+  // const [invoiceId, setInvoiceId] = useState('');
   const [borrower, setBorrower] = useState('');
   const [outstandingDebt, setOutstandingDebt] = useState<string | null>(null);
   const [poolBalance, setPoolBalance] = useState<string | null>(null);
@@ -34,39 +36,51 @@ export default function FinanceOnChainPage() {
         toast.error('Fill all fields');
         return;
       }
-      const amount = parseFloat(ethers.formatEther(amountWei));
-      const res = await FinanceService.allocateFundsToBorrower(invoiceId, borrower, amount);
-      toast.success(`Funds allocated: ${res.tx_hash}`);
+      const amount = ethers.parseEther(amountWei)?.toString();
+      const res = await FinanceService.allocateFundsToBorrower(invoiceId, borrower, +amount);
+      toast.success(`Funds allocated: ${amountWei}`);
     } catch (err: any) {
       toast.error(err.message || 'Allocation failed');
+    }finally{
+
+      setAmountWei("");
+
     }
   };
 
   const handleDeposit = async () => {
     try {
-      const amount = parseFloat(ethers.formatEther(amountWei));
-      if (isNaN(amount)) {
+      const amount = ethers.parseEther(amountWei).toString();
+      if (isNaN(+amount)) {
         toast.error('Invalid amount');
         return;
       }
-      const res = await FinanceService.depositToPool(+ethers.formatUnits(amount, 18));
-      toast.success(`Deposited: ${res.tx_hash}`);
+      const res = await FinanceService.depositToPool(+amount);
+      toast.success(`Deposited: ${amountWei}`);
     } catch (err: any) {
       toast.error(err.message || 'Deposit failed');
+    }finally{
+
+      setAmountWei("");
+
     }
   };
 
   const handleWithdraw = async () => {
     try {
-      const amount = parseFloat(ethers.formatEther(amountWei));
-      if (isNaN(amount)) {
+      const amount = ethers.parseEther(amountWei).toString();
+      if (isNaN(+amount)) {
         toast.error('Invalid amount');
         return;
       }
-      const res = await FinanceService.withdrawFromPool(+ethers.formatUnits(amount, 18));
-      toast.success(`Withdrawn: ${res.tx_hash}`);
+      const res = await FinanceService.withdrawFromPool(+amount);
+      toast.success(`Withdrawn: ${amountWei}`);
     } catch (err: any) {
       toast.error(err.message || 'Withdraw failed');
+    }finally{
+
+      setAmountWei("");
+
     }
   };
 
@@ -76,11 +90,15 @@ export default function FinanceOnChainPage() {
         toast.error('Provide invoice ID and amount');
         return;
       }
-      const amount = parseFloat(ethers.formatEther(amountWei));
-      const res = await FinanceService.repayFunds(invoiceId, +ethers.formatUnits(amount, 18));
-      toast.success(`Repaid: ${res.tx_hash}`);
+      const amount = ethers.parseEther(amountWei).toString();
+      const res = await FinanceService.repayFunds(invoiceId, +amount);
+      toast.success(`Repaid: ${amountWei}`);
     } catch (err: any) {
       toast.error(err.message || 'Repayment failed');
+    }finally{
+
+      setAmountWei("");
+
     }
   };
 
@@ -135,10 +153,10 @@ export default function FinanceOnChainPage() {
       <div className="bg-white shadow rounded-lg p-6 space-y-4">
         {activeTab === 'Allocate Funds' && (
           <>
-            <div>
+            {/* <div>
               <label>Invoice ID</label>
               <Input value={invoiceId} onChange={(e) => setInvoiceId(e.target.value)} />
-            </div>
+            </div> */}
             <div>
               <label>Borrower Address</label>
               <Input value={borrower} onChange={(e) => setBorrower(e.target.value)} />
@@ -154,7 +172,7 @@ export default function FinanceOnChainPage() {
         {activeTab === 'Deposit to Pool' && (
           <>
             <div>
-              <label>Amount (Wei)</label>
+              <label>Amount</label>
               <Input value={amountWei} onChange={(e) => setAmountWei(e.target.value)} />
             </div>
             <Button onClick={handleDeposit}>Deposit</Button>
@@ -164,7 +182,7 @@ export default function FinanceOnChainPage() {
         {activeTab === 'Withdraw from Pool' && (
           <>
             <div>
-              <label>Amount (Wei)</label>
+              <label>Amount</label>
               <Input value={amountWei} onChange={(e) => setAmountWei(e.target.value)} />
             </div>
             <Button onClick={handleWithdraw}>Withdraw</Button>
@@ -173,10 +191,10 @@ export default function FinanceOnChainPage() {
 
         {activeTab === 'Repay Funds' && (
           <>
-            <div>
+            {/* <div>
               <label>Invoice ID</label>
               <Input value={invoiceId} onChange={(e) => setInvoiceId(e.target.value)} />
-            </div>
+            </div> */}
             <div>
               <label>Amount</label>
               <Input value={amountWei} onChange={(e) => setAmountWei(e.target.value)} />
@@ -198,10 +216,10 @@ export default function FinanceOnChainPage() {
 
         {activeTab === 'Get Outstanding Debt' && (
           <>
-            <div>
+            {/* <div>
               <label>Invoice ID</label>
               <Input value={invoiceId} onChange={(e) => setInvoiceId(e.target.value)} />
-            </div>
+            </div> */}
             {loading ? (
               <div className="mt-4"><Loader /></div>
             ) : (

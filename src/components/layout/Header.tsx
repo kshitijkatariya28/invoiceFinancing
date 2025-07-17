@@ -1,9 +1,9 @@
 'use client';
 
-import { useAuthContext } from '@/context/AuthContext';
+import { useAuth } from '@/hooks/useAuth';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { BiLogOut } from 'react-icons/bi';
 import { FaBars } from 'react-icons/fa';
@@ -11,7 +11,7 @@ import { FaBars } from 'react-icons/fa';
 const Header = () => {
   const router = useRouter();
 
-  const { user, logout } = useAuthContext();
+  const { user, logout } = useAuth();
   
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -19,12 +19,18 @@ const Header = () => {
     try {
       await logout();
       toast.success('Logged out successfully');
-      router.push('/login');
+      router.push('/auth/login');
     } catch (err: any) {
       console.error('[Header] Logout failed:', err);
       toast.error(err.message || 'Logout failed');
     }
   };
+
+  useEffect(() => {
+
+    console.log("The user is", user);
+
+  })
 
   return (
     <header className="bg-gradient-to-r from-purple-700 via-blue-600 to-purple-700 text-white shadow-md">
@@ -37,10 +43,18 @@ const Header = () => {
         {/* Desktop Nav */}
         <nav className="hidden md:flex space-x-6 text-sm items-center">
           <Link href="/dashboard/invoices" className="hover:underline">Invoices</Link>
-          <Link href="/dashboard/finance" className="hover:underline">Finance</Link>
+
+           {
+          (user?.role?.toLowerCase() === "financier" || user?.role?.toLowerCase() === "admin")
+
+          &&
+
+          <Link href="/dashboard/finance" onClick={() => setMobileMenuOpen(false)}>Finance</Link>
+
+        }
           <Link href="/dashboard/governance" className="hover:underline">Governance</Link>
           <Link href="/dashboard/support" className="hover:underline">Support</Link>
-          {user?.role === 'admin' && (
+          {user?.role?.toLowerCase() === 'admin' && (
             <Link href="/dashboard/admin" className="hover:underline">Admin</Link>
           )}
           {user ? (
@@ -69,7 +83,15 @@ const Header = () => {
       {mobileMenuOpen && (
         <div className="md:hidden bg-purple-800 px-4 pb-4 text-sm space-y-2">
           <Link href="/dashboard/invoices" onClick={() => setMobileMenuOpen(false)}>Invoices</Link>
-          <Link href="/dashboard/finance" onClick={() => setMobileMenuOpen(false)}>Finance</Link>
+
+        {
+          user?.role?.toLowerCase() === "financier" || user?.role?.toLowerCase() === "admin"
+
+          &&
+
+          (<Link href="/dashboard/finance" onClick={() => setMobileMenuOpen(false)}>Finance</Link>)
+
+        }
           <Link href="/dashboard/governance" onClick={() => setMobileMenuOpen(false)}>Governance</Link>
           <Link href="/dashboard/support" onClick={() => setMobileMenuOpen(false)}>Support</Link>
           {user?.role === 'admin' && (

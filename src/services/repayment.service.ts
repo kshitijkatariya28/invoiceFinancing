@@ -26,7 +26,7 @@ export class RepaymentService {
    */
   static async createRepayment(payload: RepaymentCreate): Promise<RepaymentOut> {
     try {
-      const response = await axios.post(BASE_URL, payload, this.getAuthHeaders());
+      const response = await axios.post(`${BASE_URL}/`, payload, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error('[RepaymentService] Failed to create repayment:', error);
@@ -55,7 +55,7 @@ export class RepaymentService {
     payer_id?: string;
   }): Promise<RepaymentOut[]> {
     try {
-      const response = await axios.get(BASE_URL, {
+      const response = await axios.get(`${BASE_URL}/`, {
         ...this.getAuthHeaders(),
         params,
       });
@@ -108,9 +108,9 @@ export class RepaymentService {
   ): Promise<{ status: string; tx_hash: string }> {
     try {
       const response = await axios.post(
-        `${BASE_URL}/onchain/deposit`,
-        { invoice_id: invoiceId, lock_period: lockPeriod, amount_wei: amountWei },
-        this.getAuthHeaders()
+        `${BASE_URL}/onchain/deposit`, {},
+        {...this.getAuthHeaders(), params: {invoice_id: invoiceId, lock_period: lockPeriod, amount_wei: amountWei }},
+        
       );
       return response.data;
     } catch (error: any) {
@@ -128,9 +128,9 @@ export class RepaymentService {
   ): Promise<{ status: string; tx_hash: string }> {
     try {
       const response = await axios.post(
-        `${BASE_URL}/onchain/release`,
-        { invoice_id: invoiceId, recipient },
-        this.getAuthHeaders()
+        `${BASE_URL}/onchain/release`, {},
+        {...this.getAuthHeaders(), params:{invoice_id: invoiceId, recipient }},
+        
       );
       return response.data;
     } catch (error: any) {
@@ -148,9 +148,9 @@ export class RepaymentService {
   ): Promise<{ status: string; tx_hash: string }> {
     try {
       const response = await axios.post(
-        `${BASE_URL}/onchain/refund`,
-        { invoice_id: invoiceId, payer },
-        this.getAuthHeaders()
+        `${BASE_URL}/onchain/refund`,{},
+        {...this.getAuthHeaders(), params:{invoice_id: invoiceId, payer}},
+        
       );
       return response.data;
     } catch (error: any) {

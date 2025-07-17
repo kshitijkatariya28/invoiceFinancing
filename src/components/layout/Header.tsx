@@ -52,6 +52,14 @@ const Header = () => {
           <Link href="/dashboard/finance" onClick={() => setMobileMenuOpen(false)}>Finance</Link>
 
         }
+           {
+          (user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin")
+
+          &&
+
+          <Link href="/dashboard/repayment" onClick={() => setMobileMenuOpen(false)}>Repayment</Link>
+
+        }
           <Link href="/dashboard/governance" className="hover:underline">Governance</Link>
           <Link href="/dashboard/support" className="hover:underline">Support</Link>
           {user?.role?.toLowerCase() === 'admin' && (

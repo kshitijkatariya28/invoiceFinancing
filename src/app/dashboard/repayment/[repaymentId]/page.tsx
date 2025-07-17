@@ -25,12 +25,14 @@ export default function RepaymentDetailPage() {
           console.log("The response getting from getRepayment from id", data);
           setRepayment(data);
           setFormData({
-            converted_amount: Number(data.converted_amount),
+            // converted_amount: Number(data.converted_amount),
+            // amount: Number(data.amount),
             created_at: data.timestamp,
             payer_id: data.payer_id,
             // payment_mode: data.payment_mode,
             remarks: data.remarks,
-            converted_currency: data.converted_currency,
+            // converted_currency: data.converted_currency,
+            // currency: data.currency,
             tx_hash: data.tx_hash || '',
             status: data.status || '',
           });
@@ -98,7 +100,7 @@ export default function RepaymentDetailPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          <label>Amount</label>
+          {/* <label>Amount</label>
           <Input
             value={formData.converted_amount?.toString() || ''}
             onChange={(e) => setFormData({ ...formData, converted_amount: parseFloat(e.target.value) })}
@@ -110,7 +112,7 @@ export default function RepaymentDetailPage() {
             value={formData.converted_currency || ''}
             onChange={(e) => setFormData({ ...formData, converted_currency: e.target.value })}
             placeholder="Currency"
-          />
+          /> */}
           <label>Payer Id</label>
 
           <Input

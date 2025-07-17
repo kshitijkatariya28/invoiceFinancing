@@ -8,9 +8,13 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { RepaymentCreate } from '@/schemas/repayment';
 
+import { useAuth } from '@/hooks/useAuth';
+import { useEffect } from 'react';
+
 
 export default function CreateRepaymentPage() {
   const router = useRouter();
+  const {user} = useAuth();
 
   const {
     register,
@@ -24,6 +28,8 @@ export default function CreateRepaymentPage() {
         invoice_id: data.invoice_id,
         // payer_id: data.payer_id,
         amount: parseFloat(data?.amount?.toString()),
+        payer_id: data.payer_id,
+        payment_mode: data.payment_mode,
         currency: data.currency,
         timestamp: data.timestamp,
         method: data.payment_mode,
@@ -31,7 +37,7 @@ export default function CreateRepaymentPage() {
         tx_hash: data.tx_hash,
         status: data.status,
         confirmation_ts: data.confirmation_ts,
-        confirmed_by: data.confirmed_by,
+        confirmed_by: user?.id,
         converted_amount: data.converted_amount,
         converted_currency: data.converted_currency,
         disbursed_to: data.disbursed_to,
@@ -41,11 +47,17 @@ export default function CreateRepaymentPage() {
       });
 
       toast.success('Repayment created successfully');
-      router.push('/admin/repayment');
+      router.push('/dashboard/repayment');
     } catch (err: any) {
       toast.error(err.message || 'Failed to create repayment');
     }
   };
+
+  useEffect(() => {
+
+    console.log("the user object is", user);
+
+  }, [])
 
   return (
     <div className="max-w-3xl mx-auto p-6">
@@ -57,11 +69,11 @@ export default function CreateRepaymentPage() {
           <label>Invoice ID</label>
           <Input {...register('invoice_id', { required: true })} />
         </div>
-{/* 
+
         <div>
           <label>Payer ID</label>
           <Input {...register('payer_id', { required: true })} />
-        </div> */}
+        </div>
 
         <div>
           <label>Amount</label>
@@ -103,10 +115,10 @@ export default function CreateRepaymentPage() {
           <Input type="date" {...register('confirmation_ts')} />
         </div>
 
-        <div>
+        {/* <div>
           <label>Confirmed By</label>
           <Input {...register('confirmed_by')} />
-        </div>
+        </div> */}
 
         <div>
           <label>Converted Amount</label>

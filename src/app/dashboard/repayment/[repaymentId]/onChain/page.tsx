@@ -33,7 +33,7 @@ export default function RepaymentOnChainPage() {
     setLoading(true);
     try {
       const res = await action();
-      if (res?.tx_hash) toast.success(`${label} TX: ${res.tx_hash}`);
+      if (res?.tx_hash) toast.success(`${label} successfull`);
       else toast.success(`${label} successful`);
 
       if (onSuccess) onSuccess(res);
@@ -78,7 +78,7 @@ export default function RepaymentOnChainPage() {
             disabled={loading}
             onClick={() =>
               handleAction(
-                () => RepaymentService.depositOnChain(invoiceId, Number(lockPeriod), Number(ethers.formatUnits(depositAmount?.toString(), 18))),
+                () => RepaymentService.depositOnChain(invoiceId.trim(), Number(lockPeriod), Number(ethers.parseUnits(depositAmount?.toString(), 18))),
                 'Deposit On‑Chain'
               )
             }
@@ -153,13 +153,13 @@ export default function RepaymentOnChainPage() {
               handleAction(
                 () => RepaymentService.getDepositedAmount(invoiceId),
                 'Fetch Deposited Amount',
-                (res) => setDepositedAmount(res)
+                (res) => setDepositedAmount(res.amount_wei)
               )
             }
           >
             Get Deposited Amount
           </Button>
-          {depositedAmount && <p className="text-sm">Deposited: <strong>{depositedAmount}</strong></p>}
+          {depositedAmount  && <p className="text-sm">Deposited: <br/> <strong>{depositedAmount}</strong></p>}
         </div>
       )}
 

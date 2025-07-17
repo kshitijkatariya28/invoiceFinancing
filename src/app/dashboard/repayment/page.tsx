@@ -51,9 +51,11 @@ export default function RepaymentListPage() {
         <tbody>
           {repayments.map((r) => (
             <tr key={r.id} className="border-t">
-              <td className="px-4 py-2">{r.id.slice(0, 8)}...</td>
-              <td className="px-4 py-2">{r.invoice_id.slice(0, 8)}...</td>
-              <td className="px-4 py-2">{r.amount}</td>
+              <td className="px-4 py-2">{r.id}</td>
+              <Link href={`/dashboard/repayment/${r.invoice_id}/onChain`}>
+                <td className="px-4 py-2">{r.invoice_id}</td>
+              </Link>
+              <td className="px-4 py-2">{r.amount?.slice(0, r.amount.indexOf(".")+3)}</td>
               <td className="px-4 py-2">{r.currency}</td>
               <td className="px-4 py-2">{(r as any).status || '—'}</td>
               <td className="px-4 py-2">

@@ -19,6 +19,8 @@ const page = (): React.JSX.Element => {
 
         const conversions = await ConversionService.listConversions();
 
+        console.log("the conversions are ", conversions);
+
         setConversions(conversions);
 
             

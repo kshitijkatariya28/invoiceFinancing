@@ -6,14 +6,16 @@ import { InvoiceService } from '@/services/invoice.service';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 import Link from 'next/link';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function InvoiceOnchainPage() {
     const { invoiceId } = useParams();
     const [loading, setLoading] = useState(false);
+    const {user} = useAuth();
 
     // Inputs for createOnChain
     const [amount, setAmount] = useState('');
-    const [dueDate, setDueDate] = useState('');
+    const [dueDate, setDueDate] = useState("");
     const [supplier, setSupplier] = useState('');
     const [buyer, setBuyer] = useState('');
 
@@ -57,10 +59,37 @@ export default function InvoiceOnchainPage() {
             <div className='flex items-center justify-center flex-row gap-5'>
 
                 <h1 onClick={() => setTab(0)} className='cursor-pointer'>Create OnChain</h1>
-                <h1 onClick={() => setTab(1)} className='cursor-pointer'>Pay OnChain</h1>
-                <h1 onClick={() => setTab(2)} className='cursor-pointer'>Approve OnChain</h1>
-                <h1 onClick={() => setTab(3)} className='cursor-pointer'>Claim OnChain</h1>
+                {
+
+                    user?.role?.toLocaleLowerCase() === "buyer" 
+                    &&
+                    <h1 onClick={() => setTab(1)} className='cursor-pointer'>Pay OnChain</h1>
+
+                }
+                {
+
+                    user?.role?.toLocaleLowerCase() === "buyer" 
+                    &&
+
+                    <h1 onClick={() => setTab(2)} className='cursor-pointer'>Approve OnChain</h1>
+
+                }
+                {
+
+                    user?.role?.toLocaleLowerCase() === "supplier" 
+                    &&
+
+                    <h1 onClick={() => setTab(3)} className='cursor-pointer'>Claim OnChain</h1>
+
+                }
+
+                {
+
+                    user?.role?.toLocaleLowerCase() === "admin" 
+                    &&
+
                 <h1 onClick={() => setTab(4)} className='cursor-pointer'>Emergency Withdraw</h1>
+                }
 
             </div>
 
@@ -81,7 +110,7 @@ export default function InvoiceOnchainPage() {
                             className="form-input w-full"
                         />
                     </div>
-                    <div>
+                    {/* <div>
                         <label className="block mb-1">Due Date (Unix timestamp)</label>
                         <input
                             type="number"
@@ -89,7 +118,20 @@ export default function InvoiceOnchainPage() {
                             onChange={(e) => setDueDate(e.target.value.trim())}
                             className="form-input w-full"
                         />
-                    </div>
+                    </div> */}
+
+                    <div>
+  <label className="block mb-1">Due Date</label>
+  <input
+    type="datetime-local"
+    onChange={(e) => {
+      const input = e.target.value; // e.g., "2024-07-17T08:30"
+      const timestamp = Math.floor(new Date(input).getTime() / 1000); // Convert to Unix timestamp
+      setDueDate(timestamp?.toString()); // Save timestamp in state
+    }}
+    className="form-input w-full"
+  />
+</div>
                     <div>
                         <label className="block mb-1">Supplier Address</label>
                         <input

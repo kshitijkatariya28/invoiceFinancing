@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { RepaymentService } from '@/services/repayment.service';
 import { Button } from '@/components/ui/Button';
@@ -9,9 +9,11 @@ import { toast } from 'react-hot-toast';
 
 import {ethers} from "ethers";
 import Link from 'next/link';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function RepaymentOnChainPage() {
   const { repaymentId:invoiceId } = useParams();
+  const {user} = useAuth();
   const [tab, setTab] = useState<number>(0);
   const [loading, setLoading] = useState(false);
 
@@ -24,6 +26,7 @@ export default function RepaymentOnChainPage() {
   const [escrowInfo, setEscrowInfo] = useState<any>(null);
   const [depositedAmount, setDepositedAmount] = useState('');
   const [settlementTime, setSettlementTime] = useState('');
+
 
   const handleAction = async (
     action: () => Promise<any>,
@@ -44,6 +47,7 @@ export default function RepaymentOnChainPage() {
     }
   };
 
+
   if (!invoiceId || typeof invoiceId !== 'string') {
     return <p className="p-6">Invalid invoice ID.</p>;
   }
@@ -56,11 +60,16 @@ export default function RepaymentOnChainPage() {
             </Link></h1>
 
       <div className="flex flex-wrap gap-4">
-        {['Deposit', 'Release', 'Refund', 'Deposited Amount', 'Settlement Time'].map((label, i) => (
+        {['Deposit', 'Release', 'Refund', 'Deposited Amount', 'Settlement Time'].map((label, i) => {
+
+            if(label === "Refund" && user?.role?.toLowerCase() !== "admin") return null;
+          return(
           <Button key={label} variant={tab === i ? 'default' : 'outline'} onClick={() => setTab(i)}>
             {label}
           </Button>
-        ))}
+        )}
+          
+        )}
       </div>
 
       {tab === 0 && (

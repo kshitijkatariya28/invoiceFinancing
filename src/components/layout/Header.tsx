@@ -61,9 +61,17 @@ const Header = () => {
 
         }
           <Link href="/dashboard/governance" className="hover:underline">Governance</Link>
+          <Link href="/dashboard/conversion" className="hover:underline">Conversion</Link>
           <Link href="/dashboard/support" className="hover:underline">Support</Link>
           {user?.role?.toLowerCase() === 'admin' && (
             <Link href="/dashboard/admin" className="hover:underline">Admin</Link>
+          )}
+          {user?.role?.toLowerCase() === 'admin' && (
+            <Link href="/admin/fees" className="hover:underline">Fees</Link>
+          )}
+
+          {(user?.role?.toLowerCase() === 'buyer' || user?.role?.toLowerCase() === 'admin') && (
+            <Link href="/dashboard/repayment" className="hover:underline">Repayment</Link>
           )}
           {user ? (
             <button

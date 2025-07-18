@@ -37,7 +37,7 @@ export const useAuth = () => {
   // Remove token
   const clearToken = async () => {
     try {
-      await localStorage.deleteItem(ACCESS_TOKEN_KEY);
+      await localStorage.removeItem(ACCESS_TOKEN_KEY);
     } catch (err) {
       console.error('[useAuth] Failed to clear token:', err);
     }

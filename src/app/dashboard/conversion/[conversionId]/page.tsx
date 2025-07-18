@@ -120,6 +120,7 @@ export default function ConversionDetailPage() {
       if (typeof conversionId === 'string') {
         try {
           const res = await ConversionService.getConversion(conversionId);
+          console.log("The conversion details are", res)
           if (res) {
             setConversion(res);
             reset(res);

@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast';
 import { ethers } from 'ethers';
 import { Loader } from '@/components/ui/Loader';
 import { useParams } from 'next/navigation';
+import { useAuth } from '@/hooks/useAuth';
 
 const TABS = [
   'Allocate Funds',
@@ -21,6 +22,7 @@ const TABS = [
 export default function FinanceOnChainPage() {
   const [activeTab, setActiveTab] = useState('Allocate Funds');
   const {id:invoiceId}: {id:string} = useParams();
+  const {user} = useAuth();
 
   // Common state
   const [amountWei, setAmountWei] = useState('');
@@ -129,13 +131,22 @@ export default function FinanceOnChainPage() {
       setLoading(false);
     }
   };
+  useEffect(() => {
+    if(user){
+
+      if (activeTab === 'Allocate Funds' && user?.role?.toLowerCase() !== 'admin') {
+        setActiveTab('Deposit to Pool'); // or any other default
+      }
+    }
+}, [user, activeTab]);
+
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
       <h1 className="text-3xl font-bold mb-6">Finance On-Chain Operations</h1>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-4 mb-6">
+      {/* <div className="flex flex-wrap gap-4 mb-6">
         {TABS.map((tab) => (
           <button
             key={tab}
@@ -147,10 +158,27 @@ export default function FinanceOnChainPage() {
             {tab}
           </button>
         ))}
-      </div>
+      </div> */}
+      {TABS.map((tab) => {
+  // Hide "Allocate Funds" tab for non-admin users
+  if (tab === 'Allocate Funds' && user?.role?.toLowerCase() !== 'admin') return null;
+
+  return (
+    <button
+      key={tab}
+      onClick={() => setActiveTab(tab)}
+      className={`px-4 py-2 rounded-md border ${
+        activeTab === tab ? 'bg-black text-white' : 'bg-white text-black'
+      }`}
+    >
+      {tab}
+    </button>
+  );
+})}
+
 
       {/* Tab Content */}
-      <div className="bg-white shadow rounded-lg p-6 space-y-4">
+      <div className="bg-white shadow rounded-lg p-6 space-y-4 mt-5">
         {activeTab === 'Allocate Funds' && (
           <>
             {/* <div>

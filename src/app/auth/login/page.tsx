@@ -52,10 +52,23 @@ export default function LoginPage() {
 
       }
       setTokens(response.access_token, response.refresh_token);
-      await refresh(); // update context
-      router.push('/dashboard');
-    } catch (error: any) {
-      setErrorMsg(error?.message || 'Invalid credentials');
+
+      toast.success("Logged In Succesfully")
+
+      setTimeout(async() => {
+
+
+        await refresh(); // update context
+        router.push('/dashboard');
+      }, 1000)
+      } catch (error: any) {
+
+      console.log("The error we are getting in login is", error);
+      if(error.message.includes("400")){
+
+        setErrorMsg('Invalid Email Or Password');
+
+      }
     } finally {
       setLoading(false);
     }

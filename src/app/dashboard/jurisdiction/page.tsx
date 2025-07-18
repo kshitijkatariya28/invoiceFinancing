@@ -6,6 +6,7 @@ import { JurisdictionRuleOut } from '@/schemas/jurisdiction';
 import { JurisdictionService } from '@/services/jurisdiction.service';
 import { Loader } from '@/components/ui/Loader';
 import { toast } from 'react-hot-toast';
+import { Button } from '@/components/ui/Button';
 
 export default function JurisdictionListPage() {
   const [rules, setRules] = useState<JurisdictionRuleOut[]>([]);
@@ -46,7 +47,9 @@ export default function JurisdictionListPage() {
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Jurisdiction Rules</h1>
         <Link href="/dashboard/jurisdiction/createJurisdiction" className="btn btn-primary">
-          + New Rule
+          <Button>
+            + New Rule
+            </Button>
         </Link>
       </div>
       {rules.length === 0 ? (

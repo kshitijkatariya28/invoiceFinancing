@@ -52,7 +52,7 @@ const page = (): React.JSX.Element => {
           <div
             key={conv.id}
             className="border p-4 rounded hover:bg-gray-50 cursor-pointer"
-            onClick={() => router.push(`/dashboard/conversions/${conv.id}`)}
+            onClick={() => router.push(`/dashboard/conversion/${conv.id}`)}
           >
             <p className="font-semibold">{conv.from_currency} → {conv.to_currency}</p>
             <p>Amount: {conv.amount} | Status: {conv.status}</p>

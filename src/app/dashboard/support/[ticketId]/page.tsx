@@ -116,7 +116,7 @@ export default function SupportTicketDetailPage() {
             >
               <option value="Open">Open</option>
               <option value="Closed">Closed</option>
-              <option value="Pending">Pending</option>
+              <option value="InProgress">InProgress</option>
             </select>
           </div>
           <div>

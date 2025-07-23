@@ -21,7 +21,7 @@ export class DisputeService {
     };
   }
 
-  // Create a dispute (DB + on-chain)
+//exists
   static async createDispute(payload: DisputeCreate): Promise<DisputeOut> {
     try {
       const response = await axios.post(BASE_URL, payload, this.getAuthHeaders());
@@ -32,7 +32,7 @@ export class DisputeService {
     }
   }
 
-  // Get a dispute by ID
+//exists
   static async getDisputeById(disputeId: string): Promise<DisputeOut> {
     try {
       const response = await axios.get(`${BASE_URL}/${disputeId}`, this.getAuthHeaders());
@@ -43,7 +43,7 @@ export class DisputeService {
     }
   }
 
-  // Update a dispute
+//exists
   static async updateDispute(disputeId: string, payload: DisputeUpdate): Promise<DisputeOut> {
     try {
       const response = await axios.put(`${BASE_URL}/${disputeId}`, payload, this.getAuthHeaders());
@@ -54,7 +54,7 @@ export class DisputeService {
     }
   }
 
-  // List disputes by user ID
+//exists
   static async listDisputesForUser(userId: string): Promise<DisputeOut[]> {
     try {
       const response = await axios.get(`${BASE_URL}/user/${userId}`, this.getAuthHeaders());
@@ -65,7 +65,7 @@ export class DisputeService {
     }
   }
 
-  // List disputes by invoice ID
+//exists
   static async listDisputesForInvoice(invoiceId: string): Promise<DisputeOut[]> {
     try {
       const response = await axios.get(`${BASE_URL}/invoice/${invoiceId}`, this.getAuthHeaders());
@@ -76,7 +76,7 @@ export class DisputeService {
     }
   }
 
-  // Resolve dispute (on-chain)
+//exists
   static async resolveDisputeOnChain(disputeId: number, resolution: string): Promise<{ tx_hash: string }> {
     try {
       const response = await axios.post(`${BASE_URL}/${disputeId}/resolve`, { resolution }, this.getAuthHeaders());
@@ -87,7 +87,7 @@ export class DisputeService {
     }
   }
 
-  // Cancel dispute (on-chain)
+//exists
   static async cancelDisputeOnChain(disputeId: number): Promise<{ tx_hash: string }> {
     try {
       const response = await axios.post(`${BASE_URL}/${disputeId}/cancel`, {}, this.getAuthHeaders());
@@ -98,7 +98,7 @@ export class DisputeService {
     }
   }
 
-  // Get dispute on-chain data
+//exists
   static async getDisputeOnChain(disputeId: number): Promise<any> {
     try {
       const response = await axios.get(`${BASE_URL}/${disputeId}/onchain`, this.getAuthHeaders());
@@ -109,7 +109,7 @@ export class DisputeService {
     }
   }
 
-
+//decide whether should be here or not
   static async listAllDisputes(): Promise<DisputeOut[]> {
     try {
       const response = await axios.get(`${BASE_URL}/all`, this.getAuthHeaders());
@@ -120,7 +120,7 @@ export class DisputeService {
     }
   }
 
-  // Optional: Fetch current user's disputes (if route available)
+//decide whether should be here or not
   static async getMyDisputes(): Promise<DisputeOut[]> {
     try {
       const response = await axios.get(`${BASE_URL}/me`, this.getAuthHeaders());
@@ -130,4 +130,267 @@ export class DisputeService {
       throw new Error(error?.response?.data?.detail || 'Failed to fetch my disputes');
     }
   }
+
+
+
+// 1. Reopen Dispute (On-Chain)
+static async reopenDisputeOnChain(disputeId: number): Promise<{ tx_hash: string }> {
+  try {
+    const response = await axios.post(`${BASE_URL}/${disputeId}/reopen`, {}, this.getAuthHeaders());
+    return response.data;
+  } catch (error: any) {
+    console.error(`[DisputeService] Failed to reopen dispute ${disputeId}:`, error);
+    throw new Error(error?.response?.data?.detail || 'Failed to reopen dispute on-chain');
+  }
 }
+
+// 2. Add Resolver
+static async addResolver(address: string): Promise<{ status: string }> {
+  try {
+    const response = await axios.post(`${BASE_URL}/add-resolver`, address, this.getAuthHeaders());
+    return response.data;
+  } catch (error: any) {
+    console.error(`[DisputeService] Failed to add resolver:`, error);
+    throw new Error(error?.response?.data?.detail || 'Failed to add resolver');
+  }
+}
+
+// 3. Remove Resolver
+static async removeResolver(address: string): Promise<{ status: string }> {
+  try {
+    const response = await axios.post(`${BASE_URL}/remove-resolver`, address, this.getAuthHeaders());
+    return response.data;
+  } catch (error: any) {
+    console.error(`[DisputeService] Failed to remove resolver:`, error);
+    throw new Error(error?.response?.data?.detail || 'Failed to remove resolver');
+  }
+}
+
+// 4. Set Expiry Duration
+static async setExpiryDuration(durationInSeconds: number): Promise<{ status: string }> {
+  try {
+    const response = await axios.post(`${BASE_URL}/set-expiry`, durationInSeconds, this.getAuthHeaders());
+    return response.data;
+  } catch (error: any) {
+    console.error(`[DisputeService] Failed to set expiry duration:`, error);
+    throw new Error(error?.response?.data?.detail || 'Failed to set expiry duration');
+  }
+}
+
+// 5. Transfer Ownership
+static async transferOwnership(newOwnerAddress: string): Promise<{ status: string }> {
+  try {
+    const response = await axios.post(`${BASE_URL}/transfer-ownership`, newOwnerAddress, this.getAuthHeaders());
+    return response.data;
+  } catch (error: any) {
+    console.error(`[DisputeService] Failed to transfer ownership:`, error);
+    throw new Error(error?.response?.data?.detail || 'Failed to transfer ownership');
+  }
+}
+
+// 6. Get All Disputes (On-Chain)
+static async getAllDisputesOnChain(): Promise<any> {
+  try {
+    const response = await axios.get(`${BASE_URL}/all/onchain`, this.getAuthHeaders());
+    return response.data;
+  } catch (error: any) {
+    console.error('[DisputeService] Failed to fetch all disputes on-chain:', error);
+    throw new Error(error?.response?.data?.detail || 'Failed to fetch on-chain disputes');
+  }
+}
+
+// 7. Check If Resolver
+static async isResolver(address: string): Promise<{ is_resolver: boolean }> {
+  try {
+    const response = await axios.get(`${BASE_URL}/is-resolver/${address}`, this.getAuthHeaders());
+    return response.data;
+  } catch (error: any) {
+    console.error(`[DisputeService] Failed to check resolver status for ${address}:`, error);
+    throw new Error(error?.response?.data?.detail || 'Failed to check resolver status');
+  }
+}
+
+// 8. Get Dispute Counter
+static async getDisputeCounter(): Promise<{ counter: number }> {
+  try {
+    const response = await axios.get(`${BASE_URL}/counter`, this.getAuthHeaders());
+    return response.data;
+  } catch (error: any) {
+    console.error('[DisputeService] Failed to fetch dispute counter:', error);
+    throw new Error(error?.response?.data?.detail || 'Failed to fetch dispute counter');
+  }
+}
+
+// 9. Get Expiry Duration
+static async getExpiryDuration(): Promise<{ expiry_duration: number }> {
+  try {
+    const response = await axios.get(`${BASE_URL}/expiry`, this.getAuthHeaders());
+    return response.data;
+  } catch (error: any) {
+    console.error('[DisputeService] Failed to fetch expiry duration:', error);
+    throw new Error(error?.response?.data?.detail || 'Failed to fetch expiry duration');
+  }
+}
+
+// 10. Get Contract Owner
+static async getContractOwner(): Promise<{ owner: string }> {
+  try {
+    const response = await axios.get(`${BASE_URL}/owner`, this.getAuthHeaders());
+    return response.data;
+  } catch (error: any) {
+    console.error('[DisputeService] Failed to fetch contract owner:', error);
+    throw new Error(error?.response?.data?.detail || 'Failed to fetch contract owner');
+  }
+}
+
+}
+
+
+
+// name :- reopen dispute onchain 
+// url :- /disputes/{dispute_id}/reopen
+
+// dispute_id *
+// integer
+// (path)
+// dispute_id
+
+
+
+// name :- add resolver 
+// url :- /disputes/add-resolver
+
+// Request body
+
+// application/json
+// Edit Value
+// Schema
+// "string"
+
+
+
+// name :- remove resolver 
+// url :- /disputes/remove-resolver
+
+// Request body
+
+// application/json
+// Example Value
+// Schema
+// "string"
+
+
+
+
+// name :- set expiry duration 
+// url :- /disputes/set-expiry
+
+// Request body
+
+// application/json
+// Example Value
+// Schema
+// 0
+
+
+// name :- transfer ownership 
+// url :- /disputes/transfer-ownership
+
+// Request body
+
+// application/json
+// Example Value
+// Schema
+// "string"
+
+
+// name :- get all disputes onchain 
+// url :- /disputes/all/onchain
+
+// Code	Description	Links
+// 200	
+// Successful Response
+
+// Media type
+
+// application/json
+// Controls Accept header.
+// Example Value
+// Schema
+// "string"
+
+
+// name :- is resolver 
+// url :- /disputes/is-resolver/{address}
+
+// Name	Description
+// address *
+// string
+// (path)
+// address
+
+
+// name :- get dispute counter 
+// url:- /disputes/counter
+
+// Parameters
+// Try it out
+// No parameters
+
+// Responses
+// Code	Description	Links
+// 200	
+// Successful Response
+
+// Media type
+
+// application/json
+// Controls Accept header.
+// Example Value
+// Schema
+// "string"
+
+
+
+// name :- get dispute expiry duration 
+// url :- /disputes/expiry
+
+// Parameters
+// Try it out
+// No parameters
+
+// Responses
+// Code	Description	Links
+// 200	
+// Successful Response
+
+// Media type
+
+// application/json
+// Controls Accept header.
+// Example Value
+// Schema
+// "string"
+
+
+
+// name :- get contract owner 
+// url :- /disputes/owner
+
+// Parameters
+// Try it out
+// No parameters
+
+// Responses
+// Code	Description	Links
+// 200	
+// Successful Response
+
+// Media type
+
+// application/json
+// Controls Accept header.
+// Example Value
+// Schema
+// "string"
+

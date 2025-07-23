@@ -14,7 +14,8 @@ export default function CreateDisputePage() {
 
   const onSubmit = async (data: DisputeCreate) => {
     try {
-      await DisputeService.createDispute(data);
+      const response = await DisputeService.createDispute(data);
+      console.log("The Response we Are getting is",response);
       toast.success('Dispute created successfully');
       router.push('/dashboard/disputes');
     } catch (err: any) {
@@ -35,6 +36,16 @@ export default function CreateDisputePage() {
         <div>
           <label>User ID</label>
           <Input {...register('user_id', { required: true })} />
+        </div>
+        <div>
+          <label>Raised By</label>
+          <Input {...register('raised_by', { required: true })} />
+        </div>
+        <div>
+          <label>
+            Against Party
+          </label>
+          <Input {...register('against_party', { required: true })} />
         </div>
 
         <div>

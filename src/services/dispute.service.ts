@@ -24,7 +24,8 @@ export class DisputeService {
 //exists
   static async createDispute(payload: DisputeCreate): Promise<DisputeOut> {
     try {
-      const response = await axios.post(BASE_URL, payload, this.getAuthHeaders());
+      // const response = await axios.post(`${BASE_URL}`, payload, this.getAuthHeaders());
+      const response = await axios.post(`${API_BASE_URL}/disputes/`, payload, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error('[DisputeService] Failed to create dispute:', error);
@@ -35,7 +36,8 @@ export class DisputeService {
 //exists
   static async getDisputeById(disputeId: string): Promise<DisputeOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/${disputeId}`, this.getAuthHeaders());
+      // const response = await axios.get(`${BASE_URL}/${disputeId}`, this.getAuthHeaders());
+      const response = await axios.get(`${API_BASE_URL}/disputes/${disputeId}`, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[DisputeService] Failed to fetch dispute ${disputeId}:`, error);
@@ -46,7 +48,8 @@ export class DisputeService {
 //exists
   static async updateDispute(disputeId: string, payload: DisputeUpdate): Promise<DisputeOut> {
     try {
-      const response = await axios.put(`${BASE_URL}/${disputeId}`, payload, this.getAuthHeaders());
+      // const response = await axios.put(`${BASE_URL}/${disputeId}`, payload, this.getAuthHeaders());
+      const response = await axios.put(`${API_BASE_URL}/disputes/${disputeId}`, payload, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[DisputeService] Failed to update dispute ${disputeId}:`, error);
@@ -90,7 +93,8 @@ export class DisputeService {
 //exists
   static async cancelDisputeOnChain(disputeId: number): Promise<{ tx_hash: string }> {
     try {
-      const response = await axios.post(`${BASE_URL}/${disputeId}/cancel`, {}, this.getAuthHeaders());
+      // const response = await axios.post(`${BASE_URL}/${disputeId}/cancel`, {}, this.getAuthHeaders());
+      const response = await axios.post(`${API_BASE_URL}/disputes/${disputeId}/cancel`, {}, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[DisputeService] Failed to cancel dispute ${disputeId}:`, error);
@@ -99,9 +103,10 @@ export class DisputeService {
   }
 
 //exists
-  static async getDisputeOnChain(disputeId: number): Promise<any> {
+  static async getDisputeOnChain(disputeId: string): Promise<any> {
     try {
-      const response = await axios.get(`${BASE_URL}/${disputeId}/onchain`, this.getAuthHeaders());
+      // const response = await axios.get(`${BASE_URL}/${disputeId}/onchain`, this.getAuthHeaders());
+      const response = await axios.get(`${API_BASE_URL}/disputes/${disputeId}/onchain`, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error(`[DisputeService] Failed to fetch on-chain data for dispute ${disputeId}:`, error);
@@ -112,8 +117,9 @@ export class DisputeService {
 //decide whether should be here or not
   static async listAllDisputes(): Promise<DisputeOut[]> {
     try {
-      const response = await axios.get(`${BASE_URL}/all`, this.getAuthHeaders());
-      return response.data;
+      // const response = await axios.get(`${BASE_URL}/onchain/details-data`, this.getAuthHeaders());
+      const response = await axios.get(`${API_BASE_URL}/disputes/onchain/details-data`, this.getAuthHeaders());
+      return response.data.disputes;
     } catch (error: any) {
       console.error('[DisputeService] Failed to list all disputes:', error);
       throw new Error(error?.response?.data?.detail || 'Failed to fetch all disputes');
@@ -136,7 +142,8 @@ export class DisputeService {
 // 1. Reopen Dispute (On-Chain)
 static async reopenDisputeOnChain(disputeId: number): Promise<{ tx_hash: string }> {
   try {
-    const response = await axios.post(`${BASE_URL}/${disputeId}/reopen`, {}, this.getAuthHeaders());
+    // const response = await axios.post(`${BASE_URL}/${disputeId}/reopen`, {}, this.getAuthHeaders());
+    const response = await axios.post(`${API_BASE_URL}/disputes/${disputeId}/reopen`, {}, this.getAuthHeaders());
     return response.data;
   } catch (error: any) {
     console.error(`[DisputeService] Failed to reopen dispute ${disputeId}:`, error);

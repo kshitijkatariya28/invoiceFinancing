@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 import { useForm } from 'react-hook-form';
 import { Loader } from '@/components/ui/Loader';
+import Link from 'next/link';
 
 export default function DisputeDetailPage() {
   const { disputeId } = useParams();
@@ -21,9 +22,10 @@ export default function DisputeDetailPage() {
     DisputeService.getDisputeById(disputeId as string)
       .then(data => {
         setDispute(data);
+        console.log("The dispute we are getting is",data)
         reset({
-          reason: data.reason,
-          description: data.description,
+          resolution_note: data.resolution_note,
+          resolved_by: data.resolved_by,
           status: data.status,
         });
       })
@@ -47,7 +49,10 @@ export default function DisputeDetailPage() {
 
   return (
     <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-2xl font-bold mb-4">Dispute #{dispute.id}</h1>
+      <Link href={`/dashboard/disputes/${dispute.id}/onChain`}>
+      
+        <h1 className="text-2xl font-bold mb-4">Dispute #{dispute.id}</h1>
+      </Link>
 
       {!editing ? (
         <>
@@ -66,13 +71,13 @@ export default function DisputeDetailPage() {
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label>Reason</label>
-            <Input {...register('reason', { required: true })} />
+            <label>Resolved By</label>
+            <Input {...register('resolved_by', { required: true })} />
           </div>
 
           <div>
-            <label>Description</label>
-            <Input {...register('description', { required: true })} />
+            <label>Resolution Note</label>
+            <Input {...register('resolution_note', { required: true })} />
           </div>
 
           <div>

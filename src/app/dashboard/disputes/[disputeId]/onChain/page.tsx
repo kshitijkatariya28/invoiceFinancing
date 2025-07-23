@@ -205,8 +205,15 @@ function ViewOnChain() {
   const [data, setData] = useState<any>(null);
 
   useEffect(() => {
-    DisputeService.getDisputeOnChain(Number(disputeId))
-      .then(setData)
+
+    console.log("the dispute id we are getting is",disputeId)
+
+    DisputeService.getDisputeOnChain(disputeId as string)
+      .then((data)=>{
+        console.log(data)
+        setData(data)
+
+      })
       .catch(err => toast.error(err.message));
   }, [disputeId]);
 

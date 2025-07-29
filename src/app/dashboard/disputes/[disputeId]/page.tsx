@@ -22,7 +22,7 @@ export default function DisputeDetailPage() {
     DisputeService.getDisputeById(disputeId as string)
       .then(data => {
         setDispute(data);
-        console.log("The dispute we are getting is",data)
+        console.log("The dispute we are getting is", data)
         reset({
           resolution_note: data.resolution_note,
           resolved_by: data.resolved_by,
@@ -50,16 +50,17 @@ export default function DisputeDetailPage() {
   return (
     <div className="max-w-2xl mx-auto p-6">
       <Link href={`/dashboard/disputes/${dispute.id}/onChain`}>
-      
+
         <h1 className="text-2xl font-bold mb-4">Dispute #{dispute.id}</h1>
       </Link>
 
       {!editing ? (
         <>
           <Detail label="Invoice ID" value={dispute.invoice_id} />
-          <Detail label="User ID" value={dispute.user_id} />
+          <Detail label="Raised By ID" value={dispute.raised_by} />
+          <Detail label="Against Party" value={dispute.against_party} />
           <Detail label="Reason" value={dispute.reason} />
-          <Detail label="Description" value={dispute.description as string} />
+          {dispute.resolution_note && <Detail label="Resolution Note" value={dispute.resolution_note as string} />}
           <Detail label="Status" value={dispute.status} />
           <Detail label="Created At" value={new Date(dispute.created_at).toLocaleString()} />
           <Detail label="Updated At" value={new Date(dispute.updated_at).toLocaleString()} />
@@ -80,10 +81,20 @@ export default function DisputeDetailPage() {
             <Input {...register('resolution_note', { required: true })} />
           </div>
 
-          <div>
+          {/* <div>
             <label>Status</label>
             <Input {...register('status', { required: true })} />
+          </div> */}
+
+          <div>
+            <label>Status</label>
+            <select {...register('status', { required: true })}>
+              <option value="Pending">Pending</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
           </div>
+
 
           <div className="flex gap-4">
             <Button type="submit">Save</Button>

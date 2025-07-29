@@ -43,6 +43,7 @@ const Header = () => {
         {/* Desktop Nav */}
         <nav className="hidden md:flex space-x-6 text-sm items-center">
           <Link href="/dashboard/invoices" className="hover:underline">Invoices</Link>
+          <Link href="/dashboard/disputes" className="hover:underline">Disputes</Link>
 
            {
           (user?.role?.toLowerCase() === "financier" || user?.role?.toLowerCase() === "admin")

@@ -22,7 +22,7 @@ export const DisputeCard: React.FC<DisputeCardProps> = ({ dispute, onClick, clas
   if (!dispute) {
     return (
       <div className="p-4 border rounded-md text-gray-500 text-sm bg-white shadow-sm">
-        Dispute data is unavailable.
+        Dispute data not available.
       </div>
     );
   }

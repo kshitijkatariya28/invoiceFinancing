@@ -8,7 +8,11 @@ import { ContractService } from '@/services/contract.service';
 import { DisputeService } from '@/services/dispute.service';
 import { UserService } from '@/services/user.service';
 
+import { useAuth } from '@/hooks/useAuth'; 
+
 export default function DashboardMetrics() {
+
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState({
     invoices: 0,
@@ -56,7 +60,7 @@ export default function DashboardMetrics() {
       <MetricCard title="Contracts" value={metrics.contracts} />
       <MetricCard title="Disputes" value={metrics.disputes} />
       {/* <MetricCard title="Wallet Balance" value={`₹ ${metrics.walletBalance.toFixed(2)}`} /> */}
-      <MetricCard title="KYC Pending" value={metrics.pendingKYC ? 'Yes' : 'No'} warning={metrics.pendingKYC} />
+      <MetricCard title="KYC Pending" value={user?.kyc_status ? 'Yes' : 'No'} warning={metrics.pendingKYC} />
     </div>
   );
 }

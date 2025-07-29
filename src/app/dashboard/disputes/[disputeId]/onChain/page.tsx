@@ -1,137 +1,3 @@
-// 'use client';
-
-// import { useEffect, useState } from 'react';
-// import { useParams } from 'next/navigation';
-// import { DisputeService } from '@/services/dispute.service';
-// import { Input } from '@/components/ui/Input';
-// import { Button } from '@/components/ui/Button';
-// import { toast } from 'react-hot-toast';
-
-// const tabs = [
-//   'View On‑Chain',
-//   'Resolve On‑Chain',
-//   'Cancel On‑Chain',
-// ];
-
-// export default function DisputeOnchainPage() {
-//   const { disputeId } = useParams();
-//   const [activeTab, setActiveTab] = useState(0);
-
-//   if (!disputeId) {
-//     return <p className="p-6">Dispute ID missing.</p>;
-//   }
-
-//   return (
-//     <div className="max-w-3xl mx-auto p-6">
-//       <h1 className="text-2xl font-bold mb-4">Dispute #{disputeId} – On‑Chain Actions</h1>
-
-//       <div className="flex border-b mb-6">
-//         {tabs.map((label, i) => (
-//           <button
-//             key={i}
-//             onClick={() => setActiveTab(i)}
-//             className={`px-4 py-2 border-b-2 ${
-//               activeTab === i ? 'border-black font-semibold' : 'border-transparent'
-//             }`}
-//           >
-//             {label}
-//           </button>
-//         ))}
-//       </div>
-
-//       {activeTab === 0 && <ViewOnChain />}
-//       {activeTab === 1 && <ResolveOnChain />}
-//       {activeTab === 2 && <CancelOnChain />}
-//     </div>
-//   );
-// }
-
-// function ViewOnChain() {
-//   const { disputeId } = useParams();
-//   const [data, setData] = useState<any>(null);
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//     DisputeService.getDisputeOnChain(Number(disputeId))
-//       .then(res => setData(res))
-//       .catch(err => toast.error(err.message))
-//       .finally(() => setLoading(false));
-//   }, [disputeId]);
-
-//   if (loading) return <p>Loading on‑chain data...</p>;
-//   if (!data) return <p>No on‑chain data available.</p>;
-
-//   return (
-//     <pre className="bg-gray-100 p-4 rounded whitespace-pre-wrap">
-//       {JSON.stringify(data, null, 2)}
-//     </pre>
-//   );
-// }
-
-// function ResolveOnChain() {
-//   const { disputeId } = useParams();
-//   const [resolution, setResolution] = useState('');
-//   const [loading, setLoading] = useState(false);
-
-//   const submit = async () => {
-//     if (!resolution.trim()) {
-//       toast.error('Please provide a resolution message');
-//       return;
-//     }
-//     setLoading(true);
-//     try {
-//       const res = await DisputeService.resolveDisputeOnChain(Number(disputeId), resolution);
-//       toast.success(`Resolved! TX: ${res.tx_hash}`);
-//     } catch (err: any) {
-//       toast.error(err.message);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   return (
-//     <div className="space-y-4">
-//       <label>Resolution Message</label>
-//       <Input
-//         value={resolution}
-//         onChange={e => setResolution(e.target.value)}
-//         placeholder="Enter resolution"
-//       />
-//       <Button onClick={submit} disabled={loading}>
-//         {loading ? 'Submitting...' : 'Resolve On‑Chain'}
-//       </Button>
-//     </div>
-//   );
-// }
-
-// function CancelOnChain() {
-//   const { disputeId } = useParams();
-//   const [loading, setLoading] = useState(false);
-
-//   const submit = async () => {
-//     setLoading(true);
-//     try {
-//       const res = await DisputeService.cancelDisputeOnChain(Number(disputeId));
-//       toast.success(`Cancelled! TX: ${res.tx_hash}`);
-//     } catch (err: any) {
-//       toast.error(err.message);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   return (
-//     <Button
-//       variant="destructive"
-//       onClick={submit}
-//       disabled={loading}
-//     >
-//       {loading ? 'Cancelling...' : 'Cancel On‑Chain'}
-//     </Button>
-//   );
-// }
-
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -140,6 +6,8 @@ import { DisputeService } from '@/services/dispute.service';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
+
+import { useAuth } from '@/hooks/useAuth';
 
 const tabs = [
   'View On‑Chain',
@@ -160,30 +28,54 @@ const tabs = [
 export default function DisputeOnchainPage() {
   const { disputeId } = useParams();
   const [activeTab, setActiveTab] = useState(0);
+  const [data, setData] = useState<any>(null);
+
+
+
+  const {user} = useAuth();
 
   if (!disputeId) {
     return <p className="p-6">Dispute ID missing.</p>;
   }
+    useEffect(() => {
+    console.log("the dispute id we are getting is", disputeId);
+
+    DisputeService.getDisputeById(disputeId as string)
+      .then((data) => {
+        console.log("The dispute we are getting is",data);
+        setData(data);
+      })
+      .catch(err => toast.error(err.message));
+  }, [disputeId]);
 
   return (
     <div className="max-w-3xl mx-auto p-6">
       <h1 className="text-2xl font-bold mb-4">Dispute #{disputeId} – On‑Chain Actions</h1>
 
       <div className="flex flex-wrap border-b mb-6">
-        {tabs.map((label, i) => (
+        {tabs.map((label, i) =>
+        
+        {
+
+          if(label === "Cancel On‑Chain" && user?.wallet_address !== data?.raised_by) return null;
+          if((label === "Add Resolver" || label === "Remove Resolver" || label === "Set Expiry Duration" || label === "Transfer Ownership") && user?.role?.toLowerCase() !== "admin") return null;
+
+          return(
           <button
             key={i}
-            onClick={() => setActiveTab(i)}
+            onClick={() => {
+              setActiveTab(i)
+            }}
             className={`px-4 py-2 border-b-2 ${
               activeTab === i ? 'border-black font-semibold' : 'border-transparent'
             }`}
           >
             {label}
           </button>
-        ))}
+        )})}
       </div>
 
-      {activeTab === 0 && <ViewOnChain />}
+      {activeTab === 0 && <ViewOnChain/>}
       {activeTab === 1 && <ResolveOnChain />}
       {activeTab === 2 && <CancelOnChain />}
       {activeTab === 3 && <ReopenDispute />}
@@ -200,25 +92,63 @@ export default function DisputeOnchainPage() {
   );
 }
 
+// function ViewOnChain() {
+//   const { disputeId } = useParams();
+//   const [data, setData] = useState<any>(null);
+
+//   useEffect(() => {
+
+//     console.log("the dispute id we are getting is",disputeId)
+
+//     DisputeService.getDisputeOnChain(disputeId as string)
+//       .then((data)=>{
+//         console.log(data)
+//         setData(data)
+
+//       })
+//       .catch(err => toast.error(err.message));
+//   }, [disputeId]);
+
+//   return (
+//     <pre className="bg-gray-100 p-4 rounded whitespace-pre-wrap">{JSON.stringify(data, null, 2)}</pre>
+//   );
+// }
+
+// function ViewOnChain({data, setData}: {data:any, setData: any}) {
 function ViewOnChain() {
   const { disputeId } = useParams();
   const [data, setData] = useState<any>(null);
 
-  useEffect(() => {
 
-    console.log("the dispute id we are getting is",disputeId)
+  useEffect(() => {
+    console.log("the dispute id we are getting is", disputeId);
 
     DisputeService.getDisputeOnChain(disputeId as string)
-      .then((data)=>{
-        console.log(data)
-        setData(data)
-
+      .then((data) => {
+        console.log(data);
+        setData(data);
       })
       .catch(err => toast.error(err.message));
   }, [disputeId]);
 
+  if (!data) {
+    return <p className="text-gray-500">Loading dispute data...</p>;
+  }
+
+  const dispute = data.dispute;
+
   return (
-    <pre className="bg-gray-100 p-4 rounded whitespace-pre-wrap">{JSON.stringify(data, null, 2)}</pre>
+    <div className="bg-white shadow-md rounded p-6 max-w-xl mx-auto mt-8">
+      <h2 className="text-xl font-semibold mb-4">Dispute Details</h2>
+      <div className="space-y-2">
+        <div><strong>Invoice ID:</strong> <span className="break-all">{dispute.invoice_id}</span></div>
+        <div><strong>Status:</strong> {dispute.status}</div>
+        <div><strong>Raised By:</strong> <span className="break-all">{dispute.raised_by}</span></div>
+        <div><strong>Reason:</strong> {dispute.reason}</div>
+        <div><strong>Resolution:</strong> {dispute.resolution || <span className="text-gray-400 italic">Not provided</span>}</div>
+        <div><strong>Timestamp:</strong> {new Date(dispute.timestamp * 1000).toLocaleString()}</div>
+      </div>
+    </div>
   );
 }
 

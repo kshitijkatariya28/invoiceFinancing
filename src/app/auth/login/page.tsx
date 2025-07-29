@@ -82,7 +82,7 @@ export default function LoginPage() {
        <div className="space-y-1">
   <Input
     type="email"
-    placeholder="Enter your email_or_mobile"
+    placeholder="Enter your email"
     aria-invalid={!!errors.email_or_mobile}
     {...register('email_or_mobile')}
   />

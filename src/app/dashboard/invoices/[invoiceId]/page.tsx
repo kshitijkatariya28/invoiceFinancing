@@ -9,11 +9,14 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
+import { DateTime } from 'luxon';
+import moment from 'moment-timezone';
+
 
 export default function InvoiceDetailPage() {
   const { invoiceId } = useParams();
   const router = useRouter();
-  const {user} = useAuth();
+  const { user } = useAuth();
 
   const [invoice, setInvoice] = useState<InvoiceOut | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,12 +38,60 @@ export default function InvoiceDetailPage() {
     invoice_number: '',
   });
 
+
+const convertDate = (userDate: string): string | void => {
+  try {
+    const guess = moment.tz.guess();
+    const localMoment = moment.utc(userDate).tz(guess);
+
+    let abbr = localMoment.zoneAbbr();
+    const isGeneric = /^[-+]\d{2}/.test(abbr);
+
+    if (isGeneric) {
+      const fullName = new Intl.DateTimeFormat('en-US', {
+        timeZone: guess,
+        timeZoneName: 'long',
+      })
+        .formatToParts(localMoment.toDate())
+        .find((p) => p.type === 'timeZoneName')?.value;
+
+      if (fullName) {
+
+        abbr = convertFullNameToAbbreveation(fullName);
+      }
+    }
+
+    const formatted = `${localMoment.format('DD/MM/YYYY, HH:mm:ss')} ${abbr}`;
+    console.log("Formatted time is", formatted);
+
+    return formatted;
+  } catch (error) {
+    console.log("Error in convertDate:", error);
+  }
+};
+
+const  convertFullNameToAbbreveation = (fullName: string): string => {
+  
+    return fullName
+          .split(" ")
+          .map(word => word[0])
+          .join("")
+          .toUpperCase()
+
+}
+
+
   useEffect(() => {
     const fetchInvoice = async () => {
       try {
         if (typeof invoiceId === 'string') {
           const data = await InvoiceService.getInvoiceById(invoiceId);
+
+          console.log("Single invoice data is", data);
+
           setInvoice(data);
+
+
           setFormData({
             amount: String(data.amount),
             due_date: data.due_date.split('T')[0],
@@ -63,6 +114,8 @@ export default function InvoiceDetailPage() {
 
     fetchInvoice();
   }, [invoiceId]);
+  
+
 
   const handleDelete = async () => {
     if (!invoice) return;
@@ -107,7 +160,7 @@ export default function InvoiceDetailPage() {
       else if (action === "confirm") setIsConfirming(true);
       else if (action === "mark-paid") setIsMarkingPaid(true);
 
-      const updated = await InvoiceService.transitionStatus(invoice.id, action);
+      const updated = await InvoiceService.transitionStatus(invoice.id, action , invoice?.amount);
       setInvoice(updated);
       toast.success(`Invoice ${action.replace('-', ' ')} successful`);
     } catch (err: any) {
@@ -161,12 +214,12 @@ export default function InvoiceDetailPage() {
     <div className="max-w-4xl mx-auto px-4 py-6">
 
       <div className='flex justify-between items-center'>
-        
-      <h1 className="text-2xl font-semibold mb-4">Invoice Details</h1>
 
-      <Link href={`/dashboard/invoices/${invoiceId}/onChain`}>
+        <h1 className="text-2xl font-semibold mb-4">Invoice Details</h1>
+
+        <Link href={`/dashboard/invoices/${invoiceId}/onChain`}>
           <h1 className="text-2xl font-semibold mb-4">OnChain Invoice Details</h1>
-      </Link>
+        </Link>
 
       </div>
       {!editing ? (
@@ -177,71 +230,74 @@ export default function InvoiceDetailPage() {
             <Detail label="Buyer ID" value={invoice.buyer_id} />
             <Detail label="Financer ID" value={invoice.financier_id} />
             <Detail label="Amount" value={`${invoice.amount} ${invoice.currency}`} />
-            <Detail label="Due Date" value={new Date(invoice.due_date).toLocaleDateString()} />
+            <Detail label="Due Date" value={convertDate(invoice.due_date) as string} />
             <Detail label="Status" value={invoice?.status} />
             <Detail label="Invoice Number" value={invoice.invoice_number || '-'} />
             <Detail label="Payment Terms" value={invoice.payment_terms || '-'} />
             <Detail label="Delivery Proof Link" value={invoice.delivery_proof_link || '-'} />
             {invoice.description && <Detail label="Description" value={invoice.description} />}
-            <Detail label="Created At" value={new Date(invoice.created_at).toLocaleString()} />
-            <Detail label="Updated At" value={new Date(invoice.updated_at).toLocaleString()} />
+            <Detail label="Created At" value={convertDate(invoice.created_at) as string} />
+            <Detail label="Updated At" value={convertDate(invoice.updated_at) as string} />
+
+            {/* <Detail label="Created At" value={new Date(invoice.created_at).toLocaleString()} />
+            <Detail label="Updated At" value={new Date(invoice.updated_at).toLocaleString()} /> */}
           </div>
 
           <div className="mt-6 flex flex-wrap gap-4">
-             {
+            {
               (user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin")
 
-                 &&
+              &&
               <Button onClick={() => setEditing(true)}>Edit</Button>
 
-              }
-               {
+            }
+            {
 
-                user?.role?.toLowerCase() === "admin"
+              user?.role?.toLowerCase() === "admin"
 
-                 &&
+              &&
               <Button variant="destructive" onClick={handleDelete}>Delete</Button>
 
-              }
-               {
-              user?.role?.toLowerCase() === "supplier"
+            }
+            {
+              (user?.role?.toLowerCase() === "supplier" && invoice?.status?.toLowerCase() !== "submitted")
 
-                 &&
+              &&
               <Button disabled={isSubmitting} onClick={() => handleTransition('submit')}>Submit</Button>
 
-              }
+            }
 
-              {
+            {
               (user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin")
 
-                 &&
+              &&
               <Button disabled={isConfirming} onClick={() => handleTransition('confirm')}>Confirm</Button>
 
-              }
-              {
+            }
+            {
               (user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin")
 
-                 &&
+              &&
               <Button disabled={isMarkingPaid} onClick={() => handleTransition('mark-paid')}>Mark as Paid</Button>
 
-              }
-              {
-              (user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin")
+            }
+            {
+              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() !== "tokenized")
 
-                 &&
+              &&
               <Button disabled={isTokenizing} onClick={handleTokenize}>Tokenize</Button>
 
-              }
+            }
 
-              {
-              (user?.role?.toLowerCase() === "financier" || user?.role?.toLowerCase() === "admin")
+            {
+              ((user?.role?.toLowerCase() === "financier" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() !== "financed")
 
-                 &&
-                 <Button disabled={isMarkingFunded} onClick={handleMarkingFunded}>Mark Funded</Button>
+              &&
+              <Button disabled={isMarkingFunded} onClick={handleMarkingFunded}>Mark Funded</Button>
 
 
-              }
-              
+            }
+
 
           </div>
         </>

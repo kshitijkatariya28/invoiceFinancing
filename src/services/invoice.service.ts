@@ -82,10 +82,20 @@ export class InvoiceService {
   }
 
   // Submit, Confirm, Mark Paid
-  static async transitionStatus(invoiceId: string, action: 'submit' | 'confirm' | 'mark-paid'): Promise<InvoiceOut> {
+  static async transitionStatus(invoiceId: string, action: 'submit' | 'confirm' | 'mark-paid', amount?: number): Promise<InvoiceOut> {
     try {
+      
+      if(action === "mark-paid"){
+
+        const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}?amount=${amount}`, {}, this.getAuthHeaders());
+        return response.data;
+
+      }
+      
+      
       const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}`, {}, this.getAuthHeaders());
       return response.data;
+      
     } catch (error: any) {
       console.error(`[InvoiceService] ${action} invoice ${invoiceId} failed:`, error);
       throw new Error(error?.response?.data?.detail || `Failed to ${action} invoice`);

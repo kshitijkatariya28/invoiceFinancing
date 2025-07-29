@@ -24,7 +24,7 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onClick, className }
   if (!invoice) {
     return (
       <div className="p-4 border rounded-md text-gray-500 text-sm bg-white shadow-sm">
-        Invoice data is unavailable.
+        Invoice data not available.
       </div>
     );
   }

@@ -101,7 +101,7 @@ export default function FinanceDashboardPage() {
                   </p>
                   <p className="text-xs text-gray-400 mt-1">Status: {bid.status}</p>
                   {bid.status?.toLowerCase() === 'pending' && (
-                    <Link href={`/dashboard/finance/createFinance/${bid.invoice_id}`}>
+                    <Link href={`/dashboard/finance/bid/${bid.invoice_id}`}>
                       <Button className="h-[1.9rem] w-[8rem] text-[12px] mt-3">
                         + Submit Finance Bid
                       </Button>

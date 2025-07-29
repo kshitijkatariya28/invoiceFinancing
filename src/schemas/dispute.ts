@@ -10,7 +10,7 @@ export interface DisputeCreate {
 }
 
 export interface DisputeUpdate {
-  status?: 'pending' | 'resolved' | 'rejected';
+  status?: 'Pending' | 'Resolved' | 'Rejected';
   resolution_note?: string;
   reason?: string;
   description?: string;
@@ -24,11 +24,13 @@ export interface DisputeOut {
   invoice_id: string;
   reason: string;
   description?: string;
-  status: 'pending' | 'resolved' | 'rejected';
+  status: 'Pending' | 'Resolved' | 'Rejected';
   resolution_note?: string;
   created_at: string;
   updated_at: string;
   timestamp:number;
   dispute_id:number;
   resolved_by?:string;
+  against_party:string;
+  raised_by:string;
 }

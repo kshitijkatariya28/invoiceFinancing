@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { Loader } from '@/components/ui/Loader';
 import toast from 'react-hot-toast';
+import Link from 'next/link';
 
 const SignupSchema = z
   .object({
@@ -255,6 +256,14 @@ export default function SignupPage() {
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? <Loader size="sm" /> : 'Sign Up'}
             </Button>
+
+            <div className='flex items-center justify-center'>
+
+              <Link href={"/auth/login"}>
+                <h1>Already A User?</h1>
+              </Link>
+
+            </div>
           </form>
 
         </>
@@ -287,6 +296,7 @@ export default function SignupPage() {
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? <Loader size="sm" /> : 'Verify'}
             </Button>
+
           </form>
 
         </>

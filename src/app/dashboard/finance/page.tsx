@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/Button";
 export default function FinanceDashboardPage() {
   const { user, loading: authLoading, error: authError } = useAuth();
 
-  const [bids, setBids] = useState<FinanceBidOut[]>([]);
+  const [finance, setFinance] = useState<FinanceBidOut[]>([]);
   const [pools, setPools] = useState<TokenizedInvoicePoolOut[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export default function FinanceDashboardPage() {
       if (!user?.id) return;
 
       try {
-        const [bidsRes, poolsRes] = await Promise.all([
+        const [financeRes, poolsRes] = await Promise.all([
         // const [bidsRes] = await Promise.all([
           FinanceService.listFinanceBids(),
           FinanceService.listTokenizedInvoicePools(),
@@ -30,10 +30,10 @@ export default function FinanceDashboardPage() {
           // FinanceService.listTokenizedInvoicePools({ invoice_id: user.id }),
         ]);
 
-        console.log("The response from list bids is", bidsRes);
+        console.log("The response from list finances is", financeRes);
         console.log("The response from pools bids is", poolsRes);
 
-        setBids(bidsRes);
+        setFinance(financeRes);
         setPools(poolsRes);
 
         console.log("The user is", user);
@@ -75,33 +75,35 @@ export default function FinanceDashboardPage() {
 
       <section className="mb-8">
         <div className="flex justify-between">
-        <h2 className="text-xl font-semibold mb-4">Your Finance Bids</h2>
-        <Link href={"/dashboard/finance/createFinance"}>
+        <h2 className="text-xl font-semibold mb-4">All Finances Available For Bids</h2>
+        {/* <Link href={"/dashboard/finance/createFinance"}>
             <Button className="text-xl font-semibold mb-4">Create Finance Bid</Button>
-        </Link>
+        </Link> */}
 
         </div>
-        {bids.length === 0 ? (
-          <p className="text-gray-500">You have not submitted any bids yet.</p>
+        {finance.length === 0 ? (
+          <p className="text-gray-500">There are no finances yet.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {bids.map((bid) => (
+            {finance.map((finance) => (
 
-                <div key={bid.id} className="border p-4 rounded-md shadow-sm">
-               <Link href={`/dashboard/finance/onChain/${bid.invoice_id}`}>
+                <div key={finance.id} className="border p-4 rounded-md shadow-sm">
+               {/* <Link href={`/dashboard/finance/onChain/${finance.invoice_id}`}> */}
 
-                  <h3 className="font-semibold mb-1">Invoice #{bid.invoice_id}</h3>
-               </Link> 
+                  <h3 className="font-semibold mb-1">Invoice Id #{finance.invoice_id}</h3>
+               {/* </Link>  */}
 
-                  <Link href={`/dashboard/finance/bid/${bid?.id}`}><h3 className="font-semibold mb-1">Bid #{bid.id}</h3></Link>
+                  {/* <Link href={`/dashboard/finance/bid/${finance?.id}`}> */}
+                  <h3 className="font-semibold mb-1">Finance Id #{finance.id}</h3>
+                  {/* </Link> */}
                   <p className="text-sm text-gray-600">
-                    <strong>Amount:</strong> ₹{bid?.amount_offered?.toLocaleString()} |{" "}
-                    <strong>Rate:</strong> {bid?.interest_rate}% |{" "}
-                    <strong>Tenor:</strong> {bid?.tenure} days
+                    <strong>Amount:</strong> ₹{finance?.amount_offered?.toLocaleString()} |{" "}
+                    <strong>Rate:</strong> {finance?.interest_rate}% |{" "}
+                    <strong>Tenor:</strong> {finance?.tenure} days
                   </p>
-                  <p className="text-xs text-gray-400 mt-1">Status: {bid.status}</p>
-                  {bid.status?.toLowerCase() === 'pending' && (
-                    <Link href={`/dashboard/finance/bid/${bid.invoice_id}`}>
+                  <p className="text-xs text-gray-400 mt-1">Status: {finance.status}</p>
+                  {finance.status?.toLowerCase() === 'pending' && (
+                    <Link href={`/dashboard/finance/bid/createBid/${finance?.id}`}>
                       <Button className="h-[1.9rem] w-[8rem] text-[12px] mt-3">
                         + Submit Finance Bid
                       </Button>
@@ -109,13 +111,13 @@ export default function FinanceDashboardPage() {
                   )}
 
 {/* {bid.status?.toLowerCase() === 'accepted' && ( */}
-                {bid.status?.toLowerCase() === 'pending' && (
+                {/* {bid.status?.toLowerCase() === 'pending' && (
                     <Link href={`/dashboard/finance/createPool/${bid.invoice_id}`}>
                       <Button className="h-[1.9rem] w-[8rem] text-[12px] mt-3">
                         + Create Pool
                       </Button>
                     </Link>
-                  )}
+                  )} */}
 
                 </div>
 
@@ -124,7 +126,7 @@ export default function FinanceDashboardPage() {
         )}
       </section>
 
-      {
+      {/* {
       pools?.length > 0 
 
       &&
@@ -142,16 +144,14 @@ export default function FinanceDashboardPage() {
                   <strong>Total Tokens:</strong> {pool.total_tokens} @ ₹{pool.price} <br />
                   <strong>Status:</strong> {pool.status}
                 </p>
-                {/* <p className="text-xs text-gray-400 mt-1">
-                  Expires on: {new Date(pool.expiry_date).toLocaleDateString()}
-                </p> */}
+
               </div>
             ))}
           </div>
         )}
       </section>
 
-      }
+      } */}
      
     </div>
   );

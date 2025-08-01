@@ -90,11 +90,28 @@ export class InvoiceService {
         const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}?amount=${amount}`, {}, this.getAuthHeaders());
         return response.data;
 
+      } else if(action === "confirm"){
+
+        // const invoice_id: string = "0x7b2e8d567d044b69108754416489f5a58b2391ca888850d84472a4f2f759d7e9";
+
+        // const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}`, {invoice_id:invoiceId}, this.getAuthHeaders());
+        // const response = await axios.post(`${BASE_URL}/${action}`,{invoice_id:invoiceId?.toString()}, this.getAuthHeaders());
+        const response = await axios.post(`${BASE_URL}/${action}`,{}, {...this.getAuthHeaders() ,params: {invoice_id: invoiceId?.toString()}});
+
+        // console.log("the invoice id we are passing is", invoice_id);
+        // const response = await axios.post(`http://localhost:5001/api/v1/invoice/approve?invoice_id=${invoice_id}`,{});
+        console.log("Its working")
+        return response.data;
+        
+      }else{
+
+        const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}`, {}, this.getAuthHeaders());
+        return response.data;
+
+
       }
       
       
-      const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}`, {}, this.getAuthHeaders());
-      return response.data;
       
     } catch (error: any) {
       console.error(`[InvoiceService] ${action} invoice ${invoiceId} failed:`, error);

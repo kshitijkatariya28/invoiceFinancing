@@ -153,3 +153,61 @@ export interface FinanceRequestCreate {
   user_id: string;
   amount_requested: number;
 }
+
+
+// src/schemas/financeBid.ts
+
+export interface InvoiceFinance {
+  invoice_id: string;
+  advance_pct: string;
+  interest_rate: string;
+  tenure: number;
+  collateral_type: string;
+  amount_offered: string;
+  expected_return: string;
+  disbursement_mode: string;
+  vault_wallet: string;
+  status: string;
+  bid_type: 'Manual' | 'Auto';
+  bid_expiry: string;
+  notes: string;
+  tx_hash: string;
+  id: string;
+  financier_id: string;
+  submitted_at: string;
+  accepted_at: string;
+  rejected_at: string;
+}
+
+
+export interface FinanceBidBasic {
+  id: string;
+  amount: string;
+  description: string;
+  finance_id: string;
+  financier_id: string;
+}
+
+
+
+export interface BidCreate {
+  finance_id: string;
+  amount: string;         // updated from number to string
+  description: string;
+}
+
+export interface BidResponse {
+  finance_id: string;
+  amount: string;
+  description: string;
+  id: string;
+  financier_id: string;
+}
+
+export interface AcceptBid{
+
+  finance_id: string;
+  amount: string;
+  financier_id: string;
+
+}

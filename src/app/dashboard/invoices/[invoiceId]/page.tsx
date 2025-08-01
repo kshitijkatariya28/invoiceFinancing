@@ -29,6 +29,8 @@ export default function InvoiceDetailPage() {
   const [isTokenizing, setIsTokenizing] = useState(false);
   const [isMarkingFunded, setIsMarkingFunded] = useState(false);
 
+  const [markAsPaidExpired , setMarkAsPaidExpired] = useState<boolean>(false);
+
   const [formData, setFormData] = useState({
     amount: '',
     due_date: '',
@@ -62,7 +64,7 @@ const convertDate = (userDate: string): string | void => {
     }
 
     const formatted = `${localMoment.format('DD/MM/YYYY, HH:mm:ss')} ${abbr}`;
-    console.log("Formatted time is", formatted);
+    // console.log("Formatted time is", formatted);
 
     return formatted;
   } catch (error) {
@@ -112,7 +114,39 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
       }
     };
 
+    const checkExpiryForBuyer = () => {
+
+        const confirmedTime = localStorage.getItem("confirmedTime");
+
+        const date = new Date();
+
+        const currentTime = date.getTime();
+
+        const expiryTime = (confirmedTime!  + 2 * 60000);
+
+        if(+currentTime! > +expiryTime){
+
+          setTimeout(() => {
+
+            setMarkAsPaidExpired(true);
+
+          }, 2000)
+
+
+        }
+
+
+    }
+
     fetchInvoice();
+
+    if(invoice?.status?.toLowerCase() === "confirmed" ){
+
+      checkExpiryForBuyer()
+
+    }
+    
+
   }, [invoiceId]);
   
 
@@ -160,8 +194,21 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
       else if (action === "confirm") setIsConfirming(true);
       else if (action === "mark-paid") setIsMarkingPaid(true);
 
+      console.log("It is here and action is", action)
+
       const updated = await InvoiceService.transitionStatus(invoice.id, action , invoice?.amount);
       setInvoice(updated);
+
+      if(action === "confirm"){
+
+        const now = new Date();
+
+        const currentTime = now.getTime();
+
+        localStorage.setItem("confirmedTime", currentTime?.toString());
+
+      }
+
       toast.success(`Invoice ${action.replace('-', ' ')} successful`);
     } catch (err: any) {
       toast.error(err.message || `Failed to ${action} invoice`);
@@ -182,6 +229,12 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
       }
       setInvoice(response);
       toast.success("Invoice Tokenized Successfully");
+
+      setTimeout(() => {
+
+        router.push(`/dashboard/invoices/${invoiceId}/invoiceFinance/createInvoiceFinance`);
+
+      }, 1000)
     } catch (error: any) {
       toast.error(error?.message);
     } finally {
@@ -206,9 +259,12 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
     }
   };
 
+
+
   if (loading) return <p className="text-center mt-8">Loading invoice...</p>;
   if (error) return <p className="text-center text-red-600 mt-8">{error}</p>;
   if (!invoice) return <p className="text-center mt-8">Invoice not found.</p>;
+
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6">
@@ -217,9 +273,14 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
 
         <h1 className="text-2xl font-semibold mb-4">Invoice Details</h1>
 
-        <Link href={`/dashboard/invoices/${invoiceId}/onChain`}>
-          <h1 className="text-2xl font-semibold mb-4">OnChain Invoice Details</h1>
+        {
+          user?.role?.toLowerCase() === "supplier" &&
+
+          <Link href={`/dashboard/invoices/${invoiceId}/invoiceFinance/getAllFinances`}>
+          <h1 className="text-2xl font-semibold mb-4">Invoice Finance Details</h1>
         </Link>
+        }
+
 
       </div>
       {!editing ? (
@@ -245,7 +306,7 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
 
           <div className="mt-6 flex flex-wrap gap-4">
             {
-              (user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin")
+              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && invoice.status?.toLowerCase() === "draft")
 
               &&
               <Button onClick={() => setEditing(true)}>Edit</Button>
@@ -253,14 +314,14 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
             }
             {
 
-              user?.role?.toLowerCase() === "admin"
+              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && invoice.status?.toLowerCase() === "draft")
 
               &&
               <Button variant="destructive" onClick={handleDelete}>Delete</Button>
 
             }
             {
-              (user?.role?.toLowerCase() === "supplier" && invoice?.status?.toLowerCase() !== "submitted")
+              (user?.role?.toLowerCase() === "supplier" && invoice?.status?.toLowerCase() === "draft")
 
               &&
               <Button disabled={isSubmitting} onClick={() => handleTransition('submit')}>Submit</Button>
@@ -268,21 +329,21 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
             }
 
             {
-              (user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin")
+              ((user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin") && invoice.status?.toLowerCase() === "submitted")
 
               &&
               <Button disabled={isConfirming} onClick={() => handleTransition('confirm')}>Confirm</Button>
 
             }
             {
-              (user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin")
+              ((user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() === "confirmed" && !markAsPaidExpired)
 
               &&
               <Button disabled={isMarkingPaid} onClick={() => handleTransition('mark-paid')}>Mark as Paid</Button>
 
             }
             {
-              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() !== "tokenized")
+              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() === "approved_unpaid")
 
               &&
               <Button disabled={isTokenizing} onClick={handleTokenize}>Tokenize</Button>
@@ -290,13 +351,23 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
             }
 
             {
+              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "approved_unpaid" || invoice?.status?.toLowerCase() === "tokenized"))
+
+              &&
+              <Link href={`/dashboard/invoices/${invoiceId}/invoiceFinance/createInvoiceFinance`}>
+              <Button disabled={isTokenizing}>Request Financing</Button>
+              </Link>
+
+            }
+
+            {/* {
               ((user?.role?.toLowerCase() === "financier" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() !== "financed")
 
               &&
               <Button disabled={isMarkingFunded} onClick={handleMarkingFunded}>Mark Funded</Button>
 
 
-            }
+            } */}
 
 
           </div>

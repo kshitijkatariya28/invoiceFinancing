@@ -1,6 +1,6 @@
 // src/services/finance.service.ts
 
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
 import {
   FinanceBidCreate,
   FinanceBidUpdate,
@@ -10,6 +10,11 @@ import {
   TokenizedInvoicePoolOut,
   FinanceRequestOut,
   FinanceRequestCreate,
+  InvoiceFinance,
+  FinanceBidBasic,
+  BidCreate,
+  BidResponse,
+  AcceptBid,
 } from '@/schemas/finance';
 
 import { API_BASE_URL } from '@/lib/constants';
@@ -54,7 +59,7 @@ export class FinanceService {
     status?: string;
   }): Promise<FinanceBidOut[]> {
     try {
-      const response = await axios.get(`${BASE_URL}/bids`, {
+      const response = await axios.get(`${BASE_URL}/get-bids`, {
         ...this.getAuthHeaders(),
         params,
       });
@@ -232,4 +237,49 @@ export class FinanceService {
       throw new Error(error?.response?.data?.detail || 'Failed to get outstanding debt');
     }
   }
+
+  // Add to src/services/finance.service.ts
+
+static async getFinancesByInvoiceId(invoiceId: string): Promise<InvoiceFinance[]> {
+  try {
+    const response = await axios.get(`${BASE_URL}/bids/invoice/${invoiceId}`, this.getAuthHeaders());
+    return response.data;
+  } catch (error: any) {
+    console.error(`[FinanceService] Failed to fetch bids for invoice ${invoiceId}:`, error);
+    throw new Error(error?.response?.data?.detail || 'Failed to fetch invoice bids');
+  }
 }
+
+
+  static async getBidsByFinanceId(financeId: string): Promise<FinanceBidBasic[]> {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/Bids/finance/${financeId}`, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] Failed to fetch bids by finance ID:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to fetch bids');
+    }
+  }
+
+    static async createSimpleBid(payload: BidCreate): Promise<BidResponse> {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/Bids/`, payload, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] Failed to create simple bid:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to create simple bid');
+    }
+  }
+
+    static async acceptBid(payload: AcceptBid): Promise<AxiosResponse> {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/Bids/accept`, payload, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[FinanceService] Failed to create simple bid:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to create simple bid');
+    }
+  }
+}
+
+

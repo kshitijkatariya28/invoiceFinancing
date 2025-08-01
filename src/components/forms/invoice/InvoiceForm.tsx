@@ -44,10 +44,11 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
   });
 
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [ipfsLink, setIpfsLink] = useState<string | null>(null);
-  const [ipfsHash, setIpfsHash] = useState<string | null>(null);
+  // const [ipfsLink, setIpfsLink] = useState<string | null>(null);
+  // const [ipfsHash, setIpfsHash] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
-  const {user} = useAuth();
+  const { user } = useAuth();
 
 
   const onSubmit = async (data: InvoiceFormValues) => {
@@ -57,6 +58,22 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
 
     console.log("Is it here??")
     try {
+
+      let ipfsLink = null;
+      let ipfsHash = null;
+
+      // Upload the file only when the form is valid and being submitted
+      if (selectedFile) {
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+
+        const uploadRequest = await axios.post("/api/ipfs", formData);
+        const uploadResult = uploadRequest.data;
+        ipfsLink = uploadResult.url;
+        ipfsHash = uploadResult.cid;
+
+        console.log("File uploaded to IPFS:", { ipfsLink, ipfsHash });
+      }
       const payload = {
         buyer_id: data.buyer_id,
         financier_id: data.financier_id,
@@ -94,44 +111,33 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
   };
 
 
-  const handleFileUpload = async():Promise<void> =>{
+  const handleFileUpload = async (): Promise<void> => {
 
     try {
 
 
       const element = document.createElement("input");
-        element.setAttribute("type", "file");
-        element.setAttribute("accept", "application/pdf, image/png, image/jpg, image/jpeg, text/plain");
-        element.addEventListener("change", async() => {
+      element.setAttribute("type", "file");
+      element.setAttribute("accept", "application/pdf, image/png, image/jpg, image/jpeg, text/plain");
+      element.addEventListener("change", async () => {
 
-          if(element.files && element.files?.length > 0){
+        if (element.files && element.files?.length > 0) {
 
-            const file = element?.files?.[0];
-            console.log("file we are getting is",file)
+          const file = element?.files?.[0];
+          console.log("file we are getting is", file)
+          setSelectedFile(file)
 
-            const formData = new FormData();
-
-            formData.append("file",file);
-
-      const uploadRequest = await axios.post("/api/ipfs", formData);
-      const {url,cid} = await uploadRequest.data;
-
-      setIpfsLink(url);
-      setIpfsHash(cid);
-      
-      console.log("the ipfs url is",{url,cid});
-            
         }
 
       })
 
       element.click();
-      
+
 
     } catch (error) {
 
       console.log(error);
-      
+
     }
 
   }
@@ -140,56 +146,56 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
   return (
 
     <>
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <div>
-        <label className="form-label">Buyer ID</label>
-        <input {...register('buyer_id')} className="form-input" />
-        {errors.buyer_id && <p className="form-error">{errors.buyer_id.message}</p>}
-      </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <div>
+          <label className="form-label">Buyer ID</label>
+          <input {...register('buyer_id')} className="form-input" />
+          {errors.buyer_id && <p className="form-error">{errors.buyer_id.message}</p>}
+        </div>
 
-      <div>
-        <label className="form-label">Financier ID</label>
-        <input {...register('financier_id')} className="form-input" />
-        {errors.financier_id && <p className="form-error">{errors.financier_id.message}</p>}
-      </div>
+        <div>
+          <label className="form-label">Financier ID</label>
+          <input {...register('financier_id')} className="form-input" />
+          {errors.financier_id && <p className="form-error">{errors.financier_id.message}</p>}
+        </div>
 
-      <div>
-        <label className="form-label">Amount</label>
-        <input type="number" step="0.01" {...register('amount', { valueAsNumber: true })} className="form-input" />
-        {errors.amount && <p className="form-error">{errors.amount.message}</p>}
-      </div>
+        <div>
+          <label className="form-label">Amount</label>
+          <input type="number" step="0.01" {...register('amount', { valueAsNumber: true })} className="form-input" />
+          {errors.amount && <p className="form-error">{errors.amount.message}</p>}
+        </div>
 
-      <div>
-        <label className="form-label">Currency</label>
-        <input {...register('currency')} className="form-input" />
-        {errors.currency && <p className="form-error">{errors.currency.message}</p>}
-      </div>
+        <div>
+          <label className="form-label">Currency</label>
+          <input {...register('currency')} className="form-input" />
+          {errors.currency && <p className="form-error">{errors.currency.message}</p>}
+        </div>
 
-      <div>
-        <label className="form-label">Invoice Number</label>
-        <input {...register('invoice_number')} className="form-input" />
-        {errors.invoice_number && <p className="form-error">{errors.invoice_number.message}</p>}
-      </div>
+        <div>
+          <label className="form-label">Invoice Number</label>
+          <input {...register('invoice_number')} className="form-input" />
+          {errors.invoice_number && <p className="form-error">{errors.invoice_number.message}</p>}
+        </div>
 
-      <div>
-        <label className="form-label">Due Date</label>
-        <input type="date" {...register('due_date')} className="form-input" />
-        {errors.due_date && <p className="form-error">{errors.due_date.message}</p>}
-      </div>
+        <div>
+          <label className="form-label">Due Date</label>
+          <input type="date" {...register('due_date')} className="form-input" />
+          {errors.due_date && <p className="form-error">{errors.due_date.message}</p>}
+        </div>
 
-      <div>
-        <label className="form-label">Payment Terms</label>
-        <input {...register('payment_terms')} className="form-input" />
-        {errors.payment_terms && <p className="form-error">{errors.payment_terms.message}</p>}
-      </div>
-      <div>
+        <div>
+          <label className="form-label">Payment Terms</label>
+          <input {...register('payment_terms')} className="form-input" />
+          {errors.payment_terms && <p className="form-error">{errors.payment_terms.message}</p>}
+        </div>
+        <div>
 
-          <Button onClick={()=>handleFileUpload()} variant={"default"}>Upload File</Button>
+          <Button disabled={!!selectedFile} type='button' onClick={() => handleFileUpload()} variant={"default"}>Upload File</Button>
 
-      </div>
+        </div>
 
 
-      {/* <div>
+        {/* <div>
         <label className="form-label">Delivery Proof Link</label>
         <input {...register('delivery_proof_link')} className="form-input" />
         {errors.delivery_proof_link && <p className="form-error">{errors.delivery_proof_link.message}</p>}
@@ -200,7 +206,7 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
         <input {...register('ipfs_hash')} className="form-input" />
         {errors.ipfs_hash && <p className="form-error">{errors.ipfs_hash.message}</p>}
       </div> */}
-{/* 
+        {/* 
       <div>
         <label className="form-label">
           <input type="checkbox" {...register('finance_requested')} className="mr-2" />
@@ -208,26 +214,26 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
         </label>
       </div> */}
 
-      <div>
-        <label className="form-label">Description (Optional)</label>
-        <textarea {...register('description')} className="form-textarea" />
-        {errors.description && <p className="form-error">{errors.description.message}</p>}
-      </div>
+        <div>
+          <label className="form-label">Description (Optional)</label>
+          <textarea {...register('description')} className="form-textarea" />
+          {errors.description && <p className="form-error">{errors.description.message}</p>}
+        </div>
 
-      {submitError && <p className="form-error">{submitError}</p>}
+        {submitError && <p className="form-error">{submitError}</p>}
 
-      <div className='flex items-center justify-center'>
-        <Button
-          type="submit"
-          disabled={isSubmitting}
-          className="border border-black rounded-2xl cursor-pointer w-[10rem] h-[2.3rem]"
-        >
-          {isSubmitting ? 'Submitting...' : 'Create Invoice'}
-        </Button>
-      </div>
-    </form>
+        <div className='flex items-center justify-center'>
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="border border-black rounded-2xl cursor-pointer w-[10rem] h-[2.3rem]"
+          >
+            {isSubmitting ? 'Submitting...' : 'Create Invoice'}
+          </Button>
+        </div>
+      </form>
 
-    
+
     </>
 
 

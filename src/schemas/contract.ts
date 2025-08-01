@@ -4,13 +4,16 @@ export interface ContractCreate {
   // start_date: string;  // ISO8601 format
   // end_date: string;
   // status: 'draft' | 'active' | 'expired' | 'terminated';
-
+    title?: string,
     name: string,
+    start_date?: string;
+    end_date?: string;
     description: string,
     address: string,
     contract_type: string,
     chain_id: string,
-    abi: string
+    abi: string,
+    status?: string;
 }
 
 export interface ContractUpdate {

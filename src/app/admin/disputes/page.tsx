@@ -72,7 +72,7 @@ export default function AdminDisputesPage() {
                   <td className="px-4 py-2 capitalize">{d.status}</td>
                   <td className="px-4 py-2">{new Date(d.created_at).toLocaleString()}</td>
                   <td className="px-4 py-2 space-x-2">
-                    {d.status !== 'resolved' && (
+                    {/* {d.status !== 'resolved' && (
                       <button
                         className="px-2 py-1 bg-green-500 text-white text-xs rounded"
                         onClick={() => handleUpdateStatus(d.id, 'resolved')}
@@ -87,7 +87,7 @@ export default function AdminDisputesPage() {
                       >
                         Escalate
                       </button>
-                    )}
+                    )} */}
                   </td>
                 </tr>
               ))}

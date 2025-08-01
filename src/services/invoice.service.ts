@@ -1,13 +1,13 @@
 // src/services/invoice.service.ts
 
-import axios, { AxiosResponse } from 'axios';
+import { getAccessToken } from '@/lib/authHelpers';
+import { API_BASE_URL } from '@/lib/constants';
 import {
   InvoiceCreate,
-  InvoiceUpdate,
   InvoiceOut,
+  InvoiceUpdate,
 } from '@/schemas/invoice';
-import { API_BASE_URL } from '@/lib/constants';
-import { getAccessToken } from '@/lib/authHelpers';
+import axios from 'axios';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/invoices`;
 

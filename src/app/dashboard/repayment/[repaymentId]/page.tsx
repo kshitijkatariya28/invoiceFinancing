@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { RepaymentService } from '@/services/repayment.service';
-import { RepaymentOut, RepaymentUpdate } from '@/schemas/repayment';
-import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { RepaymentOut } from '@/schemas/repayment';
+import { RepaymentService } from '@/services/repayment.service';
+import { useParams, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 
 export default function RepaymentDetailPage() {

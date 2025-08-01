@@ -73,6 +73,7 @@ export interface PlatformFeeUpdate {
   effective_to?: string;
   priority?: number;
   remarks?: string;
+  flat_fee?: string;
 }
 
 export interface PlatformFeeOut extends PlatformFeeCreate {
@@ -80,4 +81,5 @@ export interface PlatformFeeOut extends PlatformFeeCreate {
   id: string;
   created_at: string;
   updated_at: string;
+  flat_fee: string;
 }

@@ -27,7 +27,7 @@
 export interface SupportTicketCreate {
   category: string;
   description: string;
-  priority: 'Low' | 'Medium' | 'High';
+  priority?: 'Low' | 'Medium' | 'High';
   assigned_to?: string;
 }
 
@@ -51,5 +51,6 @@ export interface SupportTicketOut {
   created_at: string;
   updated_at?: string;
   resolved_at?: string;
+  subject?:string;
 }
 

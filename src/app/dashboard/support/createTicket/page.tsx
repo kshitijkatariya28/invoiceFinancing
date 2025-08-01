@@ -16,7 +16,7 @@ interface FormValues {
 
 export default function CreateSupportTicketPage() {
   const router = useRouter();
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormValues>();
+  const { register, handleSubmit, formState: { isSubmitting } } = useForm<FormValues>();
 
   const onSubmit = async (data: FormValues) => {
     try {

@@ -1,11 +1,7 @@
+import pinata from "@/lib/pinataClient";
 import { NextRequest, NextResponse } from "next/server";
 
-import { PinataSDK } from "pinata";
 
-export const pinata = new PinataSDK({
-  pinataJwt: `${process.env.NEXT_PUBLIC_PINATA_JWT}`,
-  pinataGateway: `${process.env.NEXT_PUBLIC_GATEWAY_URL}`
-})
 
 export async function POST(request:NextRequest){
 

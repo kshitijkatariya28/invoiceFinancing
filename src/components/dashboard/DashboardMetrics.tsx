@@ -1,19 +1,18 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Loader } from '@/components/ui/Loader';
-import { WalletService } from '@/services/wallet.service';
-import { InvoiceService } from '@/services/invoice.service';
 import { ContractService } from '@/services/contract.service';
 import { DisputeService } from '@/services/dispute.service';
+import { InvoiceService } from '@/services/invoice.service';
 import { UserService } from '@/services/user.service';
+import { WalletService } from '@/services/wallet.service';
+import { useEffect, useState } from 'react';
 
-import { useAuth } from '@/hooks/useAuth'; 
+import { useAuth } from '@/hooks/useAuth';
 
 export default function DashboardMetrics() {
 
   const { user } = useAuth();
-  const [loading, setLoading] = useState(true);
+  // const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState({
     invoices: 0,
     contracts: 0,
@@ -25,7 +24,8 @@ export default function DashboardMetrics() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [invoices, contracts, disputes, kycStatus, wallets] = await Promise.all([
+        // const [invoices, contracts, disputes, kycStatus, wallets] = await Promise.all([
+        const [invoices, contracts, disputes, kycStatus] = await Promise.all([
           InvoiceService.getMyInvoices(),
           ContractService.getMyContracts(),
           DisputeService.getMyDisputes(),
@@ -33,7 +33,7 @@ export default function DashboardMetrics() {
           WalletService.getUserWallets('me'), // replace 'me' if needed
         ]);
 
-        const totalBalance = wallets.reduce((sum: any, wallet: any) => sum + parseFloat(wallet.balance || '0'), 0);
+        // const totalBalance = wallets.reduce((sum: any, wallet: any) => sum + parseFloat(wallet.balance || '0'), 0);
 
         setMetrics({
           invoices: invoices.length,
@@ -45,7 +45,7 @@ export default function DashboardMetrics() {
       } catch (error) {
         console.error('Error fetching metrics:', error);
       } finally {
-        setLoading(false);
+        // setLoading(false);
       }
     };
 

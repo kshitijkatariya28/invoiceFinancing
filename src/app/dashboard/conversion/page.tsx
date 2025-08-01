@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import toast from 'react-hot-toast';
 import { ConversionOut } from '@/schemas/conversion';
 
-const page = (): React.JSX.Element => {
+const Page = (): React.JSX.Element => {
   const [conversions, setConversions] = useState<ConversionOut[]>([]);
   const router = useRouter();
 
@@ -63,4 +63,4 @@ const page = (): React.JSX.Element => {
   );
 }
 
-export default page;
+export default Page;

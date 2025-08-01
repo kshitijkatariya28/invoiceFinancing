@@ -1,15 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
-import { RepaymentService } from '@/services/repayment.service';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { RepaymentService } from '@/services/repayment.service';
+import { useParams } from 'next/navigation';
+import { useState } from 'react';
 import { toast } from 'react-hot-toast';
 
-import {ethers} from "ethers";
-import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
+import { ethers } from "ethers";
+import Link from 'next/link';
 
 export default function RepaymentOnChainPage() {
   const { repaymentId:invoiceId } = useParams();
@@ -23,7 +23,7 @@ export default function RepaymentOnChainPage() {
   const [releaseRecipient, setReleaseRecipient] = useState('');
   const [refundPayer, setRefundPayer] = useState('');
 
-  const [escrowInfo, setEscrowInfo] = useState<any>(null);
+  // const [escrowInfo, setEscrowInfo] = useState<any>(null);
   const [depositedAmount, setDepositedAmount] = useState('');
   const [settlementTime, setSettlementTime] = useState('');
 

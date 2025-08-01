@@ -5,8 +5,8 @@ export interface DisputeCreate {
   invoice_id: string;
   reason: string;
   description?: string;
-  raised_by:string;
-  against_party:string;
+  raised_by?:string;
+  against_party?:string;
 }
 
 export interface DisputeUpdate {

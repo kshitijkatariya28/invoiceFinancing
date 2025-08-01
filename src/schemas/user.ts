@@ -60,6 +60,6 @@ export interface PasswordResetRequest {
 
 export interface PasswordResetSubmit {
   // email: string;
-  token: string;
+  token?: string;
   new_password: string;
 }

@@ -13,9 +13,9 @@ interface DisputeCardProps {
 }
 
 const statusStyles: Record<DisputeOut['status'], string> = {
-  open: 'bg-yellow-100 text-yellow-800',
-  resolved: 'bg-green-100 text-green-800',
-  escalated: 'bg-red-100 text-red-800',
+  Pending: 'bg-yellow-100 text-yellow-800',
+  Resolved: 'bg-green-100 text-green-800',
+  Rejected: 'bg-red-100 text-red-800',
 };
 
 export const DisputeCard: React.FC<DisputeCardProps> = ({ dispute, onClick, className }) => {

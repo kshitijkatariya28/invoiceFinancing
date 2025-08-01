@@ -19,7 +19,6 @@ export default function CreateRepaymentPage() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
   } = useForm<RepaymentCreate>();
 
   const onSubmit = async (data: RepaymentCreate) => {

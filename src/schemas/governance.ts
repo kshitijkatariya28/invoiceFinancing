@@ -71,9 +71,11 @@
 
 export type ProposalStatus = 'Pending' | 'Approved' | 'Rejected';
 
-export interface GovernanceProposalCreate {
+export interface  GovernanceProposalCreate {
   title: string;
   description: string;
+     creator_id?: string;
+      deadline?: string;
 }
 
 export interface GovernanceProposalRead {

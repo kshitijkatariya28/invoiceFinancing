@@ -34,10 +34,7 @@ export default function DisputeOnchainPage() {
 
   const {user} = useAuth();
 
-  if (!disputeId) {
-    return <p className="p-6">Dispute ID missing.</p>;
-  }
-    useEffect(() => {
+      useEffect(() => {
     console.log("the dispute id we are getting is", disputeId);
 
     DisputeService.getDisputeById(disputeId as string)
@@ -47,6 +44,11 @@ export default function DisputeOnchainPage() {
       })
       .catch(err => toast.error(err.message));
   }, [disputeId]);
+
+  if (!disputeId) {
+    return <p className="p-6">Dispute ID missing.</p>;
+  }
+
 
   return (
     <div className="max-w-3xl mx-auto p-6">

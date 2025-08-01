@@ -1,16 +1,21 @@
 import { useState, useCallback } from 'react';
 import {
   GovernanceProposalCreate,
-  ProposalOut,
-  VoteCast,
-  VoteResult,
+  GovernanceProposalRead,
+  GovernanceVoteRead,
+  // ProposalOut,
+  // VoteCast,
+  // VoteResult,
 } from '@/schemas/governance';
 import { GovernanceService } from '@/services/governance.service';
 
 export const useGovernance = () => {
-  const [proposals, setProposals] = useState<ProposalOut[]>([]);
-  const [selectedProposal, setSelectedProposal] = useState<ProposalOut | null>(null);
-  const [votes, setVotes] = useState<VoteResult[]>([]);
+  const [proposals, setProposals] = useState<GovernanceProposalRead[] | null>(null);
+  const [selectedProposal, setSelectedProposal] = useState<GovernanceProposalRead | null>(null);
+  const [votes, setVotes] = useState<GovernanceVoteRead[]>([]);
+  // const [proposals, setProposals] = useState<ProposalOut[]>([]);
+  // const [selectedProposal, setSelectedProposal] = useState<ProposalOut | null>(null);
+  // const [votes, setVotes] = useState<VoteResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,12 +50,13 @@ export const useGovernance = () => {
   }, []);
 
   // Create a new proposal
-  const createProposal = useCallback(async (payload: GovernanceProposalCreate): Promise<ProposalOut | null> => {
+  // const createProposal = useCallback(async (payload: GovernanceProposalCreate): Promise<ProposalOut | null> => {
+  const createProposal = useCallback(async (payload: GovernanceProposalCreate): Promise<any | null> => {
     setLoading(true);
     setError(null);
     try {
       const created = await GovernanceService.createProposal(payload);
-      setProposals((prev) => [...prev, created]);
+      setProposals((prev) => [...prev as [], created]);
       return created;
     } catch (err: any) {
       console.error('[useGovernance] Failed to create proposal:', err);
@@ -62,7 +68,8 @@ export const useGovernance = () => {
   }, []);
 
   // Cast a vote on a proposal
-  const castVote = useCallback(async (proposalId: string, payload: VoteCast): Promise<VoteResult | null> => {
+  // const castVote = useCallback(async (proposalId: string, payload: VoteCast): Promise<VoteResult | null> => {
+  const castVote = useCallback(async (proposalId: string, payload: any): Promise<any | null> => {
     setLoading(true);
     setError(null);
     try {

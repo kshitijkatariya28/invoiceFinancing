@@ -92,9 +92,9 @@ export default function FeeManagement() {
                     <Input
                       type="number"
                       step="0.01"
-                      defaultValue={fee.fee_percentage}
+                      defaultValue={fee.percentage}
                       onChange={(e) =>
-                        handleInputChange(fee.id, 'fee_percentage', e.target.value)
+                        handleInputChange(fee.id, 'percentage', e.target.value)
                       }
                     />
                   </td>

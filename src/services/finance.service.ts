@@ -273,7 +273,7 @@ static async getFinancesByInvoiceId(invoiceId: string): Promise<InvoiceFinance[]
 
     static async acceptBid(payload: AcceptBid): Promise<AxiosResponse> {
     try {
-      const response = await axios.post(`${API_BASE_URL}/Bids/accept`, payload, this.getAuthHeaders());
+      const response = await axios.post(`${API_BASE_URL}/Bids/accept`, {} ,{...this.getAuthHeaders(), params: {...payload}});
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Failed to create simple bid:', error);

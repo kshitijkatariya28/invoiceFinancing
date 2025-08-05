@@ -11,6 +11,8 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 import { DateTime } from 'luxon';
 import moment from 'moment-timezone';
+import { FaChevronDown, FaChevronCircleUp, FaChevronUp } from "react-icons/fa";
+
 
 
 export default function InvoiceDetailPage() {
@@ -29,7 +31,10 @@ export default function InvoiceDetailPage() {
   const [isTokenizing, setIsTokenizing] = useState(false);
   const [isMarkingFunded, setIsMarkingFunded] = useState(false);
 
-  const [markAsPaidExpired , setMarkAsPaidExpired] = useState<boolean>(false);
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
+
+
+  // const [markAsPaidExpired , setMarkAsPaidExpired] = useState<boolean>(false);
 
   const [formData, setFormData] = useState({
     amount: '',
@@ -41,46 +46,46 @@ export default function InvoiceDetailPage() {
   });
 
 
-const convertDate = (userDate: string): string | void => {
-  try {
-    const guess = moment.tz.guess();
-    const localMoment = moment.utc(userDate).tz(guess);
+  const convertDate = (userDate: string): string | void => {
+    try {
+      const guess = moment.tz.guess();
+      const localMoment = moment.utc(userDate).tz(guess);
 
-    let abbr = localMoment.zoneAbbr();
-    const isGeneric = /^[-+]\d{2}/.test(abbr);
+      let abbr = localMoment.zoneAbbr();
+      const isGeneric = /^[-+]\d{2}/.test(abbr);
 
-    if (isGeneric) {
-      const fullName = new Intl.DateTimeFormat('en-US', {
-        timeZone: guess,
-        timeZoneName: 'long',
-      })
-        .formatToParts(localMoment.toDate())
-        .find((p) => p.type === 'timeZoneName')?.value;
+      if (isGeneric) {
+        const fullName = new Intl.DateTimeFormat('en-US', {
+          timeZone: guess,
+          timeZoneName: 'long',
+        })
+          .formatToParts(localMoment.toDate())
+          .find((p) => p.type === 'timeZoneName')?.value;
 
-      if (fullName) {
+        if (fullName) {
 
-        abbr = convertFullNameToAbbreveation(fullName);
+          abbr = convertFullNameToAbbreveation(fullName);
+        }
       }
+
+      const formatted = `${localMoment.format('DD/MM/YYYY, HH:mm:ss')} ${abbr}`;
+      // console.log("Formatted time is", formatted);
+
+      return formatted;
+    } catch (error) {
+      console.log("Error in convertDate:", error);
     }
+  };
 
-    const formatted = `${localMoment.format('DD/MM/YYYY, HH:mm:ss')} ${abbr}`;
-    // console.log("Formatted time is", formatted);
+  const convertFullNameToAbbreveation = (fullName: string): string => {
 
-    return formatted;
-  } catch (error) {
-    console.log("Error in convertDate:", error);
-  }
-};
-
-const  convertFullNameToAbbreveation = (fullName: string): string => {
-  
     return fullName
-          .split(" ")
-          .map(word => word[0])
-          .join("")
-          .toUpperCase()
+      .split(" ")
+      .map(word => word[0])
+      .join("")
+      .toUpperCase()
 
-}
+  }
 
 
   useEffect(() => {
@@ -114,41 +119,41 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
       }
     };
 
-    const checkExpiryForBuyer = () => {
+    // const checkExpiryForBuyer = () => {
 
-        const confirmedTime = localStorage.getItem("confirmedTime");
+    //     const confirmedTime = localStorage.getItem("confirmedTime");
 
-        const date = new Date();
+    //     const date = new Date();
 
-        const currentTime = date.getTime();
+    //     const currentTime = date.getTime();
 
-        const expiryTime = (confirmedTime!  + 2 * 60000);
+    //     const expiryTime = (confirmedTime!  + 2 * 60000);
 
-        if(+currentTime! > +expiryTime){
+    //     if(+currentTime! > +expiryTime){
 
-          setTimeout(() => {
+    //       setTimeout(() => {
 
-            setMarkAsPaidExpired(true);
+    //         setMarkAsPaidExpired(true);
 
-          }, 2000)
-
-
-        }
+    //       }, 2000)
 
 
-    }
+    //     }
+
+
+    // }
 
     fetchInvoice();
 
-    if(invoice?.status?.toLowerCase() === "confirmed" ){
+    // if(invoice?.status?.toLowerCase() === "confirmed" ){
 
-      checkExpiryForBuyer()
+    //   checkExpiryForBuyer()
 
-    }
-    
+    // }
+
 
   }, [invoiceId]);
-  
+
 
 
   const handleDelete = async () => {
@@ -196,18 +201,18 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
 
       console.log("It is here and action is", action)
 
-      const updated = await InvoiceService.transitionStatus(invoice.id, action , invoice?.amount);
+      const updated = await InvoiceService.transitionStatus(invoice.id, action, invoice?.amount);
       setInvoice(updated);
 
-      if(action === "confirm"){
+      // if(action === "confirm"){
 
-        const now = new Date();
+      //   const now = new Date();
 
-        const currentTime = now.getTime();
+      //   const currentTime = now.getTime();
 
-        localStorage.setItem("confirmedTime", currentTime?.toString());
+      //   localStorage.setItem("confirmedTime", currentTime?.toString());
 
-      }
+      // }
 
       toast.success(`Invoice ${action.replace('-', ' ')} successful`);
     } catch (err: any) {
@@ -273,13 +278,13 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
 
         <h1 className="text-2xl font-semibold mb-4">Invoice Details</h1>
 
-        {
+        {/* {
           user?.role?.toLowerCase() === "supplier" &&
 
           <Link href={`/dashboard/invoices/${invoiceId}/invoiceFinance/getAllFinances`}>
           <h1 className="text-2xl font-semibold mb-4">Invoice Finance Details</h1>
         </Link>
-        }
+        } */}
 
 
       </div>
@@ -287,9 +292,9 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
         <>
           <div className="grid gap-4 border rounded-md p-4 bg-white shadow">
             <Detail label="Invoice ID" value={invoice.id} />
-            <Detail label="Supplier ID" value={invoice.supplier_id} />
-            <Detail label="Buyer ID" value={invoice.buyer_id} />
-            <Detail label="Financer ID" value={invoice.financier_id} />
+            <Detail label="Supplier" value={invoice.supplier_name} />
+            <Detail label="Buyer" value={invoice.buyer_name} />
+            {/* <Detail label="Financer ID" value={invoice.financier_id} /> */}
             <Detail label="Amount" value={`${invoice.amount} ${invoice.currency}`} />
             <Detail label="Due Date" value={convertDate(invoice.due_date) as string} />
             <Detail label="Status" value={invoice?.status} />
@@ -297,11 +302,36 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
             <Detail label="Payment Terms" value={invoice.payment_terms || '-'} />
             <Detail label="Delivery Proof Link" value={invoice.delivery_proof_link || '-'} />
             {invoice.description && <Detail label="Description" value={invoice.description} />}
+            {invoice.tx_hash && <Detail label="Tx Hash" value={invoice.tx_hash} />}
             <Detail label="Created At" value={convertDate(invoice.created_at) as string} />
             <Detail label="Updated At" value={convertDate(invoice.updated_at) as string} />
 
-            {/* <Detail label="Created At" value={new Date(invoice.created_at).toLocaleString()} />
-            <Detail label="Updated At" value={new Date(invoice.updated_at).toLocaleString()} /> */}
+            {
+
+              user?.role?.toLowerCase() === "supplier"
+
+              &&
+
+              <button
+                onClick={() => setIsExpanded(!isExpanded)}
+                className="flex items-center gap-2 text-blue-600 underline w-fit"
+              >
+                <span>
+                  More Details
+                </span>
+                {isExpanded ? <FaChevronUp className='transition-transform duration-300 mt-1' /> : <FaChevronDown className='transition-transform duration-300 mt-1' />}
+              </button>
+
+
+            }
+
+
+            {isExpanded && user?.role?.toLowerCase() === "supplier" && (
+              <Link href={`/dashboard/invoices/${invoiceId}/invoiceFinance/getAllFinances`}>
+                <h1 className="text-2xl font-semibold mb-4">Invoice Finance Details</h1>
+              </Link>
+            )}
+
           </div>
 
           <div className="mt-6 flex flex-wrap gap-4">
@@ -336,14 +366,14 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
 
             }
             {
-              ((user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() === "confirmed" && !markAsPaidExpired)
+              ((user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() === "settled_supplier")
 
               &&
               <Button disabled={isMarkingPaid} onClick={() => handleTransition('mark-paid')}>Mark as Paid</Button>
 
             }
             {
-              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() === "approved_unpaid")
+              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() === "confirmed")
 
               &&
               <Button disabled={isTokenizing} onClick={handleTokenize}>Tokenize</Button>
@@ -351,11 +381,11 @@ const  convertFullNameToAbbreveation = (fullName: string): string => {
             }
 
             {
-              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "approved_unpaid" || invoice?.status?.toLowerCase() === "tokenized"))
+              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "confirmed" || invoice?.status?.toLowerCase() === "tokenized"))
 
               &&
               <Link href={`/dashboard/invoices/${invoiceId}/invoiceFinance/createInvoiceFinance`}>
-              <Button disabled={isTokenizing}>Request Financing</Button>
+                <Button>Request Financing</Button>
               </Link>
 
             }
@@ -420,7 +450,15 @@ function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col sm:flex-row">
       <div className="font-medium text-gray-600 w-40">{label}</div>
-      <div className="text-gray-800">{value}</div>
+
+      {
+
+        label === "Delivery Proof Link" ?
+          <Link className="text-gray-800" href={value}>{value?.toString()?.slice(0, value?.indexOf("?"))}</Link>
+          :
+          <div className="text-gray-800">{value}</div>
+
+      }
     </div>
   );
 }

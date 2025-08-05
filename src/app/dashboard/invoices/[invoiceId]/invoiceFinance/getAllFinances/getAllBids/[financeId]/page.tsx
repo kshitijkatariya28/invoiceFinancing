@@ -10,8 +10,11 @@ import { Button } from '@/components/ui/Button';
 
 import { useAuth } from '@/hooks/useAuth';
 
+import { useRouter } from 'next/navigation';
+
 export default function BidsByFinancePage() {
   const { financeId } = useParams();
+  const router = useRouter();
   const {user} = useAuth();
   const [bids, setBids] = useState<FinanceBidBasic[]>([]);
   const [loading, setLoading] = useState(true);
@@ -63,7 +66,11 @@ export default function BidsByFinancePage() {
 
       toast.success("Bid has been accepted successfully")
 
+      setTimeout(() => {
 
+          router.push("/dashboard/invoices")
+
+      }, 1000)
 
     } catch (error: any) {
 
@@ -92,6 +99,10 @@ export default function BidsByFinancePage() {
             <div>
               <span className="text-gray-500 text-xs">Bid ID</span>
               <div className="font-medium">{bid.id}</div>
+            </div>
+            <div>
+              <span className="text-gray-500 text-xs">Financier</span>
+              <div className="font-medium">{bid.financier_name}</div>
             </div>
             <div>
               <span className="text-gray-500 text-xs">Amount</span>

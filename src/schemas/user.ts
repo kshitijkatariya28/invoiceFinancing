@@ -10,6 +10,7 @@ export interface UserRegister {
   password: string;                  // Min 8 characters recommended
   confirm_password: string;          // Must match password
   full_name?: string;                // Optional full name
+  username: string;                
   referral_code?: string;            // Optional referral code
   country_code?: string;             // ISO Alpha-2 or E.164 prefix
 }

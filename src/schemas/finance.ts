@@ -44,7 +44,7 @@ export interface FinanceBidCreate {
   expected_return: number;
   collateral_type: string;
   disbursement_mode: string;
-  vault_wallet: string;
+  // vault_wallet: string;
   status: string;
   bid_type: string;
   bid_expiry: string; // ISO date string (e.g., "2025-07-10T19:47:48.990Z")
@@ -173,7 +173,8 @@ export interface InvoiceFinance {
   notes: string;
   tx_hash: string;
   id: string;
-  financier_id: string;
+  financier_id?: string;
+  financier_name: string;
   submitted_at: string;
   accepted_at: string;
   rejected_at: string;
@@ -185,6 +186,7 @@ export interface FinanceBidBasic {
   amount: string;
   description: string;
   finance_id: string;
+  financier_name: string;
   financier_id: string;
 }
 
@@ -209,5 +211,6 @@ export interface AcceptBid{
   finance_id: string;
   amount: string;
   financier_id: string;
+  // financier_name: string;
 
 }

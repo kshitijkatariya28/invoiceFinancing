@@ -9,8 +9,9 @@
 // }
 
 export interface InvoiceCreate {
-  buyer_id: string;
-  financier_id: string;
+  buyer_id?: string;
+  buyer_name: string;
+  // financier_id: string;
   amount: number;
   currency: string;
   issue_date: string;
@@ -46,8 +47,10 @@ export interface InvoiceUpdate {
 
 export interface InvoiceOut {
   id: string;
-  supplier_id: string;
-  buyer_id: string;
+  supplier_id?: string;
+  buyer_id?: string;
+  supplier_name: string;
+  buyer_name: string;
   // financer_id: string;
   financier_id: string;
   amount: number;
@@ -61,4 +64,5 @@ export interface InvoiceOut {
   invoice_number: string;
   delivery_proof_link: string;
   payment_terms: string;
+  tx_hash: string;
 }

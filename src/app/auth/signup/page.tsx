@@ -24,7 +24,8 @@ const SignupSchema = z
     password: z.string().min(8, { message: 'Password must be at least 8 characters' }),
     role: z.string({ message: 'Please Provide Role' }),
     confirm_password: z.string(),
-    full_name: z.string().optional(),
+    // full_name: z.string().optional(),
+    username: z.string(),
     country_code: z.string().optional(),
     referral_code: z.string().optional(),
   })
@@ -150,11 +151,11 @@ export default function SignupPage() {
               <Input
                 type="text"
                 placeholder="Enter Your Full Name"
-                {...register('full_name')}
+                {...register('username')}
                 required
               />
-              {errors.full_name && (
-                <p className="text-sm text-red-600 mt-1">{errors.full_name.message}</p>
+              {errors.username && (
+                <p className="text-sm text-red-600 mt-1">{errors.username.message}</p>
               )}
             </div>
 

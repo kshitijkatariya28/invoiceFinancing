@@ -3,6 +3,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+[data-radix-popper-content-wrapper] *:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
 /* Smooth scroll and font settings */
 html {
   scroll-behavior: smooth;

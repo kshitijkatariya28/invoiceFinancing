@@ -87,7 +87,10 @@ export class InvoiceService {
       
       if(action === "mark-paid"){
 
-        const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}?amount=${amount}`, {}, this.getAuthHeaders());
+        // const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}?amount=${amount}`, {}, this.getAuthHeaders());
+        const response = await axios.post(`${API_BASE_URL}/api/v1/repayments/onchain/deposit?invoice_id=${invoiceId}&amount_wei=${amount}`, {}, this.getAuthHeaders());
+
+        console.log("the response i am getting from mark paid is", response?.data);
         return response.data;
 
       } else if(action === "confirm"){

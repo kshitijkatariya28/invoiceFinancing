@@ -15,6 +15,7 @@ import {
 
 import { API_BASE_URL } from '@/lib/constants';
 import { getAccessToken } from '@/lib/authHelpers';
+import { response } from 'express';
 
 
 const BASE_URL = `${API_BASE_URL}/api/v1/user`;
@@ -149,6 +150,28 @@ static async updateUserStatus(userId: string, isActive: boolean): Promise<void> 
     console.error(`[UserService] Failed to update status for user ${userId}:`, error);
     throw new Error('Failed to update user status');
   }
+}
+
+static async getAllBuyers(): Promise<[{username: string}] | void>{
+
+  try {
+
+    const token = getAccessToken();
+    
+    const response = await axios?.get(`${BASE_URL}/get-all-buyers`, {headers: {"Authorization": `Bearer ${token}`}});
+
+    return response?.data;
+
+  } catch (error: any) {
+
+    console.log("Failed to get the buyer list", error);
+
+    throw error?.message;
+
+
+    
+  }
+
 }
 
 }

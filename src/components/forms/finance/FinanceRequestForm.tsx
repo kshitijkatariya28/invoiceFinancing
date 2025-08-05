@@ -31,7 +31,7 @@ export function FinanceRequestForm() {
       expected_return: 0,
       collateral_type: "",
       disbursement_mode: "",
-      vault_wallet: "",
+      // vault_wallet: "",
       status: "Pending",
       bid_type: "Manual",
       bid_expiry: new Date().toISOString(),
@@ -55,7 +55,7 @@ export function FinanceRequestForm() {
         expected_return: Number(data?.expected_return),
         collateral_type: data?.collateral_type,
         disbursement_mode: data?.disbursement_mode,
-        vault_wallet: data?.vault_wallet,
+        // vault_wallet: data?.vault_wallet,
         status: data?.status,
         bid_type: data?.bid_type,
         bid_expiry: data?.bid_expiry,
@@ -180,14 +180,14 @@ export function FinanceRequestForm() {
         />
       </div>
 
-      <div>
+      {/* <div>
         <label className="block font-medium mb-1">Vault Wallet</label>
         <input
           type="text"
           {...register("vault_wallet", { required: "Vault wallet is required" })}
           className="input input-bordered w-full"
         />
-      </div>
+      </div> */}
 
       <div>
         <label className="block font-medium mb-1">Bid Expiry</label>

@@ -140,17 +140,45 @@ export function PopoverFormButton({
   )
 }
  
+// const useClickOutside = (
+//   ref: RefObject<HTMLElement>,
+//   handleOnClickOutside: (event: MouseEvent | TouchEvent) => void
+// ) => {
+//   useEffect(() => {
+//     const listener = (event: MouseEvent | TouchEvent) => {
+//       if (!ref.current || ref.current.contains(event.target as Node)) {
+//         return
+//       }
+//       handleOnClickOutside(event)
+//     }
+//     document.addEventListener("mousedown", listener)
+//     document.addEventListener("touchstart", listener)
+//     return () => {
+//       document.removeEventListener("mousedown", listener)
+//       document.removeEventListener("touchstart", listener)
+//     }
+//   }, [ref, handleOnClickOutside])
+// }
+ 
 const useClickOutside = (
   ref: RefObject<HTMLElement>,
   handleOnClickOutside: (event: MouseEvent | TouchEvent) => void
 ) => {
   useEffect(() => {
     const listener = (event: MouseEvent | TouchEvent) => {
-      if (!ref.current || ref.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+
+      if (
+        !ref.current ||
+        ref.current.contains(target) ||
+        (document.querySelector(".inner-popover")?.contains(target))
+      ) {
         return
       }
+
       handleOnClickOutside(event)
     }
+
     document.addEventListener("mousedown", listener)
     document.addEventListener("touchstart", listener)
     return () => {
@@ -159,7 +187,8 @@ const useClickOutside = (
     }
   }, [ref, handleOnClickOutside])
 }
- 
+
+
 export function PopoverFormSuccess({
   title = "Success",
   description = "Thank you for your submission",

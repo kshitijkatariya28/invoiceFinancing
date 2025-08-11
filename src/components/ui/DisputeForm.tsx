@@ -32,7 +32,7 @@ const disputeSchema = z.object({
 
 type DisputeFormValues = z.infer<typeof disputeSchema>
 
-export default function DisputeForm({invoiceId}: {invoiceId: string}) {
+export default function DisputeForm({invoiceId, againstPartyList}: {invoiceId: string, againstPartyList: string[]}) {
 
   const {user} = useAuth();
 
@@ -40,7 +40,6 @@ export default function DisputeForm({invoiceId}: {invoiceId: string}) {
   const [open, setOpen] = useState(false)
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [againstPartyList, setAgainstPartyList] = useState<[] | null>(null);
 
   const {
     register,
@@ -179,7 +178,7 @@ export default function DisputeForm({invoiceId}: {invoiceId: string}) {
         <Controller
           control={control}
           name="against_party"
-          rules={{ required: "Buyer is required" }}
+          rules={{ required: "Against Party is required" }}
           render={({ field }) => {
             const selected = field.value;
             const triggerRef = useRef<HTMLDivElement>(null);
@@ -221,7 +220,7 @@ export default function DisputeForm({invoiceId}: {invoiceId: string}) {
                         type="text"
                         readOnly
                         value={selected || ""}
-                        placeholder="Select buyer"
+                        placeholder="Select Against Party"
                         className={cn(
                           "form-input w-full pr-10 text-left cursor-pointer text-sm",
                           "border border-gray-300",
@@ -237,7 +236,7 @@ export default function DisputeForm({invoiceId}: {invoiceId: string}) {
                     side="bottom"
                     align="start"
                     sideOffset={4}
-                    className="p-0 shadow-md rounded-md overflow-hidden z-50"
+                    className="inner-popover p-0 shadow-md rounded-md overflow-hidden z-50"
                     style={{
                       width: triggerWidth || "100%",
                       maxHeight: "240px",
@@ -245,13 +244,13 @@ export default function DisputeForm({invoiceId}: {invoiceId: string}) {
                   >
                     <Command className="w-full ring-0 focus:ring-0 focus-visible:ring-0 outline-none focus:outline-none">
                       <CommandInput
-                        placeholder="Search buyer..."
+                        placeholder="Search User..."
                         className="px-3 py-2 w-full text-sm bg-white border-none outline-none shadow-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
                       />
                       <CommandEmpty className="p-2 text-center text-sm text-gray-500">
-                        No buyer found.
+                        No User found.
                       </CommandEmpty>
-                      <CommandGroup>
+                      <CommandGroup className="overflow-y-auto h-[100px]">
                         {againstPartyList?.map((againstParty, index) => (
                           <CommandItem
                             key={index}
@@ -313,7 +312,7 @@ export default function DisputeForm({invoiceId}: {invoiceId: string}) {
               </Button>
             </div>
           ) : (
-            <Button type="button" onClick={onFileSubmit} variant="default">
+            <Button type="button" size={"sm"} className="h-[1.7rem]" onClick={onFileSubmit} variant="default">
               Upload File
             </Button>
           )}

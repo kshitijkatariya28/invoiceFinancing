@@ -174,6 +174,25 @@ static async getAllBuyers(): Promise<[{username: string}] | void>{
 
 }
 
+static async getAllRoles(): Promise<[{username: string}] | void> {
+
+  try {
+
+    const token = getAccessToken();
+
+    const response = await axios.get(`${BASE_URL}/get-user-role`, {headers: {"Authorization": `Bearer ${token}`}});
+    return response?.data;
+
+  } catch (error) {
+
+    console.log(error);
+
+    throw new Error(JSON.stringify(error));
+    
+  }
+
+}
+
 }
 
 

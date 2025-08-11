@@ -14,6 +14,7 @@ import moment from 'moment-timezone';
 import { FaChevronDown, FaChevronCircleUp, FaChevronUp } from "react-icons/fa";
 import PopoverFormFeedbackExample from '@/components/ui/DisputeForm';
 import DisputeForm from '@/components/ui/DisputeForm';
+import { UserService } from '@/services/user.service';
 
 
 
@@ -40,6 +41,8 @@ export default function InvoiceDetailPage() {
   const [isFractionalizing, setIsFractionalizing] = useState<boolean>(false);
 
   const [fractionInput , setFractionInput] = useState<string>();
+  const [againstPartyList, setAgainstPartyList] = useState<string[] | null>(null);
+
 
 
   // const [markAsPaidExpired , setMarkAsPaidExpired] = useState<boolean>(false);
@@ -129,6 +132,26 @@ export default function InvoiceDetailPage() {
       }
     };
 
+    const fetchAllRolesList = async() => {
+
+      try {
+        
+        const response = await UserService.getAllRoles();
+
+        console.log("The response we are getting from all the roles api is", response);
+
+        const usernameList = response?.map((role) => role.username);
+
+        setAgainstPartyList(usernameList!);
+
+      } catch (error) {
+
+        console.log(error);
+        
+      }
+
+    }
+
     // const checkExpiryForBuyer = () => {
 
     //     const confirmedTime = localStorage.getItem("confirmedTime");
@@ -154,6 +177,7 @@ export default function InvoiceDetailPage() {
     // }
 
     fetchInvoice();
+    fetchAllRolesList();
 
     // if(invoice?.status?.toLowerCase() === "confirmed" ){
 
@@ -470,7 +494,7 @@ export default function InvoiceDetailPage() {
 
               (<div className='flex items-center justify-center'>
 
-                <DisputeForm invoiceId={invoiceId! as string}/>
+                <DisputeForm invoiceId={invoiceId! as string} againstPartyList={againstPartyList!}/>
 
               </div>)
 

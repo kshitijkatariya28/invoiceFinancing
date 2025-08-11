@@ -12,6 +12,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { DateTime } from 'luxon';
 import moment from 'moment-timezone';
 import { FaChevronDown, FaChevronCircleUp, FaChevronUp } from "react-icons/fa";
+import PopoverFormFeedbackExample from '@/components/ui/DisputeForm';
+import DisputeForm from '@/components/ui/DisputeForm';
 
 
 
@@ -32,6 +34,12 @@ export default function InvoiceDetailPage() {
   const [isMarkingFunded, setIsMarkingFunded] = useState(false);
 
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
+
+  const [showFractionModal, setShowFractionModal] = useState<boolean>(false);
+
+  const [isFractionalizing, setIsFractionalizing] = useState<boolean>(false);
+
+  const [fractionInput , setFractionInput] = useState<string>();
 
 
   // const [markAsPaidExpired , setMarkAsPaidExpired] = useState<boolean>(false);
@@ -107,6 +115,8 @@ export default function InvoiceDetailPage() {
             delivery_proof_link: data.delivery_proof_link || '',
             invoice_number: data.invoice_number || '',
           });
+
+          localStorage.setItem(invoiceId, data.status);
         } else {
           throw new Error('Invalid invoice ID');
         }
@@ -264,6 +274,49 @@ export default function InvoiceDetailPage() {
     }
   };
 
+  const handleFractionalize = async () => {
+  try {
+    setIsFractionalizing(true);
+    
+    if (!fractionInput || isNaN(Number(fractionInput)) || Number(fractionInput) <= 0) {
+      toast.error("Enter a valid number");
+      return;
+    }
+
+    const response = await InvoiceService.fractionaliseInvoice(invoice?.id!, Number(fractionInput));
+
+    console.log("The response we are getting is in fractionalised", response);
+
+    if(!response){
+
+      toast.error("Failed To Fractionlised Invoice");
+      return;
+
+    }
+
+    toast.success("Invoice Fractionalized Successfully");
+
+    localStorage.setItem(invoiceId as string, "fractionised");
+
+    setTimeout(() => {
+
+      router.push(`/dashboard/invoices/${invoiceId}/invoiceFinance/createInvoiceFinance`)
+
+    }, 1000);
+
+
+// /dashboard/invoices/77195fcb-da2a-420b-a2a6-579ab0393533/invoiceFinance/createInvoiceFinance
+
+  } catch (error: any) {
+    toast.error(error?.message || "Failed to fractionalize token");
+  } finally {
+    setIsFractionalizing(false);
+    setShowFractionModal(false);
+
+  }
+   };
+
+
 
 
   if (loading) return <p className="text-center mt-8">Loading invoice...</p>;
@@ -398,6 +451,56 @@ export default function InvoiceDetailPage() {
 
 
             } */}
+            {
+              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "confirmed"))
+
+                &&
+
+              <Button onClick={() => setShowFractionModal(true)}>
+                Fractionalize Token
+              </Button>
+
+
+            }
+            {
+
+              invoice?.status?.toLowerCase() === "submitted"
+
+              &&
+
+              (<div className='flex items-center justify-center'>
+
+                <DisputeForm invoiceId={invoiceId! as string}/>
+
+              </div>)
+
+            }
+
+
+
+
+            {showFractionModal && (
+              <div className="fixed inset-0 bg-black/40 bg-opacity-50 z-50 flex items-center justify-center">
+                <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+                  <h2 className="text-lg font-semibold mb-4">Fractionalize Token</h2>
+
+                  <label className="block mb-2">Number of Fractions</label>
+                  <Input
+                    type="number"
+                    value={fractionInput}
+                    onChange={(e) => setFractionInput(e.target.value)}
+                    placeholder="e.g. 10"
+                  />
+
+                  <div className="flex justify-end gap-4 mt-6">
+                    <Button variant="outline" onClick={() => setShowFractionModal(false)}>Cancel</Button>
+                    <Button onClick={handleFractionalize} disabled={isFractionalizing}>
+                      {isFractionalizing ? 'Processing...' : 'Submit'}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
 
 
           </div>
@@ -453,7 +556,7 @@ function Detail({ label, value }: { label: string; value: string }) {
 
       {
 
-        label === "Delivery Proof Link" ?
+        (label === "Delivery Proof Link" || label === "Tx Hash") ?
           <Link className="text-gray-800" href={value}>{value?.toString()?.slice(0, value?.indexOf("?"))}</Link>
           :
           <div className="text-gray-800">{value}</div>

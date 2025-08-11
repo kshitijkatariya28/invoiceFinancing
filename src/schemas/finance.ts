@@ -39,6 +39,7 @@ export interface FinanceBidCreate {
   interest_rate: number;
   tenure: number;
   notes?: string;
+  numberOfFractions?: number;
 
   advance_pct: number;
   expected_return: number;

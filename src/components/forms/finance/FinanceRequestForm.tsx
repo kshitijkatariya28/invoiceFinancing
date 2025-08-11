@@ -27,6 +27,7 @@ export function FinanceRequestForm() {
       interest_rate: 0,
       tenure: 30,
       notes: "",
+      numberOfFractions: 0,
       advance_pct: 0,
       expected_return: 0,
       collateral_type: "",
@@ -51,6 +52,7 @@ export function FinanceRequestForm() {
         interest_rate: Number(data?.interest_rate),
         tenure: Number(data?.tenure),
         notes: data?.notes,
+        numberOfFractions: Number(data?.numberOfFractions),
         advance_pct: Number(data?.advance_pct),
         expected_return: Number(data?.expected_return),
         collateral_type: data?.collateral_type,
@@ -179,6 +181,24 @@ export function FinanceRequestForm() {
           className="input input-bordered w-full"
         />
       </div>
+
+        {
+
+          localStorage?.getItem(invoiceId) === "fractionalised_tokenisation"
+
+          &&
+
+      <div>
+        
+        <label className="block font-medium mb-1">Number Of Fractions</label>
+        <input
+          type="number"
+          {...register("numberOfFractions", { required: "Number Of Fractions are required" })}
+          className="input input-bordered w-full"
+        />
+      </div>
+    
+    }
 
       {/* <div>
         <label className="block font-medium mb-1">Vault Wallet</label>

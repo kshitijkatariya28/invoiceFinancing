@@ -19,9 +19,10 @@ export interface InvoiceCreate {
   invoice_number: string;
   description?: string;
   payment_terms: string;
-  delivery_proof_link: string;
-  ipfs_hash: string;
-  finance_requested: boolean;
+  file: FormData;
+  // delivery_proof_link: string;
+  // ipfs_hash: string;
+  // finance_requested: boolean;
 }
 
  

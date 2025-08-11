@@ -52,6 +52,7 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
   // const [ipfsLink, setIpfsLink] = useState<string | null>(null);
   // const [ipfsHash, setIpfsHash] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  // const [fileFormData, setFileFormData] = useState<FormData | null>(null);
 
   const [buyerList, setBuyerList] = useState<string[] | null>(null);
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -67,56 +68,67 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
     console.log("Is it here??")
     try {
 
-      let ipfsLink = null;
-      let ipfsHash = null;
+      // let ipfsLink = null;
+      // let ipfsHash = null;
 
-      // Upload the file only when the form is valid and being submitted
-      if (!selectedFile) {
+      // // Upload the file only when the form is valid and being submitted
+      // if (!selectedFile) {
 
-        toast.error("Please Upload The Invoice As Proof");
-        return;
+      //   toast.error("Please Upload The Invoice As Proof");
+      //   return;
 
-      }
+      // }
+      // const formData = new FormData();
+      // formData.append("file", selectedFile);
+
+      // console.log("The file details are", selectedFile);
+
+      // const uploadRequest = await axios.post("/api/ipfs", formData);
+      // const uploadResult = uploadRequest.data;
+      // ipfsLink = uploadResult.url;
+      // ipfsHash = uploadResult.cid;
+
+      // console.log("File uploaded to IPFS:", { ipfsLink, ipfsHash });
+
+      // if (!ipfsHash || !ipfsLink) {
+
+      //   toast.error("Failed To Upload Invoice");
+      //   return;
+
+      // }
+
+      // const payload = {
+      //   buyer_name: data.buyer_name,
+      //   // financier_id: data.financier_id,
+      //   amount: data.amount,
+      //   currency: data.currency,
+      //   issue_date: new Date().toISOString().split("T")[0],
+      //   due_date: data.due_date,
+      //   invoice_number: data.invoice_number,
+      //   description: data.description,
+      //   payment_terms: data.payment_terms,
+      //   file: fileFormData!
+      //   // delivery_proof_link: ipfsLink as string,
+      //   // ipfs_hash: ipfsHash as string,
+      //   // supplier_wallet_address: user?.wallet_address?.toString(),
+      //   // buyer_wallet_address: "0xF95dBc34324327F189Bfb567d6FC7aC923bCeaf8",
+      //   // finance_requested: true,
+      // };
+
+      // console.log("The payload we are getting is", payload)
+
       const formData = new FormData();
-      formData.append("file", selectedFile);
+      formData.append("buyer_name", data.buyer_name);
+      formData.append("amount", String(data.amount));
+      formData.append("currency", data.currency);
+      formData.append("issue_date", new Date().toISOString().split("T")[0]);
+      formData.append("due_date", data.due_date);
+      formData.append("invoice_number", data.invoice_number);
+      formData.append("description", data.description || "");
+      formData.append("payment_terms", data.payment_terms || "");
+      formData.append("file", selectedFile!);
 
-      console.log("The file details are", selectedFile);
-
-      const uploadRequest = await axios.post("/api/ipfs", formData);
-      const uploadResult = uploadRequest.data;
-      ipfsLink = uploadResult.url;
-      ipfsHash = uploadResult.cid;
-
-      console.log("File uploaded to IPFS:", { ipfsLink, ipfsHash });
-
-      if (!ipfsHash || !ipfsLink) {
-
-        toast.error("Failed To Upload Invoice");
-        return;
-
-      }
-
-      const payload = {
-        buyer_name: data.buyer_name,
-        // financier_id: data.financier_id,
-        amount: data.amount,
-        currency: data.currency,
-        issue_date: new Date().toISOString().split("T")[0],
-        due_date: data.due_date,
-        invoice_number: data.invoice_number,
-        description: data.description,
-        payment_terms: data.payment_terms,
-        delivery_proof_link: ipfsLink as string,
-        ipfs_hash: ipfsHash as string,
-        supplier_wallet_address: user?.wallet_address?.toString(),
-        buyer_wallet_address: "0xF95dBc34324327F189Bfb567d6FC7aC923bCeaf8",
-        finance_requested: true,
-      };
-
-      console.log("The payload we are getting is", payload)
-
-
-      const response = await InvoiceService.createInvoice(payload);
+      const response = await InvoiceService.createInvoice(formData);
 
       console.log("the response we are getting from creating an invoice is", response)
 
@@ -146,8 +158,12 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
         if (element.files && element.files?.length > 0) {
 
           const file = element?.files?.[0];
-          console.log("file we are getting is", file)
+          console.log("file we are getting is", file);
+
           setSelectedFile(file)
+          // const formData = new FormData();
+          // formData.append("file", file);
+          // setFileFormData(formData);
 
         }
 
@@ -212,7 +228,7 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
         </div> */}
 
 
-{/* 
+        {/* 
         <Controller
           control={control}
           name="buyer_id"
@@ -324,120 +340,116 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
           }}
         /> */}
 
-<Controller
-  control={control}
-  name="buyer_name"
-  rules={{ required: "Buyer is required" }}
-  render={({ field }) => {
-    const selected = field.value;
-    const triggerRef = useRef<HTMLDivElement>(null);
-    const [triggerWidth, setTriggerWidth] = useState<number>(0);
+        <Controller
+          control={control}
+          name="buyer_name"
+          rules={{ required: "Buyer is required" }}
+          render={({ field }) => {
+            const selected = field.value;
+            const triggerRef = useRef<HTMLDivElement>(null);
+            const [triggerWidth, setTriggerWidth] = useState<number>(0);
 
-    useEffect(() => {
-      const updateWidth = () => {
-        if (triggerRef.current) {
-          setTriggerWidth(triggerRef.current.offsetWidth);
-        }
-      };
+            useEffect(() => {
+              const updateWidth = () => {
+                if (triggerRef.current) {
+                  setTriggerWidth(triggerRef.current.offsetWidth);
+                }
+              };
 
-      updateWidth();
+              updateWidth();
 
-      const observer = new ResizeObserver(() => updateWidth());
-      if (triggerRef.current) {
-        observer.observe(triggerRef.current);
-      }
+              const observer = new ResizeObserver(() => updateWidth());
+              if (triggerRef.current) {
+                observer.observe(triggerRef.current);
+              }
 
-      window.addEventListener("resize", updateWidth);
+              window.addEventListener("resize", updateWidth);
 
-      return () => {
-        window.removeEventListener("resize", updateWidth);
-        observer.disconnect();
-      };
-    }, []);
+              return () => {
+                window.removeEventListener("resize", updateWidth);
+                observer.disconnect();
+              };
+            }, []);
 
-    return (
-      <div className="space-y-1 w-full">
-        <label className="form-label">Select Buyer</label>
-        <Popover open={isOpen} onOpenChange={setIsOpen}>
-          <PopoverTrigger asChild>
-            <div
-              ref={triggerRef}
-              className="relative w-full cursor-pointer"
-              onClick={() => setIsOpen(true)}
-            >
-              <input
-                type="text"
-                readOnly
-                value={selected || ""}
-                placeholder="Select buyer"
-                className={cn(
-                  "form-input w-full pr-10 text-left cursor-pointer text-sm",
-                  "border border-gray-300",
-                  "focus:outline-none focus:ring-0 focus-visible:ring-0 ring-0",
-                  !selected && "text-gray-400"
-                )}
-              />
-              <ChevronsUpDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
-            </div>
-          </PopoverTrigger>
+            return (
+              <div className="space-y-1 w-full">
+                <label className="form-label">Select Buyer</label>
+                <Popover open={isOpen} onOpenChange={setIsOpen}>
+                  <PopoverTrigger asChild>
+                    <div
+                      ref={triggerRef}
+                      className="relative w-full cursor-pointer"
+                      onClick={() => setIsOpen(true)}
+                    >
+                      <input
+                        type="text"
+                        readOnly
+                        value={selected || ""}
+                        placeholder="Select buyer"
+                        className={cn(
+                          "form-input w-full pr-10 text-left cursor-pointer text-sm",
+                          "border border-gray-300",
+                          "focus:outline-none focus:ring-0 focus-visible:ring-0 ring-0",
+                          !selected && "text-gray-400"
+                        )}
+                      />
+                      <ChevronsUpDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                    </div>
+                  </PopoverTrigger>
 
-          <PopoverContent
-            side="bottom"
-            align="start"
-            sideOffset={4}
-            className="p-0 shadow-md rounded-md overflow-hidden z-50"
-            style={{
-              width: triggerWidth || "100%",
-              maxHeight: "240px",
-            }}
-          >
-            <Command className="w-full ring-0 focus:ring-0 focus-visible:ring-0 outline-none focus:outline-none">
-              <CommandInput
-                placeholder="Search buyer..."
-                className="px-3 py-2 w-full text-sm bg-white border-none outline-none shadow-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
-              />
-              <CommandEmpty className="p-2 text-center text-sm text-gray-500">
-                No buyer found.
-              </CommandEmpty>
-              <CommandGroup>
-                {buyerList?.map((buyer, index) => (
-                  <CommandItem
-                    key={index}
-                    value={buyer}
-                    onSelect={(currentValue) => {
-                      field.onChange(currentValue);
-                      setIsOpen(false);
+                  <PopoverContent
+                    side="bottom"
+                    align="start"
+                    sideOffset={4}
+                    className="p-0 shadow-md rounded-md overflow-hidden z-50"
+                    style={{
+                      width: triggerWidth || "100%",
+                      maxHeight: "240px",
                     }}
-                    className={cn(
-                      "cursor-pointer px-3 py-2 hover:bg-gray-100 flex items-center",
-                      selected === buyer ? "bg-blue-100" : ""
-                    )}
                   >
-                    <Check
-                      className={cn(
-                        "mr-2 h-4 w-4 text-blue-600",
-                        selected === buyer ? "opacity-100" : "opacity-0"
-                      )}
-                    />
-                    {buyer}
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </Command>
-          </PopoverContent>
-        </Popover>
+                    <Command className="w-full ring-0 focus:ring-0 focus-visible:ring-0 outline-none focus:outline-none">
+                      <CommandInput
+                        placeholder="Search buyer..."
+                        className="px-3 py-2 w-full text-sm bg-white border-none outline-none shadow-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+                      />
+                      <CommandEmpty className="p-2 text-center text-sm text-gray-500">
+                        No buyer found.
+                      </CommandEmpty>
+                      <CommandGroup>
+                        {buyerList?.map((buyer, index) => (
+                          <CommandItem
+                            key={index}
+                            value={buyer}
+                            onSelect={(currentValue) => {
+                              field.onChange(currentValue);
+                              setIsOpen(false);
+                            }}
+                            className={cn(
+                              "cursor-pointer px-3 py-2 hover:bg-gray-100 flex items-center",
+                              selected === buyer ? "bg-blue-100" : ""
+                            )}
+                          >
+                            <Check
+                              className={cn(
+                                "mr-2 h-4 w-4 text-blue-600",
+                                selected === buyer ? "opacity-100" : "opacity-0"
+                              )}
+                            />
+                            {buyer}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
 
-        {errors.buyer_name && (
-          <p className="form-error mt-1">{errors.buyer_name.message}</p>
-        )}
-      </div>
-    );
-  }}
-/>
-
-
-
-
+                {errors.buyer_name && (
+                  <p className="form-error mt-1">{errors.buyer_name.message}</p>
+                )}
+              </div>
+            );
+          }}
+        />
 
 
         <div>

@@ -22,7 +22,7 @@ export class DisputeService {
   }
 
 //exists
-  static async createDispute(payload: DisputeCreate): Promise<DisputeOut> {
+  static async createDispute(payload: FormData): Promise<DisputeOut> {
     try {
       // const response = await axios.post(`${BASE_URL}`, payload, this.getAuthHeaders());
       const response = await axios.post(`${API_BASE_URL}/disputes/`, payload, this.getAuthHeaders());

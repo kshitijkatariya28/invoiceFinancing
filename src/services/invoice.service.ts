@@ -7,7 +7,7 @@ import {
   InvoiceOut,
   InvoiceUpdate,
 } from '@/schemas/invoice';
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/invoices`;
 
@@ -21,7 +21,8 @@ export class InvoiceService {
   }
 
   // Create invoice
-  static async createInvoice(payload: InvoiceCreate): Promise<InvoiceOut> {
+  // static async createInvoice(payload: InvoiceCreate): Promise<InvoiceOut> {
+  static async createInvoice(payload: FormData): Promise<InvoiceOut> {
     try {
       const response = await axios.post(`${BASE_URL}/`, payload, this.getAuthHeaders());
       return response.data;
@@ -87,8 +88,8 @@ export class InvoiceService {
       
       if(action === "mark-paid"){
 
-        // const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}?amount=${amount}`, {}, this.getAuthHeaders());
-        const response = await axios.post(`${API_BASE_URL}/api/v1/repayments/onchain/deposit?invoice_id=${invoiceId}&amount_wei=${amount}`, {}, this.getAuthHeaders());
+        const response = await axios.post(`${BASE_URL}/${invoiceId}/${action}?amount=${amount}`, {}, this.getAuthHeaders());
+        // const response = await axios.post(`${API_BASE_URL}/api/v1/repayments/onchain/deposit?invoice_id=${invoiceId}&amount_wei=${amount}`, {}, this.getAuthHeaders());
 
         console.log("the response i am getting from mark paid is", response?.data);
         return response.data;
@@ -131,6 +132,25 @@ export class InvoiceService {
       console.error(`[InvoiceService] Tokenize invoice ${invoiceId} failed:`, error);
       throw new Error(error?.response?.data?.detail || 'Failed to tokenize invoice');
     }
+  }
+
+
+  static async fractionaliseInvoice(invoice_id: string, num_fractions: number): Promise<AxiosResponse | void> {
+
+    try {
+
+      const response = await axios.post(`${API_BASE_URL}/fractionalize/create/fractionalize`, {invoice_id,num_fractions}, this.getAuthHeaders());
+
+      return response?.data;
+      
+    } catch (error: any) {
+
+      console.log(error);
+
+      throw new Error(error?.message);
+      
+    }
+
   }
 
   // Mark invoice as funded

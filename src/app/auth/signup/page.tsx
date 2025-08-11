@@ -20,7 +20,7 @@ const SignupSchema = z
   .object({
     email: z.string().email({ message: 'Valid email required' }),
     mobile_number: z.string().min(10, { message: 'Mobile number required' }),
-    wallet_address: z.string().length(42, { message: "Please Provide Valid Address" }),
+    private_key: z.string({message: "Please Provide Private Key"}),
     password: z.string().min(8, { message: 'Password must be at least 8 characters' }),
     role: z.string({ message: 'Please Provide Role' }),
     confirm_password: z.string(),
@@ -150,7 +150,7 @@ export default function SignupPage() {
             <div>
               <Input
                 type="text"
-                placeholder="Enter Your Full Name"
+                placeholder="Enter Your Username"
                 {...register('username')}
                 required
               />
@@ -184,13 +184,13 @@ export default function SignupPage() {
             </div>
             <div>
               <Input
-                placeholder="Enter Your Wallet Address"
-                {...register('wallet_address')}
+                placeholder="Enter Your Private Key"
+                {...register('private_key')}
                 required
                 type='tel'
               />
-              {errors.wallet_address && (
-                <p className="text-sm text-red-600 mt-1">{errors.wallet_address.message}</p>
+              {errors.private_key && (
+                <p className="text-sm text-red-600 mt-1">{errors.private_key.message}</p>
               )}
             </div>
 

@@ -367,7 +367,7 @@ export default function InvoiceDetailPage() {
       </div>
       {!editing ? (
         <>
-          <div className="grid gap-4 border rounded-md p-4 bg-white shadow">
+          <div className="grid gap-4 border rounded-md p-4 bg-white shadow text-wrap">
             <Detail label="Invoice ID" value={invoice.id} />
             <Detail label="Supplier" value={invoice.supplier_name} />
             <Detail label="Buyer" value={invoice.buyer_name} />
@@ -488,7 +488,7 @@ export default function InvoiceDetailPage() {
             }
             {
 
-              invoice?.status?.toLowerCase() === "submitted"
+              invoice?.status?.toLowerCase() !== "draft"
 
               &&
 
@@ -580,8 +580,13 @@ function Detail({ label, value }: { label: string; value: string }) {
 
       {
 
-        (label === "Delivery Proof Link" || label === "Tx Hash") ?
-          <Link className="text-gray-800" href={value}>{value?.toString()?.slice(0, value?.indexOf("?"))}</Link>
+        (label === "Delivery Proof Link") ?
+          <Link className="text-gray-800" target='_blank' href={value}>{"Document IPFS Link"}</Link>
+          
+          :
+          (label === "Tx Hash") ? 
+          
+          <Link className="text-gray-800" target='_blank' href={`https://protojumbo.jumbochain.org/tx/0x${value}`}>{`0x${value?.slice(0,7)}...${value?.slice(37)}`}</Link>
           :
           <div className="text-gray-800">{value}</div>
 

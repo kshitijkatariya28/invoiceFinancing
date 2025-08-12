@@ -11,7 +11,7 @@ import { toast } from "react-hot-toast";
 // export function FinanceRequestForm({ invoiceId, financierId }: Props) {
 export function FinanceRequestForm() {
 
-  const {invoiceId}: {invoiceId: string} = useParams();
+  const { invoiceId }: { invoiceId: string } = useParams();
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -45,23 +45,48 @@ export function FinanceRequestForm() {
     try {
       setServerError(null);
 
-      const payload = {
-        // invoice_id: data.invoice_id,
-        invoice_id: invoiceId,
-        amount_offered: Number(data?.amount_offered),
-        interest_rate: Number(data?.interest_rate),
-        tenure: Number(data?.tenure),
-        notes: data?.notes,
-        numberOfFractions: Number(data?.numberOfFractions),
-        advance_pct: Number(data?.advance_pct),
-        expected_return: Number(data?.expected_return),
-        collateral_type: data?.collateral_type,
-        disbursement_mode: data?.disbursement_mode,
-        // vault_wallet: data?.vault_wallet,
-        status: data?.status,
-        bid_type: data?.bid_type,
-        bid_expiry: data?.bid_expiry,
-      };
+      let payload;
+      if (data.numberOfFractions === 0 || data?.numberOfFractions === null) {
+        payload = {
+          // invoice_id: data.invoice_id,
+          invoice_id: invoiceId,
+          amount_offered: Number(data?.amount_offered),
+          interest_rate: Number(data?.interest_rate),
+          tenure: Number(data?.tenure),
+          notes: data?.notes,
+          // numberOfFractions: Number(data?.numberOfFractions),
+          advance_pct: Number(data?.advance_pct),
+          expected_return: Number(data?.expected_return),
+          collateral_type: data?.collateral_type,
+          disbursement_mode: data?.disbursement_mode,
+          // vault_wallet: data?.vault_wallet,
+          status: data?.status,
+          bid_type: data?.bid_type,
+          bid_expiry: data?.bid_expiry,
+        };
+
+      }else{
+        payload = {
+          // invoice_id: data.invoice_id,
+          invoice_id: invoiceId,
+          amount_offered: Number(data?.amount_offered),
+          interest_rate: Number(data?.interest_rate),
+          tenure: Number(data?.tenure),
+          notes: data?.notes,
+          numberOfFractions: Number(data?.numberOfFractions),
+          advance_pct: Number(data?.advance_pct),
+          expected_return: Number(data?.expected_return),
+          collateral_type: data?.collateral_type,
+          disbursement_mode: data?.disbursement_mode,
+          // vault_wallet: data?.vault_wallet,
+          status: data?.status,
+          bid_type: data?.bid_type,
+          bid_expiry: data?.bid_expiry,
+
+
+      }
+    }
+
 
       console.log("The payload we are sending is", payload);
 
@@ -182,23 +207,23 @@ export function FinanceRequestForm() {
         />
       </div>
 
-        {
+      {
 
-          localStorage?.getItem(invoiceId) === "fractionalised_tokenisation"
+        localStorage?.getItem(invoiceId) === "fractionised"
 
-          &&
+        &&
 
-      <div>
-        
-        <label className="block font-medium mb-1">Number Of Fractions</label>
-        <input
-          type="number"
-          {...register("numberOfFractions", { required: "Number Of Fractions are required" })}
-          className="input input-bordered w-full"
-        />
-      </div>
-    
-    }
+        <div>
+
+          <label className="block font-medium mb-1">Number Of Fractions</label>
+          <input
+            type="number"
+            {...register("numberOfFractions", { required: "Number Of Fractions are required" })}
+            className="input input-bordered w-full"
+          />
+        </div>
+
+      }
 
       {/* <div>
         <label className="block font-medium mb-1">Vault Wallet</label>

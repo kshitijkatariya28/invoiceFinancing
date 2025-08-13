@@ -163,7 +163,7 @@ export function PopoverFormButton({
 // }
  
 const useClickOutside = (
-  ref: RefObject<HTMLElement>,
+  ref: any,
   handleOnClickOutside: (event: MouseEvent | TouchEvent) => void
 ) => {
   useEffect(() => {

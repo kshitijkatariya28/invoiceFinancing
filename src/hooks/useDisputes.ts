@@ -73,7 +73,7 @@ export const useDisputes = () => {
   }, []);
 
   // Create dispute
-  const createDispute = useCallback(async (payload: DisputeCreate): Promise<DisputeOut | null> => {
+  const createDispute = useCallback(async (payload: FormData): Promise<DisputeOut | null> => {
     setLoading(true);
     setError(null);
     try {

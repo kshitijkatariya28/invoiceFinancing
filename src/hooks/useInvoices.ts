@@ -43,7 +43,7 @@ export const useInvoices = () => {
   }, []);
 
   // Create a new invoice
-  const createInvoice = useCallback(async (payload: InvoiceCreate): Promise<InvoiceOut | null> => {
+  const createInvoice = useCallback(async (payload: FormData): Promise<InvoiceOut | null> => {
     setLoading(true);
     setError(null);
     try {

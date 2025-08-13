@@ -27,8 +27,8 @@ export function PopoverForm({
   title = "Feedback",
   showCloseButton = false,
 }: PopoverFormProps) {
-  const ref = useRef<HTMLDivElement>(null)
-  useClickOutside(ref, () => setOpen(false))
+  const ref = useRef<HTMLDivElement | null>(null)
+  useClickOutside(ref as RefObject<HTMLDivElement> , () => setOpen(false))
  
   return (
     <div
@@ -107,13 +107,15 @@ export function PopoverForm({
 export function PopoverFormButton({
   loading,
   text = "submit",
+  type = "submit"
 }: {
   loading: boolean
   text: string
+  type: "button" | "submit" | "reset" | undefined
 }) {
   return (
     <button
-      type="submit"
+      type={type}
       className="ml-auto flex h-6 w-26 items-center justify-center overflow-hidden rounded-md bg-gradient-to-b from-primary/90 to-primary px-3 text-xs font-semibold text-primary-foreground shadow-[0_0_1px_1px_rgba(255,255,255,0.08)_inset,0_1px_1.5px_0_rgba(0,0,0,0.32),0_0_0_0.5px_#1a94ff]"
     >
       <AnimatePresence mode="popLayout" initial={false}>

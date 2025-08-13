@@ -5,6 +5,7 @@ import {
   NotificationCreate,
   NotificationUpdate,
   NotificationOut,
+  DisputeNotifications,
 } from '@/schemas/notification';
 import { getAccessToken } from '@/lib/authHelpers';
 
@@ -103,12 +104,32 @@ export class NotificationService {
       throw new Error(error?.response?.data?.detail || 'Failed to mark notification as read');
     }
   }
-static async markAllAsRead(): Promise<void> {
+  static async markAllAsRead(): Promise<void> {
     try {
       await axios.patch(`${BASE_URL}/read-all`);
     } catch (error: any) {
       console.error('[NotificationService] Failed to mark all as read:', error);
       throw new Error(error?.response?.data?.detail || 'Failed to mark all notifications as read');
     }
+  }
+
+  static async getAllDisputeMessages() :Promise<DisputeNotifications[] | void>{
+
+    try {
+
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/user/dispute-notifications`, {headers: {"Authorization": `Bearer ${token}`}});
+
+      return response.data;
+      
+    } catch (error: any) {
+
+      console.log(error);
+
+      throw new Error(error?.response?.data?.detail || 'Failed to get all dispute notifications');
+      
+    }
+
   }
 }

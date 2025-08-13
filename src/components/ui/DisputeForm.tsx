@@ -1,6 +1,6 @@
 "use client"
 
-import { EventHandler, useEffect, useRef, useState } from "react"
+import { EventHandler, SetStateAction, useEffect, useRef, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -24,9 +24,9 @@ import { cn } from "@/lib/utils"
 
 const disputeSchema = z.object({
   dispute_cause: z.string().min(1, "Dispute cause is required"),
-  image: z
-    .instanceof(FileList)
-    .refine((files) => files.length > 0, "Image is required"),
+  // image: z
+  //   .instanceof(FileList)
+  //   .refine((files) => files.length > 0, "Image is required"),
   against_party: z.string({message: "Against Party is Required"}),
 })
 
@@ -56,6 +56,13 @@ export default function DisputeForm({invoiceId, againstPartyList}: {invoiceId: s
     setFormState("loading")
     try {
 
+      if(!selectedFile){
+
+        toast.error("Please Provide The Dispute Document");
+        return;
+
+      }
+
       const formData = new FormData();
 
       formData.append("invoice_id", invoiceId);
@@ -66,6 +73,8 @@ export default function DisputeForm({invoiceId, againstPartyList}: {invoiceId: s
 
       const response = await DisputeService.createDispute(formData);
 
+      console.log("teh response we are getting from create dispute is", response);
+
       if(!response){
 
         toast.error("Failed To Raise Dispute");
@@ -75,6 +84,8 @@ export default function DisputeForm({invoiceId, againstPartyList}: {invoiceId: s
 
       setFormState("success");
       toast.success("Dispute Raised Successfully");
+
+
       
     } catch (error) {
 
@@ -83,6 +94,8 @@ export default function DisputeForm({invoiceId, againstPartyList}: {invoiceId: s
     }finally{
 
       setFormState("idle");
+      reset();
+      setSelectedFile(null);
 
     }
 
@@ -92,18 +105,18 @@ export default function DisputeForm({invoiceId, againstPartyList}: {invoiceId: s
 
     try { 
 
-      console.log("is it here in line 166");
+      // console.log("is it here in line 166");
       
       const element = document.createElement("input");
       
       element.setAttribute("type", "file");
       element.setAttribute("accept","image/png,image/jpeg,image/jpg,application/pdf");
       
-      console.log("is it here in line 172");
+      // console.log("is it here in line 172");
 
       element.addEventListener("change", () => {
         
-        console.log("is it here in line 173");
+        // console.log("is it here in line 173");
         const file = element.files![0];
 
         console.log("the selected file is", file);
@@ -112,7 +125,7 @@ export default function DisputeForm({invoiceId, againstPartyList}: {invoiceId: s
 
           setSelectedFile(file);
 
-          toast.success("File Selected Successfully");
+          // toast.success("File Selected Successfully");
           
         }else{
           
@@ -332,6 +345,7 @@ export default function DisputeForm({invoiceId, againstPartyList}: {invoiceId: s
               <PopoverFormButton
                 loading={formState === "loading"}
                 text="Submit"
+                type="submit"
                 />
                 </div>
             </div>

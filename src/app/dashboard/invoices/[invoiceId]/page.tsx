@@ -43,6 +43,8 @@ export default function InvoiceDetailPage() {
   const [fractionInput , setFractionInput] = useState<string>();
   const [againstPartyList, setAgainstPartyList] = useState<string[] | null>(null);
 
+  const [isDisputeRaised , setIsDisputeRaised] = useState<boolean>(false);
+
 
 
   // const [markAsPaidExpired , setMarkAsPaidExpired] = useState<boolean>(false);
@@ -488,7 +490,7 @@ export default function InvoiceDetailPage() {
             }
             {
 
-              invoice?.status?.toLowerCase() !== "draft"
+              (invoice?.status?.toLowerCase() !== "draft")
 
               &&
 

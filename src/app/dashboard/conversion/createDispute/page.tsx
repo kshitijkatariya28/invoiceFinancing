@@ -3,13 +3,14 @@
 import { useForm } from 'react-hook-form';
 import { DisputeCreate } from '@/schemas/dispute';
 import { DisputeService } from '@/services/dispute.service';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 
 export default function CreateDisputePage() {
   const { register, handleSubmit } = useForm<DisputeCreate>();
+
   const router = useRouter();
 
   const onSubmit = async (data: DisputeCreate) => {

@@ -1,6 +1,6 @@
 // src/services/dispute.service.ts
 
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
 import {
   DisputeCreate,
   DisputeUpdate,
@@ -250,154 +250,25 @@ static async getContractOwner(): Promise<{ owner: string }> {
   }
 }
 
+static async submitCounterEvidence(dispute_id: string, body: FormData):Promise<AxiosResponse | void> {
+
+  try {
+
+    const response = await axios.post(`${API_BASE_URL}/disputes/${dispute_id}/counter-evidence`, body, this.getAuthHeaders());
+
+    return response?.data;
+    
+  } catch (error: any) {
+
+    console.log(error);
+
+    throw new Error(error?.response?.data?.detail || "Failed to get all dispute notifications")
+    
+  }
+
+}
+
 }
 
 
-
-// name :- reopen dispute onchain 
-// url :- /disputes/{dispute_id}/reopen
-
-// dispute_id *
-// integer
-// (path)
-// dispute_id
-
-
-
-// name :- add resolver 
-// url :- /disputes/add-resolver
-
-// Request body
-
-// application/json
-// Edit Value
-// Schema
-// "string"
-
-
-
-// name :- remove resolver 
-// url :- /disputes/remove-resolver
-
-// Request body
-
-// application/json
-// Example Value
-// Schema
-// "string"
-
-
-
-
-// name :- set expiry duration 
-// url :- /disputes/set-expiry
-
-// Request body
-
-// application/json
-// Example Value
-// Schema
-// 0
-
-
-// name :- transfer ownership 
-// url :- /disputes/transfer-ownership
-
-// Request body
-
-// application/json
-// Example Value
-// Schema
-// "string"
-
-
-// name :- get all disputes onchain 
-// url :- /disputes/all/onchain
-
-// Code	Description	Links
-// 200	
-// Successful Response
-
-// Media type
-
-// application/json
-// Controls Accept header.
-// Example Value
-// Schema
-// "string"
-
-
-// name :- is resolver 
-// url :- /disputes/is-resolver/{address}
-
-// Name	Description
-// address *
-// string
-// (path)
-// address
-
-
-// name :- get dispute counter 
-// url:- /disputes/counter
-
-// Parameters
-// Try it out
-// No parameters
-
-// Responses
-// Code	Description	Links
-// 200	
-// Successful Response
-
-// Media type
-
-// application/json
-// Controls Accept header.
-// Example Value
-// Schema
-// "string"
-
-
-
-// name :- get dispute expiry duration 
-// url :- /disputes/expiry
-
-// Parameters
-// Try it out
-// No parameters
-
-// Responses
-// Code	Description	Links
-// 200	
-// Successful Response
-
-// Media type
-
-// application/json
-// Controls Accept header.
-// Example Value
-// Schema
-// "string"
-
-
-
-// name :- get contract owner 
-// url :- /disputes/owner
-
-// Parameters
-// Try it out
-// No parameters
-
-// Responses
-// Code	Description	Links
-// 200	
-// Successful Response
-
-// Media type
-
-// application/json
-// Controls Accept header.
-// Example Value
-// Schema
-// "string"
 

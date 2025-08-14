@@ -15,8 +15,6 @@ import {
 
 import { API_BASE_URL } from '@/lib/constants';
 import { getAccessToken } from '@/lib/authHelpers';
-import { response } from 'express';
-
 
 const BASE_URL = `${API_BASE_URL}/api/v1/user`;
 

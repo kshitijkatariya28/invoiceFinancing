@@ -66,4 +66,6 @@ export interface InvoiceOut {
   delivery_proof_link: string;
   payment_terms: string;
   tx_hash: string;
+  dispute_status?: number;
+  dispute_id?: string;
 }

@@ -490,7 +490,7 @@ export default function InvoiceDetailPage() {
             }
             {
 
-              (invoice?.status?.toLowerCase() !== "draft")
+              (invoice?.status?.toLowerCase() !== "draft" && invoice?.dispute_status === 0)
 
               &&
 
@@ -499,6 +499,21 @@ export default function InvoiceDetailPage() {
                 <DisputeForm invoiceId={invoiceId! as string} againstPartyList={againstPartyList!}/>
 
               </div>)
+
+            }
+
+            {
+
+              (invoice?.status?.toLowerCase() !== "draft" && invoice?.dispute_status === 1)
+
+              &&
+
+              <Link href={`/dashboard/disputes/${invoice?.dispute_id}`}>
+              
+                <Button>Dispute Details</Button>
+
+              </Link>
+
 
             }
 

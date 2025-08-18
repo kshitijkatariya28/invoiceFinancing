@@ -117,6 +117,13 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
 
       // console.log("The payload we are getting is", payload)
 
+      if(!selectedFile){
+
+          toast.error("Please provide the invoice proof");
+          return;
+
+      }
+
       const formData = new FormData();
       formData.append("buyer_name", data.buyer_name);
       formData.append("amount", String(data.amount));

@@ -12,8 +12,8 @@
     "isolatedModules": true,
     "jsx": "preserve",
     "incremental": true,
-    "noEmit": false,
-"noEmitOnError": false,
+    "noEmit": false, //not good
+    "noEmitOnError": false, //not good
 
     "plugins": [
       {

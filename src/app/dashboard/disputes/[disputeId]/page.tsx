@@ -171,10 +171,17 @@ export default function DisputeChat() {
 
       toast.success("Counter Added Sucessfully");
       
-    } catch (error) {
+    } catch (error: any) {
 
       console.log(error);
-      
+
+      toast.error(error.message);
+
+    }finally{
+
+        setAddedCounter("");
+        setFile(null);
+
     }
 
   }
@@ -183,11 +190,11 @@ export default function DisputeChat() {
 
     try {
 
-      const response: DisputeNotifications[] = await NotificationService.getAllDisputeMessages() as DisputeNotifications[];
+      const response: DisputeNotifications[] = await NotificationService.getAllDisputeMessages(disputeId) as DisputeNotifications[];
 
       console.log("The response we are getting from dispute messages", response);
 
-      setNewMessages(response);
+      setNewMessages(response?.reverse());
       
     } catch (error: any) {
 

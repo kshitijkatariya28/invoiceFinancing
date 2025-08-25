@@ -24,9 +24,7 @@ import { cn } from "@/lib/utils"
 
 const disputeSchema = z.object({
   dispute_cause: z.string().min(1, "Dispute cause is required"),
-  // image: z
-  //   .instanceof(FileList)
-  //   .refine((files) => files.length > 0, "Image is required"),
+
   against_party: z.string({message: "Against Party is Required"}),
 })
 

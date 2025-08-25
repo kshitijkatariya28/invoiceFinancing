@@ -5,6 +5,8 @@ import {
   DisputeCreate,
   DisputeUpdate,
   DisputeOut,
+  DisputeAwaitingDecisionFile,
+  DisputeDecision,
 } from '@/schemas/dispute';
 
 import { API_BASE_URL } from '@/lib/constants';
@@ -267,6 +269,27 @@ static async submitCounterEvidence(dispute_id: string, body: FormData):Promise<A
   }
 
 }
+
+static async getDisputesAwaitingDecisionFiles(): Promise<DisputeAwaitingDecisionFile[]> {
+    const url = `${API_BASE_URL}/disputes/admin/disputes-awaiting-decision-files`;
+    try {
+      const response = await axios.get(url, this.getAuthHeaders());
+      return response.data;
+    } catch (error: any) {
+      console.error('[DisputeService] Failed to fetch disputes awaiting decision files:', error);
+      throw new Error(error?.response?.data?.detail || 'Failed to fetch disputes awaiting decision files');
+    }
+  }
+
+  static async submitDecision (disputeId: string,data: DisputeDecision){
+
+    const url: string = `${API_BASE_URL}/disputes/${disputeId}/admin-decision-with-blockchain`
+    const response = await axios.post(url,null,{ params: data }
+
+  );
+  return response.data;
+};
+
 
 }
 

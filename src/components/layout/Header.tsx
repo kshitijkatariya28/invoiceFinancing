@@ -43,7 +43,7 @@ const Header = () => {
         {/* Desktop Nav */}
         <nav className="hidden md:flex space-x-6 text-sm items-center">
           <Link href="/dashboard/invoices" className="hover:underline">Invoices</Link>
-          <Link href="/dashboard/disputes" className="hover:underline">Disputes</Link>
+          {/* <Link href="/dashboard/disputes" className="hover:underline">Disputes</Link> */}
 
            {
           (user?.role?.toLowerCase() === "financier" || user?.role?.toLowerCase() === "admin")
@@ -53,27 +53,38 @@ const Header = () => {
           <Link href="/dashboard/finance" onClick={() => setMobileMenuOpen(false)}>Finance</Link>
 
         }
-           {
+
+        {
+
+          (user?.role?.toLowerCase() === "dispute_manager") 
+          // (user?.role?.toLowerCase() === "supplier") 
+
+          &&
+
+            <Link href="/dashboard/settleDisputes" className="hover:underline">Settle Disputes</Link>
+          
+        }
+           {/* {
           (user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin")
 
           &&
 
           <Link href="/dashboard/repayment" onClick={() => setMobileMenuOpen(false)}>Repayment</Link>
 
-        }
+        } */}
           <Link href="/dashboard/governance" className="hover:underline">Governance</Link>
           <Link href="/dashboard/conversion" className="hover:underline">Conversion</Link>
           <Link href="/dashboard/support" className="hover:underline">Support</Link>
           {user?.role?.toLowerCase() === 'admin' && (
             <Link href="/dashboard/admin" className="hover:underline">Admin</Link>
           )}
-          {user?.role?.toLowerCase() === 'admin' && (
+          {/* {user?.role?.toLowerCase() === 'admin' && (
             <Link href="/admin/fees" className="hover:underline">Fees</Link>
-          )}
+          )} */}
 
-          {(user?.role?.toLowerCase() === 'buyer' || user?.role?.toLowerCase() === 'admin') && (
+          {/* {(user?.role?.toLowerCase() === 'buyer' || user?.role?.toLowerCase() === 'admin') && (
             <Link href="/dashboard/repayment" className="hover:underline">Repayment</Link>
-          )}
+          )} */}
           {user ? (
             <button
               onClick={handleLogout}

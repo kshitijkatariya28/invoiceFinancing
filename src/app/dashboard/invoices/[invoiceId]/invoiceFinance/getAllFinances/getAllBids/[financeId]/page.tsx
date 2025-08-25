@@ -18,6 +18,7 @@ export default function BidsByFinancePage() {
   const {user} = useAuth();
   const [bids, setBids] = useState<FinanceBidBasic[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isBidAccepting, setIsBidAccepting] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchBids = async () => {
@@ -40,6 +41,8 @@ export default function BidsByFinancePage() {
   }, [financeId]);
 
   const handleBidSubmit = async (bid: AcceptBid): Promise<void> => {
+
+    setIsBidAccepting(true);
 
     try {
 
@@ -79,6 +82,7 @@ export default function BidsByFinancePage() {
 
     } finally {
       setLoading(false);
+      setIsBidAccepting(false);
     }
 
   }
@@ -114,7 +118,7 @@ export default function BidsByFinancePage() {
             </div>
             <div>
 
-              <Button onClick={() => handleBidSubmit(bid)} size={"sm"} variant={"default"}>Accept Bid</Button>
+              <Button disabled={isBidAccepting} onClick={() => handleBidSubmit(bid)} size={"sm"} variant={"default"}>{isBidAccepting ? "Accepting Bid" : "Accept Bid"}</Button>
 
             </div>
           </div>

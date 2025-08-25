@@ -113,13 +113,13 @@ export class NotificationService {
     }
   }
 
-  static async getAllDisputeMessages() :Promise<DisputeNotifications[] | void>{
+  static async getAllDisputeMessages(dispute_id: string) :Promise<DisputeNotifications[] | void>{
 
     try {
 
       const token = getAccessToken();
 
-      const response = await axios.get(`${BASE_URL}/user/dispute-notifications`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/user/dispute-notifications?dispute_id=${dispute_id}`, {headers: {"Authorization": `Bearer ${token}`}});
 
       return response.data;
       

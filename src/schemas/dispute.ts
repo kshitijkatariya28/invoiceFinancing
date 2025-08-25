@@ -34,3 +34,27 @@ export interface DisputeOut {
   against_party:string;
   raised_by:string;
 }
+
+
+
+export interface DisputeCounterEvidenceFile {
+  file_path: string;
+}
+
+export interface DisputeAwaitingDecisionFile {
+  dispute_id: string;
+  raised_by_evidence_url: string;                 
+  counter_evidence_urls: DisputeCounterEvidenceFile[]; 
+  ai_score: number;
+  predicted_winner_id: string;
+  explainability_report: string;
+  flagged_for_human: boolean;
+  ai_recommendation: string;
+}
+
+
+export interface DisputeDecision {
+  final_decision: string;
+  admin_comments?: string | null;
+}
+

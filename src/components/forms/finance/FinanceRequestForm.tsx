@@ -209,7 +209,7 @@ export function FinanceRequestForm() {
 
       {
 
-        localStorage?.getItem(invoiceId) === "fractionised"
+        localStorage?.getItem(`Fractionise-${invoiceId}`) === "fractionised"
 
         &&
 

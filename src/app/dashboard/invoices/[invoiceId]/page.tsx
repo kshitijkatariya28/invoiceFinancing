@@ -122,6 +122,13 @@ export default function InvoiceDetailPage() {
           });
 
           localStorage.setItem(invoiceId, data.status);
+
+          if(data?.remaining_fractions === 0){
+
+            localStorage.removeItem(`Fractionise-${invoiceId}`)
+
+          }
+
         } else {
           throw new Error('Invalid invoice ID');
         }
@@ -153,6 +160,8 @@ export default function InvoiceDetailPage() {
       }
 
     }
+
+
 
     // const checkExpiryForBuyer = () => {
 
@@ -322,7 +331,8 @@ export default function InvoiceDetailPage() {
 
     toast.success("Invoice Fractionalized Successfully");
 
-    localStorage.setItem(invoiceId as string, "fractionised");
+    // localStorage.setItem(invoiceId as string, "fractionised");
+    localStorage.setItem(`Fractionise-${invoiceId as string}`, "fractionised");
 
     setTimeout(() => {
 
@@ -331,7 +341,7 @@ export default function InvoiceDetailPage() {
     }, 1000);
 
 
-// /dashboard/invoices/77195fcb-da2a-420b-a2a6-579ab0393533/invoiceFinance/createInvoiceFinance
+
 
   } catch (error: any) {
     toast.error(error?.message || "Failed to fractionalize token");
@@ -433,7 +443,7 @@ export default function InvoiceDetailPage() {
               (user?.role?.toLowerCase() === "supplier" && invoice?.status?.toLowerCase() === "draft")
 
               &&
-              <Button disabled={isSubmitting} onClick={() => handleTransition('submit')}>Submit</Button>
+              <Button disabled={isSubmitting} onClick={() => handleTransition('submit')}>{isSubmitting ? "Submitting": "Submit"}</Button>
 
             }
 
@@ -441,14 +451,14 @@ export default function InvoiceDetailPage() {
               ((user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin") && invoice.status?.toLowerCase() === "submitted")
 
               &&
-              <Button disabled={isConfirming} onClick={() => handleTransition('confirm')}>Confirm</Button>
+              <Button disabled={isConfirming} onClick={() => handleTransition('confirm')}>{isConfirming ? "Confirming" : "Confirm"}</Button>
 
             }
             {
               ((user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() === "settled_supplier")
 
               &&
-              <Button disabled={isMarkingPaid} onClick={() => handleTransition('mark-paid')}>Mark as Paid</Button>
+              <Button disabled={isMarkingPaid} onClick={() => handleTransition('mark-paid')}>{isMarkingPaid ? "Marking Paid" : "Mark as Paid"}</Button>
 
             }
             {
@@ -460,7 +470,7 @@ export default function InvoiceDetailPage() {
             }
 
             {
-              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "confirmed" || invoice?.status?.toLowerCase() === "tokenized"))
+              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "confirmed" || invoice?.status?.toLowerCase() === "tokenized") && invoice?.remaining_fractions !== 0)
 
               &&
               <Link href={`/dashboard/invoices/${invoiceId}/invoiceFinance/createInvoiceFinance`}>

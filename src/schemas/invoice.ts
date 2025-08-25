@@ -68,4 +68,5 @@ export interface InvoiceOut {
   tx_hash: string;
   dispute_status?: number;
   dispute_id?: string;
+  remaining_fractions?: number;
 }

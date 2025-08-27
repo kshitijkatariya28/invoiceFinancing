@@ -3,8 +3,11 @@
 import { getAccessToken } from '@/lib/authHelpers';
 import { API_BASE_URL } from '@/lib/constants';
 import {
+  BuyerPendingInvoices,
+  FinancedInvoiceOfUser,
   InvoiceCreate,
   InvoiceOut,
+  InvoicesFinancedByFinancier,
   InvoiceUpdate,
 } from '@/schemas/invoice';
 import axios, { AxiosResponse } from 'axios';
@@ -153,6 +156,58 @@ export class InvoiceService {
 
   }
 
+  static async getFinancedInvoicesOfAUser(): Promise<FinancedInvoiceOfUser[] | void> {
+
+    try {
+
+      const response = await axios.get(`${BASE_URL}/supplier/financed-invoices`, this.getAuthHeaders());
+      
+      return response?.data;
+
+    } catch (error) {
+
+      console.log(error);
+
+      throw error;
+      
+    }
+
+  }
+  static async getInvoicesFinancedByFinancier(): Promise<InvoicesFinancedByFinancier[] | void> {
+
+    try {
+
+      const response = await axios.get(`${BASE_URL}/financier/invoices`, this.getAuthHeaders());
+      
+      return response?.data;
+
+    } catch (error) {
+
+      console.log(error);
+
+      throw error;
+      
+    }
+
+  }
+  static async getBuyerPendingInvoices(): Promise<BuyerPendingInvoices | void> {
+
+    try {
+
+      const response = await axios.get(`${BASE_URL}/buyer/invoices`, this.getAuthHeaders());
+      
+      return response?.data;
+
+    } catch (error) {
+
+      console.log(error);
+
+      throw error;
+      
+    }
+
+  }
+
   // Mark invoice as funded
   static async markInvoiceFunded(invoiceId: string): Promise<InvoiceOut> {
     try {
@@ -164,22 +219,14 @@ export class InvoiceService {
     }
   }
 
-  // On-chain: Create invoice
-  // static async createOnChain(invoiceId: string, amount: number, dueDate: number, supplier: string, buyer: string): Promise<{ tx_hash: string }> {
-  //   try {
-  //     const response = await axios.post(`${BASE_URL}/${invoiceId}/onchain-create`, {
-  //       invoice_id: invoiceId,
-  //       amount,
-  //       due_date: dueDate,
-  //       supplier,
-  //       buyer,
-  //     }, this.getAuthHeaders());
-  //     return response.data;
-  //   } catch (error: any) {
-  //     console.error('[InvoiceService] On-chain create failed:', error);
-  //     throw new Error(error?.response?.data?.detail || 'Failed to create invoice on-chain');
-  //   }
-  // }
+
+
+
+
+
+
+
+
 
   static async createOnChain(invoiceId: string, amount: number, dueDate: number, supplier: string, buyer: string): Promise<{ tx_hash: string }> {
   try {

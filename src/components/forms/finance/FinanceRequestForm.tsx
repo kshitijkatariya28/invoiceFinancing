@@ -157,11 +157,11 @@ export function FinanceRequestForm() {
       </div>
 
       <div>
-        <label className="block font-medium mb-1">Tenor (Days)</label>
+        <label className="block font-medium mb-1">Tenure (Days)</label>
         <input
           type="number"
           {...register("tenure", {
-            required: "Tenor is required",
+            required: "Tenure is required",
             min: { value: 1, message: "Must be at least 1 day" },
           })}
           className="input input-bordered w-full"

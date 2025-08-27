@@ -40,10 +40,10 @@ export default function InvoiceDetailPage() {
 
   const [isFractionalizing, setIsFractionalizing] = useState<boolean>(false);
 
-  const [fractionInput , setFractionInput] = useState<string>();
+  const [fractionInput, setFractionInput] = useState<string>();
   const [againstPartyList, setAgainstPartyList] = useState<string[] | null>(null);
 
-  const [isDisputeRaised , setIsDisputeRaised] = useState<boolean>(false);
+  const [isDisputeRaised, setIsDisputeRaised] = useState<boolean>(false);
 
 
 
@@ -123,7 +123,7 @@ export default function InvoiceDetailPage() {
 
           localStorage.setItem(invoiceId, data.status);
 
-          if(data?.remaining_fractions === 0){
+          if (data?.remaining_fractions === 0) {
 
             localStorage.removeItem(`Fractionise-${invoiceId}`)
 
@@ -141,10 +141,10 @@ export default function InvoiceDetailPage() {
       }
     };
 
-    const fetchAllRolesList = async() => {
+    const fetchAllRolesList = async () => {
 
       try {
-        
+
         const response = await UserService.getAllRoles();
 
         console.log("The response we are getting from all the roles api is", response);
@@ -156,7 +156,7 @@ export default function InvoiceDetailPage() {
       } catch (error) {
 
         console.log(error);
-        
+
       }
 
     }
@@ -310,47 +310,47 @@ export default function InvoiceDetailPage() {
   };
 
   const handleFractionalize = async () => {
-  try {
-    setIsFractionalizing(true);
-    
-    if (!fractionInput || isNaN(Number(fractionInput)) || Number(fractionInput) <= 0) {
-      toast.error("Enter a valid number");
-      return;
+    try {
+      setIsFractionalizing(true);
+
+      if (!fractionInput || isNaN(Number(fractionInput)) || Number(fractionInput) <= 0) {
+        toast.error("Enter a valid number");
+        return;
+      }
+
+      const response = await InvoiceService.fractionaliseInvoice(invoice?.id!, Number(fractionInput));
+
+      console.log("The response we are getting is in fractionalised", response);
+
+      if (!response) {
+
+        toast.error("Failed To Fractionlised Invoice");
+        return;
+
+      }
+
+      toast.success("Invoice Fractionalized Successfully");
+
+      // localStorage.setItem(invoiceId as string, "fractionised");
+      localStorage.setItem(`Fractionise-${invoiceId as string}`, "fractionised");
+
+      setTimeout(() => {
+
+        router.push(`/dashboard/invoices/${invoiceId}/invoiceFinance/createInvoiceFinance`)
+
+      }, 1000);
+
+
+
+
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to fractionalize token");
+    } finally {
+      setIsFractionalizing(false);
+      setShowFractionModal(false);
+
     }
-
-    const response = await InvoiceService.fractionaliseInvoice(invoice?.id!, Number(fractionInput));
-
-    console.log("The response we are getting is in fractionalised", response);
-
-    if(!response){
-
-      toast.error("Failed To Fractionlised Invoice");
-      return;
-
-    }
-
-    toast.success("Invoice Fractionalized Successfully");
-
-    // localStorage.setItem(invoiceId as string, "fractionised");
-    localStorage.setItem(`Fractionise-${invoiceId as string}`, "fractionised");
-
-    setTimeout(() => {
-
-      router.push(`/dashboard/invoices/${invoiceId}/invoiceFinance/createInvoiceFinance`)
-
-    }, 1000);
-
-
-
-
-  } catch (error: any) {
-    toast.error(error?.message || "Failed to fractionalize token");
-  } finally {
-    setIsFractionalizing(false);
-    setShowFractionModal(false);
-
-  }
-   };
+  };
 
 
 
@@ -397,7 +397,8 @@ export default function InvoiceDetailPage() {
 
             {
 
-              user?.role?.toLowerCase() === "supplier"
+              // (user?.role?.toLowerCase() === "supplier" && invoice?.status?.toLowerCase() === "tokenized")
+              (user?.role?.toLowerCase() === "supplier" && invoice?.finance_status?.toLowerCase() === "requested")
 
               &&
 
@@ -443,7 +444,7 @@ export default function InvoiceDetailPage() {
               (user?.role?.toLowerCase() === "supplier" && invoice?.status?.toLowerCase() === "draft")
 
               &&
-              <Button disabled={isSubmitting} onClick={() => handleTransition('submit')}>{isSubmitting ? "Submitting": "Submit"}</Button>
+              <Button disabled={isSubmitting} onClick={() => handleTransition('submit')}>{isSubmitting ? "Submitting" : "Submit"}</Button>
 
             }
 
@@ -490,7 +491,7 @@ export default function InvoiceDetailPage() {
             {
               ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "confirmed"))
 
-                &&
+              &&
 
               <Button onClick={() => setShowFractionModal(true)}>
                 Fractionalize Token
@@ -498,9 +499,9 @@ export default function InvoiceDetailPage() {
 
 
             }
-            {
+            {/* {
 
-              (invoice?.status?.toLowerCase() !== "draft" && invoice?.dispute_status === 0)
+              (invoice?.status?.toLowerCase() !== "confirmed" && invoice?.dispute_status === 0)
 
               &&
 
@@ -510,7 +511,35 @@ export default function InvoiceDetailPage() {
 
               </div>)
 
-            }
+            } */}
+
+{
+  (() => {
+    const statusOrder = [
+            "draft",
+            "submitted",
+            "confirmed",
+            "tokenized",
+            "financed",
+            "settled_supplier",
+            "paid",
+            ];
+
+            const currentStatus = invoice?.status?.toLowerCase();
+            const settledIndex = statusOrder.indexOf("settled_supplier");
+            const currentIndex = statusOrder.indexOf(currentStatus || "");
+
+    const isEligibleStatus = currentIndex >= settledIndex;
+            // const isNotConfirmed = currentStatus !== "confirmed";
+            const isNoDispute = invoice?.dispute_status === 0;
+
+            return isEligibleStatus  && isNoDispute && (
+            <div className='flex items-center justify-center'>
+              <DisputeForm invoiceId={invoiceId! as string} againstPartyList={againstPartyList!} />
+            </div>
+            );
+  })()
+}
 
             {
 
@@ -519,7 +548,7 @@ export default function InvoiceDetailPage() {
               &&
 
               <Link href={`/dashboard/disputes/${invoice?.dispute_id}`}>
-              
+
                 <Button>Dispute Details</Button>
 
               </Link>
@@ -609,13 +638,13 @@ function Detail({ label, value }: { label: string; value: string }) {
 
         (label === "Delivery Proof Link") ?
           <Link className="text-gray-800" target='_blank' href={value}>{"Document IPFS Link"}</Link>
-          
+
           :
-          (label === "Tx Hash") ? 
-          
-          <Link className="text-gray-800" target='_blank' href={`https://protojumbo.jumbochain.org/tx/0x${value}`}>{`0x${value?.slice(0,7)}...${value?.slice(37)}`}</Link>
-          :
-          <div className="text-gray-800">{value}</div>
+          (label === "Tx Hash") ?
+
+            <Link className="text-gray-800" target='_blank' href={`https://protojumbo.jumbochain.org/tx/0x${value}`}>{`0x${value?.slice(0, 7)}...${value?.slice(37)}`}</Link>
+            :
+            <div className="text-gray-800">{value}</div>
 
       }
     </div>

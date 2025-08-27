@@ -69,4 +69,54 @@ export interface InvoiceOut {
   dispute_status?: number;
   dispute_id?: string;
   remaining_fractions?: number;
+  finance_requested: boolean;
+  finance_status: string;
 }
+
+
+export interface FinancedInvoiceOfUser{
+
+  id: string;
+  supplier_name: string;
+  token_id: string;
+  repaid_at: string; 
+  finance_status: string;
+  financed_at: string; 
+  amount_to_pay: number;
+  created_at: string; 
+  updated_at: string; 
+}
+
+export interface InvoicesFinancedByFinancier{
+
+  invoice_id: string;
+  finance_id: string;
+  invoice_amount: string;
+  supplier_id: string;
+  supplier_name: string;
+  status: string;
+  accepted_at: string; // ISO 8601 date string
+}
+
+
+interface BuyerPendingInvoicesInterface{
+
+  id: string;
+  supplier_name: string;
+  token_id: string;
+  repaid_at: string; 
+  finance_status: string;
+  financed_at: string; 
+  amount_to_pay: number;
+  created_at: string; 
+  updated_at: string; 
+}
+
+export interface BuyerPendingInvoices{
+
+  invoices: BuyerPendingInvoicesInterface[];
+  total_outstanding: number;
+
+}
+
+

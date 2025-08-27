@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { FinanceService } from '@/services/finance.service';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
+import { FinanceBidOut } from '@/schemas/finance';
 
 export default function CreateSimpleBidPage() {
   const router = useRouter();
@@ -15,11 +16,19 @@ export default function CreateSimpleBidPage() {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
+  const [financeDetails , setFinanceDetails] = useState<FinanceBidOut | null>(null);
 
   const handleSubmit = async () => {
     if (!financeId || !amount.trim() || !description.trim()) {
       toast.error('Please fill all fields correctly');
       return;
+    }
+
+    if(+amount >= financeDetails!.amount_offered){
+
+        toast.error("Bid amount cannot be equal or greater than invoice amount");
+        return;
+
     }
 
     setLoading(true);
@@ -39,6 +48,30 @@ export default function CreateSimpleBidPage() {
       setLoading(false);
     }
   };
+
+  const fetchFinanceDetails = async(): Promise<void> => {
+
+    try {
+      
+      const financeDetails = await FinanceService.getFinanceDetails(financeId);
+
+      console.log("The finance details are", financeDetails);
+
+      setFinanceDetails(financeDetails as FinanceBidOut);
+
+    } catch (error) {
+
+      console.log(error);
+      
+    }
+
+  }
+
+  useEffect(() => {
+
+    fetchFinanceDetails();
+
+  }, [financeId])
 
   return (
     <div className="max-w-xl mx-auto p-6">

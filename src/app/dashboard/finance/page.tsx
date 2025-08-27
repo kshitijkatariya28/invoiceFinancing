@@ -97,9 +97,11 @@ export default function FinanceDashboardPage() {
                   <h3 className="font-semibold mb-1">Finance Id #{finance.id}</h3>
                   {/* </Link> */}
                   <p className="text-sm text-gray-600">
+                    <strong>Supplier:</strong> {finance?.supplier_name?.toString()} |{" "}
+                    <strong>Buyer:</strong> {finance?.buyer_name?.toString()} |{" "}
                     <strong>Amount:</strong> ₹{finance?.amount_offered?.toLocaleString()} |{" "}
                     <strong>Rate:</strong> {finance?.interest_rate}% |{" "}
-                    <strong>Tenor:</strong> {finance?.tenure} days
+                    <strong>Tenure:</strong> {finance?.tenure} days
                   </p>
                   <p className="text-xs text-gray-400 mt-1">Status: {finance.status}</p>
                   {finance.status?.toLowerCase() === 'pending' && (

@@ -139,6 +139,27 @@ export class DisputeService {
     }
   }
 
+  static async assignOppositeParty(dispute_id: string, party: string): Promise<AxiosResponse | void> {
+
+    try {
+
+      const body = {
+
+        new_opposite_username: party
+
+      }
+
+      const response = await axios.post(`${BASE_URL}/disputes/${dispute_id}/assign-opposite-party`, body, this.getAuthHeaders());
+
+      return response?.data;
+
+    } catch (error) {
+
+      console.log(error);
+      
+    }
+
+  }
 
 
 // 1. Reopen Dispute (On-Chain)

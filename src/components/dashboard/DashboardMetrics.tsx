@@ -8,64 +8,157 @@ import { WalletService } from '@/services/wallet.service';
 import { useEffect, useState } from 'react';
 
 import { useAuth } from '@/hooks/useAuth';
+import { BuyerPendingInvoices, FinancedInvoiceOfUser, InvoiceOut, InvoicesFinancedByFinancier } from '@/schemas/invoice';
+import { UserOut } from '@/schemas/user';
 
-export default function DashboardMetrics() {
+export default function DashboardMetrics({user}: {user: UserOut}) {
 
-  const { user } = useAuth();
   // const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState({
     invoices: 0,
-    contracts: 0,
     disputes: 0,
-    // walletBalance: 0,
     pendingKYC: false,
   });
 
+  const [financedInvoices, setFinancedInvoices] = useState<number>(0);
+  const [invoicesFinanced, setInvoicesFinanced] = useState<number>(0);
+  const [amountToPay, setAmountToPay] = useState<number>(0);
+
+  const getFinancedInvoicesForUser = async(): Promise<void> => {
+
+    try {
+      
+      const response = await InvoiceService.getFinancedInvoicesOfAUser();
+
+      // console.log("The response we are getting from getFinanced Invoices of a user", response);
+
+      setFinancedInvoices((response as FinancedInvoiceOfUser[])?.length)
+
+      // setFinancedInvoices(response as FinancedInvoiceOfUser[]);
+
+    } catch (error) {
+
+      console.log(error);
+      
+    }
+
+  }
+  const getInvoicesFinanced = async(): Promise<void> => {
+
+    try {
+      
+      const response = await InvoiceService.getInvoicesFinancedByFinancier();
+
+      // console.log("The response we are getting from invoices financed by financier", response);
+
+      setInvoicesFinanced((response as InvoicesFinancedByFinancier[])?.length)
+
+      // setFinancedInvoices(response as FinancedInvoiceOfUser[]);
+
+    } catch (error) {
+
+      console.log(error);
+      
+    }
+
+  }
+  const getBuyerPendingInvoices = async(): Promise<void> => {
+
+    try {
+      
+      const response = await InvoiceService.getBuyerPendingInvoices();
+
+      console.log("The response we are getting from buyer pending invoices", response);
+
+      // const amountToRepayArray = (response as BuyerPendingInvoices[])?.map((invoice: BuyerPendingInvoices) => invoice?.invoices?.amount_to_pay);
+
+      // const amountToRepay = amountToRepayArray?.reduce((total: number, value: number) => total + value, 0);
+
+      // console.log("The amount to repay", amountToRepay);
+
+      setAmountToPay((response as BuyerPendingInvoices)?.total_outstanding);
+
+    } catch (error) {
+
+      console.log(error);
+      
+    }
+
+  }
+
   useEffect(() => {
+
+    if(!user) return;
+
     const fetchData = async () => {
       try {
-        // const [invoices, contracts, disputes, kycStatus, wallets] = await Promise.all([
-        const [invoices, contracts, disputes, kycStatus] = await Promise.all([
-          InvoiceService.getMyInvoices(),
-          ContractService.getMyContracts(),
+        const [invoices, disputes, kycStatus] = await Promise.allSettled([
+          InvoiceService.listInvoices(),
           DisputeService.getMyDisputes(),
           UserService.getKYCStatus(),
-          WalletService.getUserWallets('me'), // replace 'me' if needed
         ]);
 
-        // const totalBalance = wallets.reduce((sum: any, wallet: any) => sum + parseFloat(wallet.balance || '0'), 0);
+
+        const allInvoices = invoices?.status === "fulfilled" ? invoices?.value : [];
+        const allDisputes = disputes?.status === "fulfilled" ? disputes?.value : [];
+        const statusKyc = kycStatus?.status === "fulfilled" ? kycStatus?.value : false;
 
         setMetrics({
-          invoices: invoices.length,
-          contracts: contracts.length,
-          disputes: disputes.length,
-          // walletBalance: totalBalance,
-          pendingKYC: kycStatus.kyc_status === 'pending',
+          invoices: allInvoices.filter((invoice: InvoiceOut) => invoice?.supplier_name?.toLowerCase() === user?.username?.toLowerCase())?.length,
+          disputes: allDisputes?.length,
+          pendingKYC: statusKyc && typeof statusKyc === 'object' && (statusKyc.kyc_status === 'pending'),
         });
+
       } catch (error) {
         console.error('Error fetching metrics:', error);
-      } finally {
-        // setLoading(false);
-      }
+      } 
     };
 
+    
+    user?.role?.toLowerCase() === "supplier" && getFinancedInvoicesForUser();
+    user?.role?.toLowerCase() === "financier" && getInvoicesFinanced();
+    user?.role?.toLowerCase() === "buyer" && getBuyerPendingInvoices();    
     fetchData();
-  }, []);
 
-  // if (loading) return <Loader />;
+  }, [user]);
+
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       <MetricCard title="Invoices" value={metrics.invoices} />
-      <MetricCard title="Contracts" value={metrics.contracts} />
+      {/* <MetricCard title="Contracts" value={metrics.contracts} /> */}
       <MetricCard title="Disputes" value={metrics.disputes} />
       {/* <MetricCard title="Wallet Balance" value={`₹ ${metrics.walletBalance.toFixed(2)}`} /> */}
       <MetricCard title="KYC Pending" value={user?.kyc_status ? 'Yes' : 'No'} warning={metrics.pendingKYC} />
+
+      <MetricCard title={
+        user?.role?.toLowerCase() === "supplier" ? "Financed Invoices" 
+        : 
+        user?.role?.toLowerCase() === "financier" ? "Invoices Financed"
+        :
+        user?.role?.toLowerCase() === "buyer" ? "Amount To Pay" 
+        : 
+        "Loading..."
+      
+      } 
+      value={
+
+        user?.role?.toLowerCase() === "supplier" ? financedInvoices
+        :
+        user?.role?.toLowerCase() === "financier" ? invoicesFinanced
+        :
+        user?.role?.toLowerCase() === "buyer" ? `${amountToPay} JNFTC`
+        : 
+        "Loading..."
+
+      } />
+
+
     </div>
   );
 }
 
-function MetricCard({ title, value, warning = false }: { title: string; value: string | number; warning?: boolean }) {
+function MetricCard({ title, value, warning = false }: { title: string; value: string | number | null; warning?: boolean }) {
   return (
     <div
       className={`p-4 rounded-xl shadow border ${

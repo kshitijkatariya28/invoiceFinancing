@@ -70,6 +70,27 @@ export class FinanceService {
     }
   }
 
+  static async getFinanceDetails(finance_id: string): Promise<FinanceBidOut | void> {
+
+    try {
+
+      const response = await axios.get(`${BASE_URL}/get_finance`, {
+        ...this.getAuthHeaders(),
+        params: {Finance_id: finance_id}
+      });
+
+      return response?.data;
+      
+    } catch (error) {
+
+      console.log(error);
+
+      throw error;
+      
+    }
+
+  }
+
   static async updateFinanceBid(bidId: string, payload: FinanceBidUpdate): Promise<FinanceBidOut> {
     try {
       const response = await axios.patch(`${BASE_URL}/bids/${bidId}`, payload, this.getAuthHeaders());

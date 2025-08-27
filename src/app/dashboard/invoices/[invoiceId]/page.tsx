@@ -15,6 +15,8 @@ import { FaChevronDown, FaChevronCircleUp, FaChevronUp } from "react-icons/fa";
 import PopoverFormFeedbackExample from '@/components/ui/DisputeForm';
 import DisputeForm from '@/components/ui/DisputeForm';
 import { UserService } from '@/services/user.service';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 
 
@@ -44,6 +46,9 @@ export default function InvoiceDetailPage() {
   const [againstPartyList, setAgainstPartyList] = useState<string[] | null>(null);
 
   const [isDisputeRaised, setIsDisputeRaised] = useState<boolean>(false);
+
+  const [showTxModal, setShowTxModal] = useState(false);
+
 
 
 
@@ -391,14 +396,56 @@ export default function InvoiceDetailPage() {
             <Detail label="Payment Terms" value={invoice.payment_terms || '-'} />
             <Detail label="Delivery Proof Link" value={invoice.delivery_proof_link || '-'} />
             {invoice.description && <Detail label="Description" value={invoice.description} />}
-            {invoice.tx_hash && <Detail label="Tx Hash" value={invoice.tx_hash} />}
+            {/* {invoice.tx_hash && <Detail label="Tx Hash" value={invoice.tx_hash} />} */}
+            {invoice.tx_hash && typeof invoice.tx_hash === "string" && (
+    <Detail label="Tx Hash" value={invoice.tx_hash} />
+  )}
+
+  {/* {invoice.tx_hash && typeof invoice.tx_hash === "object" && (
+    <div className="flex flex-col gap-2">
+      <div className="font-medium text-gray-600">Transaction Hashes</div>
+      <Accordion type="multiple" className="w-full">
+        {Object.entries(invoice.tx_hash).map(([key, hash]) => (
+          <AccordionItem key={key} value={key}>
+            <AccordionTrigger className="capitalize">
+              {key.replaceAll('_', ' ')}
+            </AccordionTrigger>
+            <AccordionContent>
+              <Link
+                href={`https://protojumbo.jumbochain.org/tx/${hash}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline break-all"
+              >
+                {hash?.toString().slice(0, 10)}...{hash?.toString().slice(-10)}
+              </Link>
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </div>
+  )} */}
+
+  {invoice.tx_hash && typeof invoice.tx_hash === "object" && (
+  <div className="flex flex-col sm:flex-row">
+    <div className="font-medium text-gray-600 w-40">Transaction Hashes</div>
+    <button
+      onClick={() => setShowTxModal(true)}
+      className="text-blue-600 underline cursor-pointer text-left"
+    >
+      View Transaction Hashes
+    </button>
+  </div>
+)}
+
+
             <Detail label="Created At" value={convertDate(invoice.created_at) as string} />
             <Detail label="Updated At" value={convertDate(invoice.updated_at) as string} />
 
             {
 
               // (user?.role?.toLowerCase() === "supplier" && invoice?.status?.toLowerCase() === "tokenized")
-              (user?.role?.toLowerCase() === "supplier" && invoice?.finance_status?.toLowerCase() === "requested")
+              (user?.role?.toLowerCase() === "supplier" && (invoice?.finance_status?.toLowerCase() === "requested" || invoice?.finance_status?.toLowerCase() === "bidding"))
 
               &&
 
@@ -625,6 +672,49 @@ export default function InvoiceDetailPage() {
           </div>
         </div>
       )}
+
+      <Dialog open={showTxModal} onOpenChange={setShowTxModal}>
+  <DialogContent className="max-w-lg">
+    <DialogHeader>
+      <DialogTitle>Transaction Hashes</DialogTitle>
+      <DialogDescription>
+        These are the blockchain transactions associated with this invoice.
+      </DialogDescription>
+    </DialogHeader>
+
+    <Accordion type="multiple" className="w-full mt-4">
+      {Object.entries(invoice.tx_hash).map(([key, hash]) => (
+        <AccordionItem key={key} value={key}>
+          <AccordionTrigger className="capitalize">
+            {key.replaceAll('_', ' ')}
+          </AccordionTrigger>
+          <AccordionContent>
+            <Link
+              href={`https://protojumbo.jumbochain.org/tx/${hash}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:underline break-words"
+            >
+              {hash?.toString().slice(0, 10)}...{hash?.toString().slice(-10)}
+            </Link>
+          </AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+
+    <div className="flex justify-end mt-6">
+      <DialogClose asChild>
+        <button
+          className="text-sm text-gray-600 hover:text-gray-800 underline"
+          onClick={() => setShowTxModal(false)}
+        >
+          Close
+        </button>
+      </DialogClose>
+    </div>
+  </DialogContent>
+</Dialog>
+
     </div>
   );
 }

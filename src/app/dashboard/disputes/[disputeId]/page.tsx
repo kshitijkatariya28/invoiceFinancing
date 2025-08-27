@@ -137,6 +137,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Command, CommandInput, CommandEmpty, CommandGroup, CommandItem } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import { UserService } from "@/services/user.service";
+import { AxiosError, AxiosResponse } from "axios";
 
 export default function DisputeChat() {
   const { disputeId }: { disputeId: string } = useParams();
@@ -158,29 +159,12 @@ export default function DisputeChat() {
 
   useEffect(() => {
     getAllDisputeNotifications();
-    // fetch dispute parties to populate popover selector
-    fetchDisputeParties();
+
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [addedCounter]);
 
-  const fetchDisputeParties = async (): Promise<void> => {
-    try {
-      if (!disputeId) return;
-      const dispute = await DisputeService.getDisputeById(disputeId);
-      // Attempt to collect reasonable party options (raised_by and against_party and involved parties if present)
-      // const opts = new Set<string>();
-      // if (dispute?.raised_by) opts.add(dispute.raised_by);
-      // if (dispute?.against_party) opts.add(dispute.against_party);
-      // if (dispute?.participants && Array.isArray(dispute.participants)) {
-      //   dispute.participants.forEach((p: string) => opts.add(p));
-      // }
-      // setPartyOptions(Array.from(opts));
-    } catch (err: any) {
-      console.error("Failed to fetch dispute parties:", err);
-      // do not block chat if party fetch fails
-    }
-  };
+
 
   const handleSend = async (): Promise<void> => {
     try {
@@ -226,13 +210,23 @@ export default function DisputeChat() {
       const response = await DisputeService.assignOppositeParty(disputeId, selectedParty as string);
       
       console.log("The response we are getting from assigning oppposite Party is", response);
+
+      const messageObj = response as unknown as AxiosError<{message: string}>;
+
+      toast.success(messageObj?.message);
       
       setIsPartyOpen(false);
       
-    } catch (error) {
+    } catch (error: any) {
 
       console.log(error);
+
+      toast.error(error?.message || error?.response?.data?.message)
       
+    }finally{
+
+      setSelectedParty(null)
+
     }
 
   }
@@ -268,7 +262,7 @@ export default function DisputeChat() {
     debounceMessage(text); // debounced update for payload
   };
 
-      const fetchAllRolesList = async () => {
+  const fetchAllRolesList = async () => {
   
         try {
   
@@ -286,7 +280,7 @@ export default function DisputeChat() {
   
         }
   
-      }
+  }
 
   const debounceMessage = useCallback(
     debounce((text: string) => {
@@ -295,15 +289,21 @@ export default function DisputeChat() {
     []
   );
 
-  // party popover helpers
-  const filteredPartyOptions = partyOptions.filter((p) =>
-    p.toLowerCase().includes(partyQuery.trim().toLowerCase())
-  );
+  // // party popover helpers
+  // const filteredPartyOptions = partyOptions.filter((p) =>
+  //   p.toLowerCase().includes(partyQuery.trim().toLowerCase())
+  // );
 
   const onSelectParty = (party: string) => {
     setSelectedParty(party);
     // setIsPartyOpen(false);
   };
+
+  useEffect(() => {
+
+    fetchAllRolesList();
+
+  }, [])
 
   return (
     <div className="flex flex-col h-[80vh] max-h-[80vh] border rounded-lg bg-white">
@@ -409,11 +409,11 @@ export default function DisputeChat() {
                     <CommandInput
                       placeholder="Search party..."
                       value={partyQuery}
-                      onValueChange={(val: string) => setPartyQuery(val)}
+                      onValueChange={(val: string) => setPartyQuery(val?.toLowerCase())}
                     />
                     <CommandEmpty>No party found.</CommandEmpty>
                     <CommandGroup className="max-h-40 overflow-y-auto">
-                      {filteredPartyOptions.length === 0 ? (
+                      {(againstPartyList ?? []).length === 0 ? (
                         <div className="px-3 py-2 text-sm text-gray-500">No party</div>
                       ) : (
                         againstPartyList?.map((p) => (

@@ -48,8 +48,10 @@ export default function InvoiceFinancesPage() {
             <Field label="Interest Rate" value={finance.interest_rate} />
             <Field label="Tenure" value={`${finance.tenure} days`} />
             <Field label="Collateral Type" value={finance.collateral_type} />
-            <Field label="Amount Offered" value={finance.amount_offered?.slice(0, finance?.amount_offered?.indexOf(".") + 3)} />
-            <Field label="Expected Return" value={finance.expected_return?.slice(0, finance?.expected_return?.indexOf(".") + 3)} />
+            {/* <Field label="Amount Offered" value={finance.amount_offered?.slice(0, finance?.amount_offered?.indexOf(".") + 3)} /> */}
+            <Field label="Amount Offered" value={finance.amount_offered} />
+            {/* <Field label="Expected Return" value={finance.expected_return?.slice(0, finance?.expected_return?.indexOf(".") + 3)} /> */}
+            <Field label="Expected Return" value={finance.expected_return} />
             <Field label="Disbursement Mode" value={finance.disbursement_mode} />
             <Field label="Vault Wallet" value={`${finance.vault_wallet?.slice(0, 7)}...${finance.vault_wallet?.slice(37)}`} />
             <Field label="Status" value={finance.status} />

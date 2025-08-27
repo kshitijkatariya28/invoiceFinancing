@@ -10,11 +10,12 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { BuyerPendingInvoices, FinancedInvoiceOfUser, InvoiceOut, InvoicesFinancedByFinancier } from '@/schemas/invoice';
 import { UserOut } from '@/schemas/user';
+import { AllDisputesForAUser } from '@/schemas/dispute';
 
 export default function DashboardMetrics({user}: {user: UserOut}) {
 
   // const [loading, setLoading] = useState(true);
-  const [metrics, setMetrics] = useState({
+  const [metrics, setMetrics] = useState<{invoices: number, disputes: number | undefined, pendingKYC: boolean}>({
     invoices: 0,
     disputes: 0,
     pendingKYC: false,
@@ -100,12 +101,14 @@ export default function DashboardMetrics({user}: {user: UserOut}) {
 
 
         const allInvoices = invoices?.status === "fulfilled" ? invoices?.value : [];
-        const allDisputes = disputes?.status === "fulfilled" ? disputes?.value : [];
+        const allDisputes: AllDisputesForAUser | undefined = disputes?.status === "fulfilled" ? disputes?.value as AllDisputesForAUser : undefined;
         const statusKyc = kycStatus?.status === "fulfilled" ? kycStatus?.value : false;
+
+        console.log("The disputes we are getting are", allDisputes);
 
         setMetrics({
           invoices: allInvoices.filter((invoice: InvoiceOut) => invoice?.supplier_name?.toLowerCase() === user?.username?.toLowerCase())?.length,
-          disputes: allDisputes?.length,
+          disputes: allDisputes && (+allDisputes?.disputes_against as number + +allDisputes?.disputes_raised as number) as number,
           pendingKYC: statusKyc && typeof statusKyc === 'object' && (statusKyc.kyc_status === 'pending'),
         });
 
@@ -126,9 +129,7 @@ export default function DashboardMetrics({user}: {user: UserOut}) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       <MetricCard title="Invoices" value={metrics.invoices} />
-      {/* <MetricCard title="Contracts" value={metrics.contracts} /> */}
-      <MetricCard title="Disputes" value={metrics.disputes} />
-      {/* <MetricCard title="Wallet Balance" value={`₹ ${metrics.walletBalance.toFixed(2)}`} /> */}
+      <MetricCard title="Disputes" value={metrics.disputes as number} />
       <MetricCard title="KYC Pending" value={user?.kyc_status ? 'Yes' : 'No'} warning={metrics.pendingKYC} />
 
       <MetricCard title={

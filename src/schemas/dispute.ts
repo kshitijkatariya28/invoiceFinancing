@@ -58,3 +58,12 @@ export interface DisputeDecision {
   admin_comments?: string | null;
 }
 
+export interface AllDisputesForAUser{
+
+   user_id: string;
+  username: string;
+  disputes_against: number;
+  disputes_raised: number;
+  recent_disputes: DisputeOut[];
+
+}

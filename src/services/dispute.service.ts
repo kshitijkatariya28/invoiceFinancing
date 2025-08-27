@@ -7,6 +7,7 @@ import {
   DisputeOut,
   DisputeAwaitingDecisionFile,
   DisputeDecision,
+  AllDisputesForAUser,
 } from '@/schemas/dispute';
 
 import { API_BASE_URL } from '@/lib/constants';
@@ -129,9 +130,9 @@ export class DisputeService {
   }
 
 //decide whether should be here or not
-  static async getMyDisputes(): Promise<DisputeOut[]> {
+  static async getMyDisputes(): Promise<AllDisputesForAUser> {
     try {
-      const response = await axios.get(`${BASE_URL}/me`, this.getAuthHeaders());
+      const response = await axios.get(`${API_BASE_URL}/disputes/my-dispute-summary`, this.getAuthHeaders());
       return response.data;
     } catch (error: any) {
       console.error('[DisputeService] Failed to fetch my disputes:', error);
@@ -139,17 +140,18 @@ export class DisputeService {
     }
   }
 
-  static async assignOppositeParty(dispute_id: string, party: string): Promise<AxiosResponse | void> {
+  static async assignOppositeParty(dispute_id: string, new_opposite_username: string): Promise<AxiosResponse | void> {
 
     try {
 
       const body = {
 
-        new_opposite_username: party
+        new_opposite_username,
+        dispute_id
 
       }
 
-      const response = await axios.post(`${BASE_URL}/disputes/${dispute_id}/assign-opposite-party`, body, this.getAuthHeaders());
+      const response = await axios.post(`${API_BASE_URL}/disputes/assign-opposite-party`, body, this.getAuthHeaders());
 
       return response?.data;
 

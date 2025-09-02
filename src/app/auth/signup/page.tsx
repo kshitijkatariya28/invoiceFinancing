@@ -24,6 +24,7 @@ const SignupSchema = z
     password: z.string().min(8, { message: 'Password must be at least 8 characters' }),
     role: z.string({ message: 'Please Provide Role' }),
     confirm_password: z.string(),
+    upi_id: z.string({message: "Please Provide Your UPI Id"}),
     // full_name: z.string().optional(),
     username: z.string(),
     country_code: z.string().optional(),
@@ -191,6 +192,17 @@ export default function SignupPage() {
               />
               {errors.private_key && (
                 <p className="text-sm text-red-600 mt-1">{errors.private_key.message}</p>
+              )}
+            </div>
+            <div>
+              <Input
+                placeholder="Enter Your UPI ID"
+                {...register('upi_id')}
+                required
+                type='tel'
+              />
+              {errors.upi_id && (
+                <p className="text-sm text-red-600 mt-1">{errors.upi_id.message}</p>
               )}
             </div>
 

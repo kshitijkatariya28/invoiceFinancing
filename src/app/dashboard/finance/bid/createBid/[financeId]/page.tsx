@@ -18,7 +18,7 @@ export default function CreateSimpleBidPage() {
   const [loading, setLoading] = useState(false);
   const [financeDetails , setFinanceDetails] = useState<FinanceBidOut | null>(null);
 
-  const handleSubmit = async () => {
+  const handleCryptoBidSubmit = async () => {
     if (!financeId || !amount.trim() || !description.trim()) {
       toast.error('Please fill all fields correctly');
       return;
@@ -58,6 +58,34 @@ export default function CreateSimpleBidPage() {
       console.log("The finance details are", financeDetails);
 
       setFinanceDetails(financeDetails as FinanceBidOut);
+
+    } catch (error) {
+
+      console.log(error);
+      
+    }
+
+  }
+
+  const handleSubmit = async(): Promise<void> => {
+
+    try {
+      
+      const paymentMethod: "crypto" | "fiat" = financeDetails?.disbursement_mode as "crypto" | "fiat";
+
+      console.log("The payment method we are getting is", paymentMethod);
+
+      if(paymentMethod === "crypto"){
+
+        await handleCryptoBidSubmit();
+
+      }else if(paymentMethod === "fiat"){
+
+        console.log("The payment method is fiat");
+
+      }
+
+
 
     } catch (error) {
 

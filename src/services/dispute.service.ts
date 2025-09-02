@@ -8,6 +8,7 @@ import {
   DisputeAwaitingDecisionFile,
   DisputeDecision,
   AllDisputesForAUser,
+  AvailableAgainstParty,
 } from '@/schemas/dispute';
 
 import { API_BASE_URL } from '@/lib/constants';
@@ -158,6 +159,24 @@ export class DisputeService {
     } catch (error) {
 
       console.log(error);
+      
+    }
+
+  }
+
+  static async getAvailableAgainstParties(dispute_id: string): Promise<AvailableAgainstParty | void>{
+
+    try {
+
+      const response = await axios.get(`${API_BASE_URL}/disputes/available-against-parties`, {params: {dispute_id}, ...this.getAuthHeaders()});
+
+      return response?.data;
+      
+    } catch (error) {
+
+      console.log(error);
+
+      throw error;
       
     }
 

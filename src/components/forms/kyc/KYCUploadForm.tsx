@@ -1,5 +1,8 @@
 'use client';
 
+import OTPInput from '@/components/dashboard/OtpInput';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 import { UserService } from '@/services/user.service';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
@@ -7,12 +10,14 @@ import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
 
+
 const kycSchema = z.object({
-  document_type: z.string().min(1, 'Document type is required'),
-  file: z
-    .any()
-    .refine((file) => file?.length === 1, 'A file is required')
-    .refine((file) => file?.[0]?.size <= 5 * 1024 * 1024, 'File must be under 5MB'),
+  // document_type: z.string().min(1, 'Document type is required'),
+  // file: z
+  //   .any()
+  //   .refine((file) => file?.length === 1, 'A file is required')
+  //   .refine((file) => file?.[0]?.size <= 5 * 1024 * 1024, 'File must be under 5MB'),
+  aadhar_number: z.number({ message: "Please Provide Aadhar Number" }).refine((val: number) => val?.toString()?.length === 12, ({ message: "Please Enter A Valid Aadhar Number" }))
 });
 
 type KYCFormInputs = z.infer<typeof kycSchema>;
@@ -22,7 +27,7 @@ type KYCFormInputs = z.infer<typeof kycSchema>;
 
 
 // export default function KYCUploadForm({onSuccess}: KYCUploadFormProps) {
-export default function KYCUploadForm() {
+export default function KYCUploadForm({ kycStatus, setKycStatus }: { kycStatus: string | null, setKycStatus: React.Dispatch<React.SetStateAction<string | null>> }) {
   const {
     register,
     handleSubmit,
@@ -33,82 +38,81 @@ export default function KYCUploadForm() {
   });
 
   const [uploading, setUploading] = useState(false);
-  const [kycStatus, setKYCStatus] = useState<string | null>(null);
-  const [loadingStatus, setLoadingStatus] = useState(true);
+  const [modal, setModal] = useState<number>(0);
 
-  const fetchKYCStatus = async () => {
-    try {
-      setLoadingStatus(true);
-      const res = await UserService.getKYCStatus();
-      setKYCStatus(res.kyc_status);
-    } catch (err) {
-      console.error('[KYCUploadForm] Failed to fetch KYC status:', err);
-      toast.error('Failed to load KYC status');
-    } finally {
-      setLoadingStatus(false);
-    }
-  };
+  const [aadharNumber, setAadharNumber] = useState<number | null>(null);
+  const [otp, setOtp] = useState<string | null>(null);
+  // const [kycStatus, setKYCStatus] = useState<string | null>(null);
+  // const [loadingStatus, setLoadingStatus] = useState(true);
 
-  useEffect(() => {
-    fetchKYCStatus();
-  }, []);
+
 
   const onSubmit = async (data: KYCFormInputs) => {
-    const file = data.file[0];
-    const formData = new FormData();
-    formData.append('document_type', data.document_type);
-    formData.append('file', file);
 
     try {
-      setUploading(true);
-      const response = await fetch('/api/v1/user/kyc/upload', {
-        method: 'POST',
-        body: formData,
-      });
 
-      if (!response.ok) {
-        const errBody = await response.json();
-        throw new Error(errBody?.detail || 'Upload failed');
+      const aadharNumber = data?.aadhar_number;
+
+      setAadharNumber(aadharNumber)
+
+    } catch (error) {
+
+      console.log(error);
+
+    }
+
+  }
+
+  const onOtpSubmit = async() => {
+
+    try {
+
+      if(!otp){
+
+        toast.error("Please Provide OTP");
+        return;
+
       }
 
-      toast.success('KYC document uploaded successfully');
-      reset();
-      fetchKYCStatus();
-    } catch (err: any) {
-      console.error('[KYCUploadForm] Upload error:', err);
-      toast.error(err.message || 'Upload failed');
-    } finally {
-      setUploading(false);
+      if(otp?.toString()?.length !== 6){
+
+        toast.error("Please Enter Valid OTP");
+        return;
+
+      }
+
+    } catch (error) {
+
+      console.log(error);
+      
     }
-  };
+
+  }
 
   return (
     <div className="p-4 max-w-xl border rounded bg-white shadow-sm space-y-6">
-      <h2 className="text-lg font-semibold">KYC Document Upload</h2>
+      <h2 className="text-lg font-semibold">Aadhar Document Verification</h2>
 
-      {/* KYC Status */}
+
       <div className="text-sm">
         <span className="font-medium">Current Status: </span>
-        {loadingStatus ? (
-          <span className="text-gray-500">Loading...</span>
-        ) : (
-          <span
-            className={`font-semibold ${
-              kycStatus === 'verified'
-                ? 'text-green-600'
-                : kycStatus === 'pending'
-                ? 'text-yellow-600'
-                : 'text-red-600'
+
+        <span
+          className={`font-semibold ${kycStatus === 'verified'
+            ? 'text-green-600'
+            : kycStatus === 'pending'
+              ? 'text-yellow-600'
+              : 'text-red-600'
             }`}
-          >
-            {kycStatus?.toUpperCase()}
-          </span>
-        )}
+        >
+          {kycStatus?.toUpperCase()}
+        </span>
+
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {/* Document Type */}
-        <div>
+
+        {/* <div>
           <label className="block font-medium text-sm mb-1">Document Type</label>
           <select
             {...register('document_type')}
@@ -125,7 +129,7 @@ export default function KYCUploadForm() {
           )}
         </div>
 
-        {/* File Input */}
+
         <div>
           <label className="block font-medium text-sm mb-1">
             Upload File (PDF or Image)
@@ -141,20 +145,118 @@ export default function KYCUploadForm() {
               {errors.file.message as string}
             </p>
           )}
-        </div>
+        </div> */}
 
-        {/* Submit Button */}
-        <div>
-          <button
-            type="submit"
-            disabled={uploading || isSubmitting}
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-60"
-          >
-            {uploading ? 'Uploading...' : 'Submit Document'}
-          </button>
-        </div>
+        {
+
+          modal === 0
+
+            ?
+
+            <div className='space-y-5'>
+
+              <label>Aadhar Number</label>
+
+              <Input
+
+                {...register("aadhar_number")}
+                type='number'
+                className='no-spinner'
+
+              />
+              {
+
+                errors?.aadhar_number && <div className='text-red-500'>{errors?.aadhar_number?.message}</div>
+
+              }
+
+
+              <div>
+                <Button
+                  type="submit"
+                  variant={"default"}
+                  disabled={uploading || isSubmitting}
+                  className="bg-blue-600 text-white px-8 py-2 hover:bg-blue-700 disabled:opacity-60 rounded-lg"
+                >
+                  {uploading ? 'Submiting...' : 'Submit Aadhar'}
+                </Button>
+              </div>
+            </div>
+            :
+            <div className='space-y-5'>
+
+              <label>Enter The OTP</label>
+              <OTPInput otp={otp as string} setOtp={setOtp}/>
+
+              <div>
+                <Button
+                  type="submit"
+                  variant={"default"}
+                  disabled={uploading || isSubmitting}
+                  onClick={onOtpSubmit}
+                  className="bg-blue-600 text-white px-8 py-2 hover:bg-blue-700 disabled:opacity-60 rounded-lg"
+                >
+                  {uploading ? 'Submiting...' : 'Submit OTP'}
+                </Button>
+              </div>
+            </div>
+
+
+        }
+
+
+
+
+
       </form>
     </div>
   );
 }
 
+
+
+// const fetchKYCStatus = async () => {
+//   try {
+//     setLoadingStatus(true);
+//     const res = await UserService.getKYCStatus();
+//     setKYCStatus(res.kyc_status);
+//   } catch (err) {
+//     console.error('[KYCUploadForm] Failed to fetch KYC status:', err);
+//     toast.error('Failed to load KYC status');
+//   } finally {
+//     setLoadingStatus(false);
+//   }
+// };
+
+// useEffect(() => {
+//   fetchKycStatus();
+// }, []);
+
+// const onSubmit = async (data: KYCFormInputs) => {
+//   const file = data.file[0];
+//   const formData = new FormData();
+//   formData.append('document_type', data.document_type);
+//   formData.append('file', file);
+
+//   try {
+//     setUploading(true);
+//     const response = await fetch('/api/v1/user/kyc/upload', {
+//       method: 'POST',
+//       body: formData,
+//     });
+
+//     if (!response.ok) {
+//       const errBody = await response.json();
+//       throw new Error(errBody?.detail || 'Upload failed');
+//     }
+
+//     toast.success('KYC document uploaded successfully');
+//     reset();
+//     // fetchKycStatus();
+//   } catch (err: any) {
+//     console.error('[KYCUploadForm] Upload error:', err);
+//     toast.error(err.message || 'Upload failed');
+//   } finally {
+//     setUploading(false);
+//   }
+// };

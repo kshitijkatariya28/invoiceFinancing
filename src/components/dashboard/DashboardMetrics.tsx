@@ -11,6 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { BuyerPendingInvoices, FinancedInvoiceOfUser, InvoiceOut, InvoicesFinancedByFinancier } from '@/schemas/invoice';
 import { UserOut } from '@/schemas/user';
 import { AllDisputesForAUser } from '@/schemas/dispute';
+import Link from 'next/link';
 
 export default function DashboardMetrics({user}: {user: UserOut}) {
 
@@ -107,7 +108,7 @@ export default function DashboardMetrics({user}: {user: UserOut}) {
         console.log("The disputes we are getting are", allDisputes);
 
         setMetrics({
-          invoices: allInvoices.filter((invoice: InvoiceOut) => invoice?.supplier_name?.toLowerCase() === user?.username?.toLowerCase())?.length,
+          invoices: allInvoices.filter((invoice: InvoiceOut) => (invoice?.supplier_name?.toLowerCase() === user?.username?.toLowerCase() && invoice?.status?.toLowerCase() !== "draft"))?.length,
           disputes: allDisputes && (+allDisputes?.disputes_against as number + +allDisputes?.disputes_raised as number) as number,
           pendingKYC: statusKyc && typeof statusKyc === 'object' && (statusKyc.kyc_status === 'pending'),
         });
@@ -159,6 +160,20 @@ export default function DashboardMetrics({user}: {user: UserOut}) {
   );
 }
 
+// function MetricCard({ title, value, warning = false }: { title: string; value: string | number | null; warning?: boolean }) {
+//   return (
+//     <div
+//       className={`p-4 rounded-xl shadow border ${
+//         warning ? 'border-red-500 text-red-600' : 'border-gray-200'
+//       } bg-white dark:bg-gray-800`}
+//     >
+//       <div className="text-[10px] text-gray-500 dark:text-gray-300">{title}</div>
+//       <div className="text-2xl font-semibold">{value}</div>
+//     </div>
+//   );
+// }
+
+
 function MetricCard({ title, value, warning = false }: { title: string; value: string | number | null; warning?: boolean }) {
   return (
     <div
@@ -166,8 +181,25 @@ function MetricCard({ title, value, warning = false }: { title: string; value: s
         warning ? 'border-red-500 text-red-600' : 'border-gray-200'
       } bg-white dark:bg-gray-800`}
     >
-      <div className="text-sm text-gray-500 dark:text-gray-300">{title}</div>
-      <div className="text-2xl font-semibold">{value}</div>
+      <div className="text-[20px] text-gray-500 dark:text-gray-300">{title}</div>
+
+      {
+        value?.toString()?.toLowerCase() === "yes"
+        
+        ?
+
+        <div className='flex items-center justify-between'>
+
+          <div className="text-2xl font-semibold">{value}</div>
+          <Link href={`/dashboard/kyc`}>
+          <div className="text-[12px] text-blue-500 font-semibold underline">Complete Your KYC</div>
+          </Link>
+        </div>
+        :
+        
+        <div className="text-2xl font-semibold">{value}</div>
+
+      }
     </div>
   );
 }

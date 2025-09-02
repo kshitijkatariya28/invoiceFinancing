@@ -13,8 +13,10 @@ export default function KYCPage() {
   const fetchKycStatus = async () => {
     try {
       const response = await UserService.getKYCStatus();
+
+      console.log("The response i am getting from kyc status is", response);
       setKycStatus(response.kyc_status);
-      toast.success('KYC submitted successfully');
+      // toast.success('KYC submitted successfully');
 
     } catch (error: any) {
       console.error('[KYCPage] Failed to load KYC status:', error);
@@ -50,7 +52,7 @@ export default function KYCPage() {
     <div className="max-w-3xl mx-auto p-6 bg-white shadow rounded-lg">
       <h1 className="text-2xl font-semibold mb-4">KYC Verification</h1>
 
-      <div className="mb-6">
+      {/* <div className="mb-6">
         {loading ? (
           <p className="text-sm text-gray-500">Loading current KYC status...</p>
         ) : (
@@ -58,13 +60,14 @@ export default function KYCPage() {
             <span className="font-medium">Current Status:</span> {renderStatusBadge()}
           </p>
         )}
-      </div>
+      </div> */}
 
       {/* Show KYC Form if not verified, or user is resubmitting */}
       {(kycStatus !== 'verified' || resubmitting) && (
         <div className="mb-6">
           <KYCUploadForm
-            // onSuccess={fetchKycStatus}
+            kycStatus={kycStatus}
+            setKycStatus={setKycStatus}
           />
         </div>
       )}

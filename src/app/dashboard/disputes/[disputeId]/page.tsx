@@ -262,15 +262,17 @@ export default function DisputeChat() {
     debounceMessage(text); // debounced update for payload
   };
 
-  const fetchAllRolesList = async () => {
+  const fetchAvailableAgainstParties = async () => {
   
         try {
   
-          const response = await UserService.getAllRoles();
+          const response = await DisputeService.getAvailableAgainstParties(disputeId);
   
-          console.log("The response we are getting from all the roles api is", response);
+          console.log("The response we are getting from available against parties  api is", response);
   
-          const usernameList = response?.map((role) => role.username);
+          const usernameList = response?.available_against_parties?.map((party) => party?.username);
+
+          console.log("The user name list is", usernameList);
   
           setAgainstPartyList(usernameList!);
   
@@ -301,7 +303,7 @@ export default function DisputeChat() {
 
   useEffect(() => {
 
-    fetchAllRolesList();
+    fetchAvailableAgainstParties();
 
   }, [])
 

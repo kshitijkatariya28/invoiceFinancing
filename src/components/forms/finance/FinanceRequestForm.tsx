@@ -198,14 +198,32 @@ export function FinanceRequestForm() {
         />
       </div>
 
-      <div>
+      {/* <div>
         <label className="block font-medium mb-1">Disbursement Mode</label>
         <input
           type="text"
           {...register("disbursement_mode", { required: "Disbursement mode is required" })}
           className="input input-bordered w-full"
         />
-      </div>
+      </div> */}
+
+      <div>
+  <label className="block font-medium mb-1">Disbursement Mode</label>
+  <select
+    {...register("disbursement_mode", {
+      required: "Disbursement mode is required",
+    })}
+    defaultValue=""
+    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+  >
+    <option value="" disabled>
+      Select payment method
+    </option>
+    <option value="crypto">Crypto</option>
+    <option value="fiat">Fiat</option>
+  </select>
+</div>
+
 
       {
 

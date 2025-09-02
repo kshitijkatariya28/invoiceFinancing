@@ -67,3 +67,13 @@ export interface AllDisputesForAUser{
   recent_disputes: DisputeOut[];
 
 }
+
+export interface AvailableAgainstParty{
+
+  available_against_parties: [
+
+    {username: string}
+
+  ]
+
+}

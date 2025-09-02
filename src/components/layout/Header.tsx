@@ -28,11 +28,11 @@ type Notification = {
 const Header = () => {
   const router = useRouter();
   const { user, logout } = useAuth();
-  
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(false);
-  const [isOpen , setIsOpen] = useState<boolean>(false);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
   const [hasUnseen, setHasUnseen] = useState<boolean>(false);
 
   const handleLogout = async () => {
@@ -46,7 +46,7 @@ const Header = () => {
     }
   };
 
-  const getAllNotifications = async(): Promise<void> => {
+  const getAllNotifications = async (): Promise<void> => {
     try {
       setLoading(true);
       const response = await NotificationService.listNotifications();
@@ -55,7 +55,7 @@ const Header = () => {
 
       const notifications = response?.sort((a: NotificationOut, b: NotificationOut) => new Date(b.created_at)?.getTime() - new Date(a.created_at)?.getTime())
 
-      setNotifications(notifications  as Notification[]);
+      setNotifications(notifications as Notification[]);
     } catch (error) {
       console.error("Error fetching notifications:", error);
     } finally {
@@ -66,37 +66,45 @@ const Header = () => {
 
   useEffect(() => {
 
-    const storedNotifcationId = localStorage.getItem("latestNotificationId");
+    if (!user || notifications.length === 0 || !isOpen) return;
+
+    const userKey = user?.id || user?.email || 'default';
+    const storageKey = `latestNotificationId_${userKey}`
+
+
+    const storedNotifcationId = localStorage.getItem(storageKey);
 
     const latestNotification = notifications[0];
 
-    if(!storedNotifcationId && latestNotification){
+    if (!storedNotifcationId && latestNotification) {
 
-      localStorage.setItem("latestNotificationId", latestNotification?.id);
+      localStorage.setItem(storageKey, latestNotification?.id);
       setHasUnseen(false);
       return;
 
     }
 
-    if(latestNotification && latestNotification?.id !== storedNotifcationId){
+    if (latestNotification && latestNotification?.id !== storedNotifcationId) {
 
       setHasUnseen(true)
 
-    }else{
+    } else {
 
       setHasUnseen(false)
 
     }
 
-  }, [notifications])
+  }, [notifications, user])
 
   useEffect(() => {
 
-    if(isOpen && notifications?.length > 0){
+    if (isOpen && notifications?.length > 0) {
 
-      const latestNotification = notifications[0];
+          const userKey = user?.id || user?.email || 'default';
+          const storageKey = `latestNotificationId_${userKey}`
+          const latestNotification = notifications[0];
 
-      localStorage.setItem("latestNotificationId", latestNotification?.id);
+      localStorage.setItem(storageKey, latestNotification?.id);
 
       setHasUnseen(false)
 
@@ -140,7 +148,7 @@ const Header = () => {
           <Popover open={isOpen} onOpenChange={setIsOpen}>
             <PopoverTrigger asChild>
               <button className="relative focus:outline-none">
-                <Bell size={18}/>
+                <Bell size={18} />
                 {hasUnseen && (
                   <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-red-500"></span>
                 )}

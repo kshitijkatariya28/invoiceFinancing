@@ -49,6 +49,10 @@ export default function InvoiceDetailPage() {
 
   const [showTxModal, setShowTxModal] = useState(false);
 
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+const [paymentMethod, setPaymentMethod] = useState<'crypto' | 'fiat' | ''>('');
+
+
 
 
 
@@ -357,6 +361,36 @@ export default function InvoiceDetailPage() {
     }
   };
 
+  const handlePayment = async(paymentMethod: "crypto" | "fiat" | ""): Promise<void> => {
+
+    try {
+
+      if(!paymentMethod){
+
+        toast.error("Please Provide Payment Method");
+        return;
+
+      }
+
+      if(paymentMethod === "crypto"){
+
+        await handleTransition("mark-paid");
+
+      } else if(paymentMethod === "fiat"){
+
+        console.log("The payment method is fiat");
+
+      }
+      
+    } catch (error) {
+
+      console.log(error);
+      
+      
+    }
+
+  }
+
 
 
 
@@ -506,19 +540,21 @@ export default function InvoiceDetailPage() {
               ((user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() === "settled_supplier")
 
               &&
-              <Button disabled={isMarkingPaid} onClick={() => handleTransition('mark-paid')}>{isMarkingPaid ? "Marking Paid" : "Mark as Paid"}</Button>
+              // <Button disabled={isMarkingPaid} onClick={() => handleTransition('mark-paid')}>{isMarkingPaid ? "Marking Paid" : "Mark as Paid"}</Button>
+              <Button disabled={isMarkingPaid} onClick={() => setShowPaymentModal(true)}>{isMarkingPaid ? "Marking Paid" : "Mark as Paid"}</Button>
 
             }
             {
               ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && invoice?.status?.toLowerCase() === "confirmed")
 
               &&
-              <Button disabled={isTokenizing} onClick={handleTokenize}>Tokenize</Button>
+              <Button disabled={isTokenizing} onClick={handleTokenize}>{isTokenizing ? "Tokenizing" : "Tokenize"}</Button>
 
             }
 
             {
-              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "confirmed" || invoice?.status?.toLowerCase() === "tokenized") && invoice?.remaining_fractions !== 0)
+              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "confirmed" || invoice?.status?.toLowerCase() === "tokenized" || invoice?.status?.toLowerCase() === "paid") && invoice?.remaining_fractions !== 0)
+
 
               &&
               <Link href={`/dashboard/invoices/${invoiceId}/invoiceFinance/createInvoiceFinance`}>
@@ -628,6 +664,60 @@ export default function InvoiceDetailPage() {
                 </div>
               </div>
             )}
+
+            {showPaymentModal && (
+  <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center px-4">
+    <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-md animate-fade-in">
+      <h2 className="text-xl font-semibold mb-4 text-center">Select Payment Method</h2>
+
+      <div className="flex justify-between gap-4 mb-6">
+        <div
+          onClick={() => setPaymentMethod('crypto')}
+          className={`flex-1 cursor-pointer border-2 rounded-lg px-6 py-4 text-center transition-all duration-200 ${
+            paymentMethod === 'crypto'
+              ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-400'
+              : 'border-gray-300 hover:border-blue-400'
+          }`}
+        >
+          <span className="font-medium text-lg">Crypto</span>
+        </div>
+
+        <div
+          onClick={() => setPaymentMethod('fiat')}
+          className={`flex-1 cursor-pointer border-2 rounded-lg px-6 py-4 text-center transition-all duration-200 ${
+            paymentMethod === 'fiat'
+              ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-400'
+              : 'border-gray-300 hover:border-blue-400'
+          }`}
+        >
+          <span className="font-medium text-lg">Fiat</span>
+        </div>
+      </div>
+
+      <div className="flex justify-end gap-3">
+        <Button
+          variant="outline"
+          onClick={() => {
+            setShowPaymentModal(false);
+            setPaymentMethod('');
+          }}
+        >
+          Cancel
+        </Button>
+
+        <Button
+          onClick={() => {handlePayment(paymentMethod)}}
+          disabled={isMarkingPaid}
+        >
+          {isMarkingPaid ? "Marking..." : "Submit"}
+        </Button>
+      </div>
+    </div>
+  </div>
+)}
+
+
+            
 
 
           </div>

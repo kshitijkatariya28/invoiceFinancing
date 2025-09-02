@@ -378,14 +378,12 @@ export default function InvoiceDetailPage() {
 
       }
 
-      //key = rzp_test_RBWRbp93HBQ3Co
-
       const options = {
         key: 'rzp_test_RBWRbp93HBQ3Co',
         amount: createdPaymentResponse?.amount,
         currency: 'INR',
-        name: 'Your Company Name',
-        description: 'Test Transaction',
+        name: 'Block Synergy',
+        description: 'Invoice Settlement',
         order_id: createdPaymentResponse?.order_id,
         handler: async function () {
 
@@ -894,36 +892,3 @@ function Detail({ label, value }: { label: string; value: string }) {
 }
 
 
-// amount
-// :
-// 128128
-// created_at
-// :
-// "2025-09-02T12:28:24.521627Z"
-// currency
-// :
-// "INR"
-// invoice_id
-// :
-// "ce8b03a3-1872-4a75-9c24-93b8e639316d"
-// key_id
-// :
-// "rzp_test_RBWRbp93HBQ3Co"
-// order_id
-// :
-// "order_RCjVvXgX0YAe18"
-// payment_id
-// :
-// "cf6baf6a-a4ac-4287-b29a-901ea2040fa4"
-// payment_status
-// :
-// "created"
-// payment_url
-// :
-// null
-// qr_code
-// :
-// null
-// [[Prototype]]
-// :
-// Object

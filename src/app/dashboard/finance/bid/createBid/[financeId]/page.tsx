@@ -7,37 +7,40 @@ import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 import { FinanceBidOut } from '@/schemas/finance';
+import { InvoiceService } from '@/services/invoice.service';
 
 export default function CreateSimpleBidPage() {
   const router = useRouter();
 
-  const {financeId}: {financeId: string} = useParams();
+  const { financeId }: { financeId: string } = useParams();
   // const [financeId, setFinanceId] = useState('');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
-  const [financeDetails , setFinanceDetails] = useState<FinanceBidOut | null>(null);
+  const [financeDetails, setFinanceDetails] = useState<FinanceBidOut | null>(null);
 
-  const handleCryptoBidSubmit = async () => {
+  const handleCryptoBidSubmit = async (payment_method: string) => {
     if (!financeId || !amount.trim() || !description.trim()) {
       toast.error('Please fill all fields correctly');
       return;
     }
 
-    if(+amount >= financeDetails!.amount_offered){
+    if (+amount >= financeDetails!.amount_offered) {
 
-        toast.error("Bid amount cannot be equal or greater than invoice amount");
-        return;
+      toast.error("Bid amount cannot be equal or greater than invoice amount");
+      return;
 
     }
 
     setLoading(true);
+
 
     try {
       const response = await FinanceService.createSimpleBid({
         finance_id: financeId,
         amount,
         description,
+        payment_method
       });
 
       toast.success(`Bid created successfully! ID: ${response.id}`);
@@ -48,11 +51,69 @@ export default function CreateSimpleBidPage() {
       setLoading(false);
     }
   };
+  const handleFiatBidSubmit = async (payment_method: string) => {
+    if (!financeId || !amount.trim() || !description.trim()) {
+      toast.error('Please fill all fields correctly');
+      return;
+    }
 
-  const fetchFinanceDetails = async(): Promise<void> => {
+    if (+amount >= financeDetails!.amount_offered) {
+
+      toast.error("Bid amount cannot be equal or greater than invoice amount");
+      return;
+
+    }
+
+    setLoading(true);
+
+
+    console.log("The payment")
 
     try {
-      
+      const response = await FinanceService.createSimpleBid({
+        finance_id: financeId,
+        amount,
+        description,
+        payment_method
+
+      });
+
+
+      const options = {
+        key: 'rzp_test_RBWRbp93HBQ3Co',
+        amount: amount,
+        currency: 'INR',
+        name: 'Block Synergy',
+        description: 'Invoice Settlement',
+        order_id: response?.order_id,
+        handler: async function () {
+
+          const verifyPaymentResponse = await InvoiceService.verifyPaymentOfInvoice(response?.order_id as string);
+
+          console.log("The verify payment response i am getting is", verifyPaymentResponse);
+        },
+
+      };
+
+      console.log("The response we are getting from creating bid is", response);
+
+      const razorPay = new (window as any).RazorPay(options);
+
+      razorPay.open()
+
+      toast.success(`Bid created successfully! ID: ${response.id}`);
+      router.push(`/dashboard/finance`);
+    } catch (error: any) {
+      toast.error(error.message || 'Failed to create bid');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchFinanceDetails = async (): Promise<void> => {
+
+    try {
+
       const financeDetails = await FinanceService.getFinanceDetails(financeId);
 
       console.log("The finance details are", financeDetails);
@@ -62,26 +123,27 @@ export default function CreateSimpleBidPage() {
     } catch (error) {
 
       console.log(error);
-      
+
     }
 
   }
 
-  const handleSubmit = async(): Promise<void> => {
+  const handleSubmit = async (): Promise<void> => {
 
     try {
-      
+
       const paymentMethod: "crypto" | "fiat" = financeDetails?.disbursement_mode as "crypto" | "fiat";
 
       console.log("The payment method we are getting is", paymentMethod);
 
-      if(paymentMethod === "crypto"){
+      if (paymentMethod === "crypto") {
 
-        await handleCryptoBidSubmit();
+        await handleCryptoBidSubmit(paymentMethod);
 
-      }else if(paymentMethod === "fiat"){
+      } else if (paymentMethod === "fiat") {
 
         console.log("The payment method is fiat");
+        await handleFiatBidSubmit(paymentMethod)
 
       }
 
@@ -90,7 +152,7 @@ export default function CreateSimpleBidPage() {
     } catch (error) {
 
       console.log(error);
-      
+
     }
 
   }

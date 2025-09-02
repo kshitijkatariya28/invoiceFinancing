@@ -98,39 +98,7 @@ export default function FinanceDashboardPage() {
                   {/* </Link> */}
                   <p className="text-sm text-gray-600">
                     <strong>Supplier:</strong> {finance?.supplier_name?.toString()} |{" "}
-                    <strong>Buyeramount
-: 
-128128
-created_at
-: 
-"2025-09-02T12:28:24.521627Z"
-currency
-: 
-"INR"
-invoice_id
-: 
-"ce8b03a3-1872-4a75-9c24-93b8e639316d"
-key_id
-: 
-"rzp_test_RBWRbp93HBQ3Co"
-order_id
-: 
-"order_RCjVvXgX0YAe18"
-payment_id
-: 
-"cf6baf6a-a4ac-4287-b29a-901ea2040fa4"
-payment_status
-: 
-"created"
-payment_url
-: 
-null
-qr_code
-: 
-null
-[[Prototype]]
-: 
-Object:</strong> {finance?.buyer_name?.toString()} |{" "}
+                    <strong>Buyer:</strong> {finance?.buyer_name?.toString()} |{" "}
                     <strong>Amount:</strong> ₹{finance?.amount_offered?.toLocaleString()} |{" "}
                     <strong>Rate:</strong> {finance?.interest_rate}% |{" "}
                     <strong>Tenure:</strong> {finance?.tenure} days

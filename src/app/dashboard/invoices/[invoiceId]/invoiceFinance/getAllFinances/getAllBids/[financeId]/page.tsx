@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { FinanceService } from '@/services/finance.service';
 import { Loader } from '@/components/ui/Loader';
 import { toast } from 'react-hot-toast';
-import { AcceptBid, FinanceBidBasic } from '@/schemas/finance';
+import { AcceptBid, FinanceBidBasic, FinanceBidOut } from '@/schemas/finance';
 import { Button } from '@/components/ui/Button';
 
 import { useAuth } from '@/hooks/useAuth';
@@ -19,6 +19,7 @@ export default function BidsByFinancePage() {
   const [bids, setBids] = useState<FinanceBidBasic[]>([]);
   const [loading, setLoading] = useState(true);
   const [isBidAccepting, setIsBidAccepting] = useState<boolean>(false);
+  const [financeDetails, setFinanceDetails] = useState<FinanceBidOut | null>(null);
 
   useEffect(() => {
     const fetchBids = async () => {
@@ -35,8 +36,27 @@ export default function BidsByFinancePage() {
       }
     };
 
+    const fetchFinanceDetails = async() => {
+
+      try {
+        
+        const response = await FinanceService.getFinanceDetails(financeId as string);
+
+        console.log("The response we are getting from finance Details in getAllBids is", response);
+
+        setFinanceDetails(response as FinanceBidOut);
+
+      } catch (error) {
+
+        console.log(error);
+        
+      }
+
+    }
+
     if (financeId) {
       fetchBids();
+      fetchFinanceDetails();
     }
   }, [financeId]);
 
@@ -51,10 +71,13 @@ export default function BidsByFinancePage() {
         finance_id: bid?.finance_id,
         amount: bid?.amount,
         supplier_id: user?.id,
-        financier_id: bid?.financier_id
+        financier_id: bid?.financier_id,
+        payment_method: financeDetails?.disbursement_mode as string
 
 
       }
+
+      console.log("The body we are passing in accept bid is", body);
 
       const response = await FinanceService.acceptBid(body);
 

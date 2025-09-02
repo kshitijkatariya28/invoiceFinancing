@@ -199,6 +199,7 @@ export interface BidCreate {
   finance_id: string;
   amount: string;         // updated from number to string
   description: string;
+  payment_method: string
 }
 
 export interface BidResponse {
@@ -207,6 +208,7 @@ export interface BidResponse {
   description: string;
   id: string;
   financier_id: string;
+  order_id?:string;
 }
 
 export interface AcceptBid{
@@ -214,6 +216,7 @@ export interface AcceptBid{
   finance_id: string;
   amount: string;
   financier_id: string;
+  payment_method?: string;
   // financier_name: string;
 
 }

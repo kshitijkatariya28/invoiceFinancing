@@ -45,13 +45,13 @@ export default function LandingPage() {
               Get Started
             </span>
           </Link>
-          {/* <Link href="/dashboard">
+          <Link href="/dashboard">
             <span className="inline-block border border-blue-600 text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-md transition dark:hover:bg-blue-900">
               View Dashboard
             </span>
-          </Link> */}
+          </Link>
 
-            <Button onClick={openRazorpayCheckout}>Open Razorpay</Button>
+            {/* <Button onClick={openRazorpayCheckout}>Open Razorpay</Button> */}
 
         </div>
       </section>

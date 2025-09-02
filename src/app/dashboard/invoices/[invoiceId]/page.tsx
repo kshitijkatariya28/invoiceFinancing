@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { InvoiceService } from '@/services/invoice.service';
-import { InvoiceOut } from '@/schemas/invoice';
+import { CreatedPaymentDetails, InvoiceOut } from '@/schemas/invoice';
 import { toast } from 'react-hot-toast';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
@@ -50,7 +50,8 @@ export default function InvoiceDetailPage() {
   const [showTxModal, setShowTxModal] = useState(false);
 
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-const [paymentMethod, setPaymentMethod] = useState<'crypto' | 'fiat' | ''>('');
+  const [paymentMethod, setPaymentMethod] = useState<'crypto' | 'fiat' | ''>('');
+  const [createdPaymentDetails, setCreatedPaymentDetails] = useState<CreatedPaymentDetails | null>(null);
 
 
 
@@ -361,32 +362,95 @@ const [paymentMethod, setPaymentMethod] = useState<'crypto' | 'fiat' | ''>('');
     }
   };
 
-  const handlePayment = async(paymentMethod: "crypto" | "fiat" | ""): Promise<void> => {
+  const hadleFiatPayment = async (): Promise<void> => {
 
     try {
 
-      if(!paymentMethod){
+      const createdPaymentResponse = await InvoiceService.makeFiatPaymentOfInvoice(invoiceId as string);
+
+      console.log("The response we are getting from make fiat payment of invoice is", createdPaymentResponse);
+      setCreatedPaymentDetails(createdPaymentResponse as CreatedPaymentDetails);
+
+      if (!createdPaymentResponse) {
+
+        toast.error("Failed To Create Payment");
+        return;
+
+      }
+
+      //key = rzp_test_RBWRbp93HBQ3Co
+
+      const options = {
+        key: 'rzp_test_RBWRbp93HBQ3Co',
+        amount: createdPaymentResponse?.amount,
+        currency: 'INR',
+        name: 'Your Company Name',
+        description: 'Test Transaction',
+        order_id: createdPaymentResponse?.order_id,
+        handler: async function () {
+
+        const verifyPaymentResponse = await InvoiceService.verifyPaymentOfInvoice(createdPaymentResponse?.order_id);
+        
+        console.log("The verify payment response i am getting is", verifyPaymentResponse);
+        
+
+        //   if (verifyResult.success) {
+        //     alert("Payment Successful!");
+        //   } else {
+        //     alert("Payment Verification Failed");
+        //   }
+        },
+        
+      };
+
+      setShowPaymentModal(false);
+      const razorPay = new (window as any).Razorpay(options);
+
+      razorPay.open();
+
+
+    } catch (error) {
+
+      console.log(error);
+
+    }
+
+  }
+
+  const handlePayment = async (paymentMethod: "crypto" | "fiat" | ""): Promise<void> => {
+
+    try {
+
+      if (!paymentMethod) {
 
         toast.error("Please Provide Payment Method");
         return;
 
       }
 
-      if(paymentMethod === "crypto"){
+      if (paymentMethod === "crypto") {
 
         await handleTransition("mark-paid");
 
-      } else if(paymentMethod === "fiat"){
+      } else if (paymentMethod === "fiat") {
 
         console.log("The payment method is fiat");
 
+        await hadleFiatPayment()
+
+
+
       }
-      
+
     } catch (error) {
 
       console.log(error);
-      
-      
+
+
+    }finally {
+
+      setPaymentMethod("");
+
     }
 
   }
@@ -432,10 +496,10 @@ const [paymentMethod, setPaymentMethod] = useState<'crypto' | 'fiat' | ''>('');
             {invoice.description && <Detail label="Description" value={invoice.description} />}
             {/* {invoice.tx_hash && <Detail label="Tx Hash" value={invoice.tx_hash} />} */}
             {invoice.tx_hash && typeof invoice.tx_hash === "string" && (
-    <Detail label="Tx Hash" value={invoice.tx_hash} />
-  )}
+              <Detail label="Tx Hash" value={invoice.tx_hash} />
+            )}
 
-  {/* {invoice.tx_hash && typeof invoice.tx_hash === "object" && (
+            {/* {invoice.tx_hash && typeof invoice.tx_hash === "object" && (
     <div className="flex flex-col gap-2">
       <div className="font-medium text-gray-600">Transaction Hashes</div>
       <Accordion type="multiple" className="w-full">
@@ -460,17 +524,17 @@ const [paymentMethod, setPaymentMethod] = useState<'crypto' | 'fiat' | ''>('');
     </div>
   )} */}
 
-  {invoice.tx_hash && typeof invoice.tx_hash === "object" && (
-  <div className="flex flex-col sm:flex-row">
-    <div className="font-medium text-gray-600 w-40">Transaction Hashes</div>
-    <button
-      onClick={() => setShowTxModal(true)}
-      className="text-blue-600 underline cursor-pointer text-left"
-    >
-      View Transaction Hashes
-    </button>
-  </div>
-)}
+            {invoice.tx_hash && typeof invoice.tx_hash === "object" && (
+              <div className="flex flex-col sm:flex-row">
+                <div className="font-medium text-gray-600 w-40">Transaction Hashes</div>
+                <button
+                  onClick={() => setShowTxModal(true)}
+                  className="text-blue-600 underline cursor-pointer text-left"
+                >
+                  View Transaction Hashes
+                </button>
+              </div>
+            )}
 
 
             <Detail label="Created At" value={convertDate(invoice.created_at) as string} />
@@ -596,33 +660,33 @@ const [paymentMethod, setPaymentMethod] = useState<'crypto' | 'fiat' | ''>('');
 
             } */}
 
-{
-  (() => {
-    const statusOrder = [
-            "draft",
-            "submitted",
-            "confirmed",
-            "tokenized",
-            "financed",
-            "settled_supplier",
-            "paid",
-            ];
+            {
+              (() => {
+                const statusOrder = [
+                  "draft",
+                  "submitted",
+                  "confirmed",
+                  "tokenized",
+                  "financed",
+                  "settled_supplier",
+                  "paid",
+                ];
 
-            const currentStatus = invoice?.status?.toLowerCase();
-            const settledIndex = statusOrder.indexOf("settled_supplier");
-            const currentIndex = statusOrder.indexOf(currentStatus || "");
+                const currentStatus = invoice?.status?.toLowerCase();
+                const settledIndex = statusOrder.indexOf("settled_supplier");
+                const currentIndex = statusOrder.indexOf(currentStatus || "");
 
-    const isEligibleStatus = currentIndex >= settledIndex;
-            // const isNotConfirmed = currentStatus !== "confirmed";
-            const isNoDispute = invoice?.dispute_status === 0;
+                const isEligibleStatus = currentIndex >= settledIndex;
+                // const isNotConfirmed = currentStatus !== "confirmed";
+                const isNoDispute = invoice?.dispute_status === 0;
 
-            return isEligibleStatus  && isNoDispute && (
-            <div className='flex items-center justify-center'>
-              <DisputeForm invoiceId={invoiceId! as string} againstPartyList={againstPartyList!} />
-            </div>
-            );
-  })()
-}
+                return isEligibleStatus && isNoDispute && (
+                  <div className='flex items-center justify-center'>
+                    <DisputeForm invoiceId={invoiceId! as string} againstPartyList={againstPartyList!} />
+                  </div>
+                );
+              })()
+            }
 
             {
 
@@ -666,58 +730,56 @@ const [paymentMethod, setPaymentMethod] = useState<'crypto' | 'fiat' | ''>('');
             )}
 
             {showPaymentModal && (
-  <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center px-4">
-    <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-md animate-fade-in">
-      <h2 className="text-xl font-semibold mb-4 text-center">Select Payment Method</h2>
+              <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center px-4">
+                <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-md animate-fade-in">
+                  <h2 className="text-xl font-semibold mb-4 text-center">Select Payment Method</h2>
 
-      <div className="flex justify-between gap-4 mb-6">
-        <div
-          onClick={() => setPaymentMethod('crypto')}
-          className={`flex-1 cursor-pointer border-2 rounded-lg px-6 py-4 text-center transition-all duration-200 ${
-            paymentMethod === 'crypto'
-              ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-400'
-              : 'border-gray-300 hover:border-blue-400'
-          }`}
-        >
-          <span className="font-medium text-lg">Crypto</span>
-        </div>
+                  <div className="flex justify-between gap-4 mb-6">
+                    <div
+                      onClick={() => setPaymentMethod('crypto')}
+                      className={`flex-1 cursor-pointer border-2 rounded-lg px-6 py-4 text-center transition-all duration-200 ${paymentMethod === 'crypto'
+                          ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-400'
+                          : 'border-gray-300 hover:border-blue-400'
+                        }`}
+                    >
+                      <span className="font-medium text-lg">Crypto</span>
+                    </div>
 
-        <div
-          onClick={() => setPaymentMethod('fiat')}
-          className={`flex-1 cursor-pointer border-2 rounded-lg px-6 py-4 text-center transition-all duration-200 ${
-            paymentMethod === 'fiat'
-              ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-400'
-              : 'border-gray-300 hover:border-blue-400'
-          }`}
-        >
-          <span className="font-medium text-lg">Fiat</span>
-        </div>
-      </div>
+                    <div
+                      onClick={() => setPaymentMethod('fiat')}
+                      className={`flex-1 cursor-pointer border-2 rounded-lg px-6 py-4 text-center transition-all duration-200 ${paymentMethod === 'fiat'
+                          ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-400'
+                          : 'border-gray-300 hover:border-blue-400'
+                        }`}
+                    >
+                      <span className="font-medium text-lg">Fiat</span>
+                    </div>
+                  </div>
 
-      <div className="flex justify-end gap-3">
-        <Button
-          variant="outline"
-          onClick={() => {
-            setShowPaymentModal(false);
-            setPaymentMethod('');
-          }}
-        >
-          Cancel
-        </Button>
+                  <div className="flex justify-end gap-3">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setShowPaymentModal(false);
+                        setPaymentMethod('');
+                      }}
+                    >
+                      Cancel
+                    </Button>
 
-        <Button
-          onClick={() => {handlePayment(paymentMethod)}}
-          disabled={isMarkingPaid}
-        >
-          {isMarkingPaid ? "Marking..." : "Submit"}
-        </Button>
-      </div>
-    </div>
-  </div>
-)}
+                    <Button
+                      onClick={() => { handlePayment(paymentMethod) }}
+                      disabled={isMarkingPaid}
+                    >
+                      {isMarkingPaid ? "Marking..." : "Submit"}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
 
 
-            
+
 
 
           </div>
@@ -764,46 +826,46 @@ const [paymentMethod, setPaymentMethod] = useState<'crypto' | 'fiat' | ''>('');
       )}
 
       <Dialog open={showTxModal} onOpenChange={setShowTxModal}>
-  <DialogContent className="max-w-lg">
-    <DialogHeader>
-      <DialogTitle>Transaction Hashes</DialogTitle>
-      <DialogDescription>
-        These are the blockchain transactions associated with this invoice.
-      </DialogDescription>
-    </DialogHeader>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Transaction Hashes</DialogTitle>
+            <DialogDescription>
+              These are the blockchain transactions associated with this invoice.
+            </DialogDescription>
+          </DialogHeader>
 
-    <Accordion type="multiple" className="w-full mt-4">
-      {Object.entries(invoice.tx_hash).map(([key, hash]) => (
-        <AccordionItem key={key} value={key}>
-          <AccordionTrigger className="capitalize">
-            {key.replaceAll('_', ' ')}
-          </AccordionTrigger>
-          <AccordionContent>
-            <Link
-              href={`https://protojumbo.jumbochain.org/tx/${hash}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-blue-600 hover:underline break-words"
-            >
-              {hash?.toString().slice(0, 10)}...{hash?.toString().slice(-10)}
-            </Link>
-          </AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+          <Accordion type="multiple" className="w-full mt-4">
+            {Object.entries(invoice.tx_hash).map(([key, hash]) => (
+              <AccordionItem key={key} value={key}>
+                <AccordionTrigger className="capitalize">
+                  {key.replaceAll('_', ' ')}
+                </AccordionTrigger>
+                <AccordionContent>
+                  <Link
+                    href={`https://protojumbo.jumbochain.org/tx/${hash}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:underline break-words"
+                  >
+                    {hash?.toString().slice(0, 10)}...{hash?.toString().slice(-10)}
+                  </Link>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
 
-    <div className="flex justify-end mt-6">
-      <DialogClose asChild>
-        <button
-          className="text-sm text-gray-600 hover:text-gray-800 underline"
-          onClick={() => setShowTxModal(false)}
-        >
-          Close
-        </button>
-      </DialogClose>
-    </div>
-  </DialogContent>
-</Dialog>
+          <div className="flex justify-end mt-6">
+            <DialogClose asChild>
+              <button
+                className="text-sm text-gray-600 hover:text-gray-800 underline"
+                onClick={() => setShowTxModal(false)}
+              >
+                Close
+              </button>
+            </DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
 
     </div>
   );
@@ -830,3 +892,38 @@ function Detail({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+
+// amount
+// :
+// 128128
+// created_at
+// :
+// "2025-09-02T12:28:24.521627Z"
+// currency
+// :
+// "INR"
+// invoice_id
+// :
+// "ce8b03a3-1872-4a75-9c24-93b8e639316d"
+// key_id
+// :
+// "rzp_test_RBWRbp93HBQ3Co"
+// order_id
+// :
+// "order_RCjVvXgX0YAe18"
+// payment_id
+// :
+// "cf6baf6a-a4ac-4287-b29a-901ea2040fa4"
+// payment_status
+// :
+// "created"
+// payment_url
+// :
+// null
+// qr_code
+// :
+// null
+// [[Prototype]]
+// :
+// Object

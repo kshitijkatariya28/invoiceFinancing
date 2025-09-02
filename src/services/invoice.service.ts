@@ -4,6 +4,7 @@ import { getAccessToken } from '@/lib/authHelpers';
 import { API_BASE_URL } from '@/lib/constants';
 import {
   BuyerPendingInvoices,
+  CreatedPaymentDetails,
   FinancedInvoiceOfUser,
   InvoiceCreate,
   InvoiceOut,
@@ -208,6 +209,44 @@ export class InvoiceService {
 
   }
 
+  static async makeFiatPaymentOfInvoice(invoice_id: string): Promise<CreatedPaymentDetails | void> {
+
+    try {
+
+      const body = {
+
+        invoice_id
+        
+      }
+      const response = await axios.post(`${API_BASE_URL}/api/v1/invoice-payments/order`, body, this.getAuthHeaders());
+
+      return response?.data;
+      
+    } catch (error) {
+
+      console.log(error);
+      throw error;
+      
+    }
+
+  }
+
+  static async verifyPaymentOfInvoice(order_id: string): Promise<AxiosResponse | void>{
+
+    try {
+      
+      const response = await axios.get(`${API_BASE_URL}/api/v1/invoice-payments/verify`, {params: {order_id}, ...this.getAuthHeaders()});
+      return response;
+
+    } catch (error) {
+
+      console.log(error);
+      throw error;
+      
+    }
+
+  }
+
   // Mark invoice as funded
   static async markInvoiceFunded(invoiceId: string): Promise<InvoiceOut> {
     try {
@@ -218,6 +257,7 @@ export class InvoiceService {
       throw new Error(error?.response?.data?.detail || 'Failed to mark invoice as funded');
     }
   }
+
 
 
 

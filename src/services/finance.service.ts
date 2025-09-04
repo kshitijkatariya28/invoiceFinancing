@@ -301,6 +301,24 @@ static async getFinancesByInvoiceId(invoiceId: string): Promise<InvoiceFinance[]
       throw new Error(error?.response?.data?.detail || 'Failed to create simple bid');
     }
   }
+
+  static async verifyAcceptedBidPayment(order_id: string): Promise<AxiosResponse | void>{
+
+    try {
+
+      const response = await axios.post(`${API_BASE_URL}/Bids/verify`, {}, {params: {order_id}, ...this.getAuthHeaders()});
+
+      return response?.data;
+      
+    } catch (error) {
+
+      console.log(error);
+
+      throw error;
+      
+    }
+
+  }
 }
 
 

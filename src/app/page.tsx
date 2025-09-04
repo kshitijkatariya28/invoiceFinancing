@@ -84,12 +84,31 @@ export default function LandingPage() {
       <section className="bg-blue-600 text-white py-12 text-center">
         <h2 className="text-2xl font-bold">Ready to digitize your invoice financing?</h2>
         <p className="mt-2 text-sm">Join the next-gen finance revolution today.</p>
-        <div className="mt-4">
+        <div className="mt-4 flex items-center justify-center flex-col gap-5">
           <Link href="/auth/signup">
             <span className="inline-block bg-white text-blue-600 px-6 py-3 rounded-md hover:bg-gray-100 transition">
               Create Your Account
             </span>
           </Link>
+
+          <div className='flex items-center justify-between flex-col sm:flex-row gap-5 sm:gap-10 w-full max-w-4xl md:max-w-5xl mx-8 md:mx-0'>
+            <span className='mt-5 sm:mt-0'>© Copyright 2021 All rights reserved Block Synergy Technology Limited</span>
+            <ul className='list-none flex items-center justify-center flex-col sm:flex-row gap-2'>
+
+                <Link href={"/refund-policy"}>
+                <li className='cursor-pointer text-[15px] text-gray-300 hover:text-white transition ease-in-out duration-300'>Refund Policy</li>
+                </Link>
+                <Link href={"/cancellation-policy"}>
+                <li className='cursor-pointer text-[15px] text-gray-300 hover:text-white transition ease-in-out duration-300'>Cancellation Policy</li>
+                </Link>
+                <Link href={"/privacy-policy"}>
+                 <li className='cursor-pointer text-[15px] text-gray-300 hover:text-white transition ease-in-out duration-300'>Privacy Policy</li>
+                </Link>
+
+            </ul>
+
+          </div>
+
         </div>
       </section>
     </div>

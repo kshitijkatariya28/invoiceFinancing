@@ -10,6 +10,8 @@ import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { z } from 'zod';
 
+import { useRouter } from 'next/navigation';
+
 
 const kycSchema = z.object({
   // document_type: z.string().min(1, 'Document type is required'),
@@ -37,6 +39,8 @@ export default function KYCUploadForm({ kycStatus, setKycStatus }: { kycStatus: 
     resolver: zodResolver(kycSchema),
   });
 
+  const router = useRouter();
+
   const [uploading, setUploading] = useState(false);
   const [modal, setModal] = useState<number>(0);
 
@@ -54,6 +58,17 @@ export default function KYCUploadForm({ kycStatus, setKycStatus }: { kycStatus: 
       const aadharNumber = data?.aadhar_number;
 
       setAadharNumber(aadharNumber)
+
+      const response = await UserService.sendOTPForAadhar(aadharNumber?.toString() as string);
+
+      if(!response){
+
+        toast.error("Failed To Send OTP To Your Aadhar Registered Phone Number");
+        return;
+
+      }
+
+      setModal(1);
 
     } catch (error) {
 
@@ -81,10 +96,33 @@ export default function KYCUploadForm({ kycStatus, setKycStatus }: { kycStatus: 
 
       }
 
+      const response = await UserService.verifyOTPForAadhar(otp as string , aadharNumber?.toString() as string);
+
+      if(!response){
+
+        toast.error("Please Enter Correct OTP");
+        return;
+
+      }
+
+      toast.success("KYC Has Been Done Successfully");
+
+      setTimeout(() => {
+
+        router.push("/dashboard");
+
+      }, 1000)
+
     } catch (error) {
 
       console.log(error);
       
+    } finally{
+
+      setAadharNumber(null);
+      setOtp(null);
+      reset()
+
     }
 
   }

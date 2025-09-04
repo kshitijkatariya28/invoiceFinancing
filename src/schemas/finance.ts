@@ -96,6 +96,16 @@ export interface FinanceBidOut {
   updated_at: string;
   supplier_name?: string;
   buyer_name?: string;
+  supplier_score?: {
+
+    score: string;
+
+  };
+  buyer_score?: {
+
+    score: string;
+
+  }
 }
 
 

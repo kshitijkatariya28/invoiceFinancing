@@ -119,4 +119,17 @@ export interface BuyerPendingInvoices{
 
 }
 
+export interface CreatedPaymentDetails {
+  order_id: string;
+  payment_id: string;
+  amount: number;
+  currency: string;
+  key_id: string;
+  invoice_id: string; // UUID
+  payment_status: string;
+  created_at: string; // ISO 8601 date string
+  payment_url: string;
+  qr_code: string;
+}
+
 

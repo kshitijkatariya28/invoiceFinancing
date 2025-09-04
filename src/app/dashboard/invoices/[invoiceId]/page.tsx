@@ -110,9 +110,7 @@ export default function InvoiceDetailPage() {
 
   }
 
-
-  useEffect(() => {
-    const fetchInvoice = async () => {
+      const fetchInvoice = async () => {
       try {
         if (typeof invoiceId === 'string') {
           const data = await InvoiceService.getInvoiceById(invoiceId);
@@ -150,6 +148,9 @@ export default function InvoiceDetailPage() {
         setLoading(false);
       }
     };
+
+  useEffect(() => {
+
 
     const fetchAllRolesList = async () => {
 
@@ -390,6 +391,8 @@ export default function InvoiceDetailPage() {
         const verifyPaymentResponse = await InvoiceService.verifyPaymentOfInvoice(createdPaymentResponse?.order_id);
         
         console.log("The verify payment response i am getting is", verifyPaymentResponse);
+
+        await fetchInvoice();
         
 
         //   if (verifyResult.success) {
@@ -418,6 +421,13 @@ export default function InvoiceDetailPage() {
   const handlePayment = async (paymentMethod: "crypto" | "fiat" | ""): Promise<void> => {
 
     try {
+
+      if(user?.kyc_status?.toString()?.toLowerCase() === "pending"){
+
+        toast.error("Please Complete Your KYC First");
+        return;
+
+      }
 
       if (!paymentMethod) {
 
@@ -448,6 +458,7 @@ export default function InvoiceDetailPage() {
     }finally {
 
       setPaymentMethod("");
+      setShowPaymentModal(false);
 
     }
 

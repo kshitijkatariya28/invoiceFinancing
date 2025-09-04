@@ -9,8 +9,12 @@ import { toast } from 'react-hot-toast';
 import { FinanceBidOut } from '@/schemas/finance';
 import { InvoiceService } from '@/services/invoice.service';
 
+import { useAuth } from '@/hooks/useAuth';
+
 export default function CreateSimpleBidPage() {
   const router = useRouter();
+
+  const {user} = useAuth();
 
   const { financeId }: { financeId: string } = useParams();
   // const [financeId, setFinanceId] = useState('');
@@ -43,7 +47,14 @@ export default function CreateSimpleBidPage() {
         payment_method
       });
 
-      toast.success(`Bid created successfully! ID: ${response.id}`);
+      if(!response){
+
+        toast.error("Failed To Create Bid");
+        return;
+
+      }
+
+      toast.success(`Bid created successfully!`);
       router.push(`/dashboard/finance`);
     } catch (error: any) {
       toast.error(error.message || 'Failed to create bid');
@@ -88,25 +99,38 @@ export default function CreateSimpleBidPage() {
         order_id: response?.order_id,
         handler: async function () {
 
-          const verifyPaymentResponse = await InvoiceService.verifyPaymentOfInvoice(response?.order_id as string);
+          const verifyPaymentResponse = await FinanceService.verifyAcceptedBidPayment(response?.order_id as string);
 
           console.log("The verify payment response i am getting is", verifyPaymentResponse);
+
+
+          if (!verifyPaymentResponse) {
+
+            toast.error("Failed To Place Bid");
+            return;
+
+          }
+
+          toast.success(`Bid created successfully!`);
+          router.push(`/dashboard/finance`);
         },
 
       };
 
-      console.log("The response we are getting from creating bid is", response);
+      // console.log("The response we are getting from creating bid is", response);
 
-      const razorPay = new (window as any).RazorPay(options);
+
+      const razorPay = new (window as any).Razorpay(options);
 
       razorPay.open()
 
-      toast.success(`Bid created successfully! ID: ${response.id}`);
-      router.push(`/dashboard/finance`);
+
     } catch (error: any) {
       toast.error(error.message || 'Failed to create bid');
     } finally {
       setLoading(false);
+      setAmount("");
+      setDescription("");
     }
   };
 
@@ -131,6 +155,13 @@ export default function CreateSimpleBidPage() {
   const handleSubmit = async (): Promise<void> => {
 
     try {
+
+       if(user?.kyc_status?.toString()?.toLowerCase() === "pending"){
+
+        toast.error("Please Complete Your KYC First");
+        return;
+
+      }
 
       const paymentMethod: "crypto" | "fiat" = financeDetails?.disbursement_mode as "crypto" | "fiat";
 

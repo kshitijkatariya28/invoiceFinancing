@@ -1,6 +1,6 @@
 // src/services/user.service.ts
 
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
 import {
   UserOut,
   UserUpdate,
@@ -186,6 +186,52 @@ static async getAllRoles(): Promise<[{username: string}] | void> {
     console.log(error);
 
     throw new Error(JSON.stringify(error));
+    
+  }
+
+}
+
+static async sendOTPForAadhar(aadhaar_number: string): Promise<AxiosResponse |  void>{
+
+  try {
+
+    const token = getAccessToken();
+
+    const response = await axios.post(`${BASE_URL}/send-otp`, {aadhaar_number}, {headers: {Authorization: `Bearer ${token}`}});
+    
+    return response?.data;
+    
+  } catch (error) {
+
+    console.log(error);
+
+    throw error;
+    
+  }
+
+}
+
+static async verifyOTPForAadhar(otp: string, aadhaar_number: string): Promise<AxiosResponse | void> {
+
+  try {
+
+    const body = {
+
+      otp,
+      aadhaar_number
+
+    }
+    
+    const token = getAccessToken();
+
+    const response = await axios.post(`${BASE_URL}/verify-otp`, body, {headers: {Authorization: `Bearer ${token}`}});
+    return response?.data;
+
+  } catch (error) {
+
+    console.log(error);
+
+    throw error;
     
   }
 

@@ -163,12 +163,12 @@ export default function CreateSimpleBidPage() {
 
     try {
 
-       if(user?.kyc_status?.toString()?.toLowerCase() === "pending"){
+      //  if(user?.kyc_status?.toString()?.toLowerCase() === "pending"){
 
-        toast.error("Please Complete Your KYC First");
-        return;
+      //   toast.error("Please Complete Your KYC First");
+      //   return;
 
-      }
+      // }
 
       const paymentMethod: "crypto" | "fiat" = financeDetails?.disbursement_mode as "crypto" | "fiat";
 

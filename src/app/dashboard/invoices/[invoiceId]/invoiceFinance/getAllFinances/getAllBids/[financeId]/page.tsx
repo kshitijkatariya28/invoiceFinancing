@@ -66,12 +66,12 @@ export default function BidsByFinancePage() {
 
   const handleBidSubmit = async (bid: AcceptBid): Promise<void> => {
 
-     if(user?.kyc_status?.toString()?.toLowerCase() === "pending"){
+    //  if(user?.kyc_status?.toString()?.toLowerCase() === "pending"){
 
-        toast.error("Please Complete Your KYC First");
-        return;
+    //     toast.error("Please Complete Your KYC First");
+    //     return;
 
-      }
+    //   }
 
     setIsBidAccepting(true);
 

@@ -431,12 +431,12 @@ export default function InvoiceDetailPage() {
 
     try {
 
-      if(user?.kyc_status?.toString()?.toLowerCase() === "pending"){
+      // if(user?.kyc_status?.toString()?.toLowerCase() === "pending"){
 
-        toast.error("Please Complete Your KYC First");
-        return;
+      //   toast.error("Please Complete Your KYC First");
+      //   return;
 
-      }
+      // }
 
       if (!paymentMethod) {
 

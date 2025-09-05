@@ -7,7 +7,10 @@ import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 
 export default function ManageInvoicePage() {
-  const { invoiceId }: {invoiceId: string} = useParams();
+  // const { invoiceId }: {invoiceId: string} = useParams();
+  const params = useParams();
+
+  const invoiceId = params!.invoiceId as string;
   const [outstanding, setOutstanding] = useState<number | null>(null);
 
   useEffect(() => {

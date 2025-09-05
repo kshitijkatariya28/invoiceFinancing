@@ -21,7 +21,9 @@ const TABS = [
 
 export default function FinanceOnChainPage() {
   const [activeTab, setActiveTab] = useState('Allocate Funds');
-  const {id:invoiceId}: {id:string} = useParams();
+  // const {id:invoiceId}: {id:string} = useParams();
+  const params = useParams();
+  const invoiceId = params!.id as string;
   const {user} = useAuth();
 
   // Common state

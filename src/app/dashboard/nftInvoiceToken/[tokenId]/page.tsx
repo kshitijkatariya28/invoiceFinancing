@@ -7,7 +7,11 @@ import { toast } from 'react-hot-toast';
 import { Input } from '@/components/ui/Input';
 
 export default function NFTTokenDetailPage() {
-  const { tokenId } = useParams();
+  // const { tokenId } = useParams();
+  const params = useParams();
+
+  const tokenId = params!.tokenId;
+
   const [owner, setOwner] = useState<OwnerResponse | null>(null);
   const [invoiceLink, setInvoiceLink] = useState<InvoiceIdResponse | null>(null);
   const [whitelist, setWhitelist] = useState<WhitelistStatusResponse | null>(null);

@@ -6,7 +6,11 @@ import { RepaymentService } from '@/services/repayment.service';
 import { toast } from 'react-hot-toast';
 
 export default function EscrowInfoPage() {
-  const { id:invoiceId } = useParams();
+  // const { id:invoiceId } = useParams();
+  const params = useParams();
+
+  const invoiceId = params!.id;
+
   const [escrowData, setEscrowData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 

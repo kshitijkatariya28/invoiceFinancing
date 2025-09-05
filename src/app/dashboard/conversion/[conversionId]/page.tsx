@@ -10,7 +10,10 @@ import { Input } from '@/components/ui/Input';
 import { toast } from 'react-hot-toast';
 
 export default function ConversionDetailPage() {
-  const { conversionId } = useParams();
+  // const { conversionId } = useParams();
+
+      const params = useParams();
+  const conversionId = params!.conversionId;
   const router = useRouter();
 
   const [conversion, setConversion] = useState<ConversionOut | null>(null);

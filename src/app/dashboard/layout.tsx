@@ -19,7 +19,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    refresh(); // Ensure fresh data
+    refresh();
     setMounted(true);
   }, []);
 
@@ -59,5 +59,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 };
 
 export default DashboardLayout;
+
+
 
 

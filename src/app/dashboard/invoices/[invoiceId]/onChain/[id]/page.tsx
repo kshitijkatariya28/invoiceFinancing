@@ -6,7 +6,10 @@ import { InvoiceService } from '@/services/invoice.service';
 import { toast } from 'react-hot-toast';
 
 export default function ViewOnchainInvoice() {
-  const { id:invoiceId } = useParams();
+  // const { id:invoiceId } = useParams();
+  const params = useParams();
+
+  const invoiceId = params!.id;
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 

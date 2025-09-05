@@ -8,7 +8,9 @@ import { Loader } from '@/components/ui/Loader';
 import { toast } from 'react-hot-toast';
 
 export default function WebhookDetailPage() {
-  const { webhookId:id } = useParams();
+  // const { webhookId:id } = useParams();
+  const params = useParams();
+  const id = params!.webhookId;
   const [event, setEvent] = useState<WebhookEventOut | null>(null);
   const [loading, setLoading] = useState(true);
 

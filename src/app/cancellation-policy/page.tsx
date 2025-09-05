@@ -1,4 +1,4 @@
-// pages/cancellation-policy.tsx
+"use client"
 import React from "react";
 
 const CancellationPolicy = () => {

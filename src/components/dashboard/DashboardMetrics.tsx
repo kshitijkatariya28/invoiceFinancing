@@ -118,10 +118,24 @@ export default function DashboardMetrics({user}: {user: UserOut}) {
       } 
     };
 
+    if(user?.role?.toLowerCase()  === "supplier"){
+
+      getFinancedInvoicesForUser();
+
+    }else if(user?.role?.toLowerCase() === "financier"){
+
+      getInvoicesFinanced()
+
+    }else{
+
+      getBuyerPendingInvoices()
+
+    }
+
     
-    user?.role?.toLowerCase() === "supplier" && getFinancedInvoicesForUser();
-    user?.role?.toLowerCase() === "financier" && getInvoicesFinanced();
-    user?.role?.toLowerCase() === "buyer" && getBuyerPendingInvoices();    
+    // (user?.role?.toLowerCase() === "supplier" && getFinancedInvoicesForUser());
+    // (user?.role?.toLowerCase() === "financier" && getInvoicesFinanced());
+    // (user?.role?.toLowerCase() === "buyer" && getBuyerPendingInvoices());    
     fetchData();
 
   }, [user]);

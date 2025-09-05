@@ -16,7 +16,10 @@ export default function CreateSimpleBidPage() {
 
   const {user} = useAuth();
 
-  const { financeId }: { financeId: string } = useParams();
+  // const { financeId }: { financeId: string } = useParams();
+  const params = useParams();
+
+  const financeId = params!.financeId as string;
   // const [financeId, setFinanceId] = useState('');
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
@@ -63,6 +66,9 @@ export default function CreateSimpleBidPage() {
     }
   };
   const handleFiatBidSubmit = async (payment_method: string) => {
+
+    if(typeof window === undefined) return;
+
     if (!financeId || !amount.trim() || !description.trim()) {
       toast.error('Please fill all fields correctly');
       return;
@@ -119,6 +125,7 @@ export default function CreateSimpleBidPage() {
 
       // console.log("The response we are getting from creating bid is", response);
 
+      //razorpay changes
 
       const razorPay = new (window as any).Razorpay(options);
 

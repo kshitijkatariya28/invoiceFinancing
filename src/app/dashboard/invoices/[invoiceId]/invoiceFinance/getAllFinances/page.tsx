@@ -10,7 +10,11 @@ import { InvoiceFinance } from '@/schemas/finance';
 import Link from 'next/link';
 
 export default function InvoiceFinancesPage() {
-  const { invoiceId } = useParams();
+  // const { invoiceId } = useParams();
+  const params = useParams();
+
+  const invoiceId = params!.invoiceId;
+
   const [finances, setFinances] = useState<InvoiceFinance[]>([]);
   const [loading, setLoading] = useState(true);
 

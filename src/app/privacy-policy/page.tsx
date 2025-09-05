@@ -1,4 +1,4 @@
-// pages/privacy-policy.tsx
+"use client"
 import React from "react";
 
 const PrivacyPolicy = () => {

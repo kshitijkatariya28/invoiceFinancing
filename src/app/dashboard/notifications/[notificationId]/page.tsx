@@ -10,7 +10,11 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 
 export default function NotificationDetailPage() {
-  const { notificationId } = useParams();
+  // const { notificationId } = useParams();
+  const params = useParams();
+
+  const notificationId = params!.notificationId;
+
   const router = useRouter();
 
   const [notification, setNotification] = useState<NotificationOut | null>(null);

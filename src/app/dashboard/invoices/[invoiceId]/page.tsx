@@ -21,7 +21,10 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, Di
 
 
 export default function InvoiceDetailPage() {
-  const { invoiceId } = useParams();
+  // const { invoiceId } = useParams();
+  const params = useParams();
+  const invoiceId = params!.invoiceId as string;
+
   const router = useRouter();
   const { user } = useAuth();
 
@@ -367,6 +370,9 @@ export default function InvoiceDetailPage() {
 
     try {
 
+    if(typeof window === undefined) return;
+
+
       const createdPaymentResponse = await InvoiceService.makeFiatPaymentOfInvoice(invoiceId as string);
 
       console.log("The response we are getting from make fiat payment of invoice is", createdPaymentResponse);
@@ -405,6 +411,9 @@ export default function InvoiceDetailPage() {
       };
 
       setShowPaymentModal(false);
+
+      //razorpay changes
+
       const razorPay = new (window as any).Razorpay(options);
 
       razorPay.open();

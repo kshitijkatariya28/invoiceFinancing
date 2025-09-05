@@ -3,7 +3,8 @@ import { ReactNode } from 'react';
 import { Toaster } from "react-hot-toast";
 import "../app/globals.css";
 import { AuthProvider } from '@/context/AuthContext';
-import RazorpayProvider from '@/components/providers/RazorpayProvider';
+
+import Providers from '@/components/providers/Providers';
 
 // export const metadata: Metadata = {
 //   title: 'Invoice Financing Platform',
@@ -24,18 +25,15 @@ export default function RootLayout({ children }: RootLayoutProps) {
     <html lang="en" suppressHydrationWarning>
       <head />
       <body className="min-h-screen bg-white text-gray-900 antialiased dark:bg-gray-900 dark:text-white">
-        <ErrorBoundary>
 
-          <AuthProvider>
+        <Providers>
 
-          <RazorpayProvider>
               {children}
-            
-            </RazorpayProvider>              
 
-          </AuthProvider>
-        </ErrorBoundary>
-        <Toaster />
+        </Providers>
+
+            
+            
       </body>
     </html>
   );

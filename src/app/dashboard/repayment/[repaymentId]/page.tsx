@@ -9,7 +9,11 @@ import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 
 export default function RepaymentDetailPage() {
-  const { repaymentId } = useParams();
+  // const { repaymentId } = useParams();
+
+    const params = useParams();
+
+  const repaymentId = params!.repaymentId;
   const router = useRouter();
 
   const [repayment, setRepayment] = useState<RepaymentOut | null>(null);

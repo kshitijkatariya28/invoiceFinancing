@@ -393,11 +393,32 @@ function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// function SidebarGroupLabel({
+//   className,
+//   asChild = false,
+//   ...props
+// }: React.ComponentProps<"div"> & { asChild?: boolean }) {
+//   const Comp = asChild ? Slot : "div"
+
+//   return (
+//     <Comp
+//       data-slot="sidebar-group-label"
+//       data-sidebar="group-label"
+//       className={cn(
+//         "text-sidebar-foreground/70 ring-sidebar-ring flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
+//         "group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
+//         className
+//       )}
+//       {...props}
+//     />
+//   )
+// }
+
 function SidebarGroupLabel({
   className,
   asChild = false,
   ...props
-}: React.ComponentProps<"div"> & { asChild?: boolean }) {
+}: React.HTMLAttributes<HTMLElement> & { asChild?: boolean }) {
   const Comp = asChild ? Slot : "div"
 
   return (
@@ -414,11 +435,14 @@ function SidebarGroupLabel({
   )
 }
 
+
 function SidebarGroupAction({
   className,
   asChild = false,
   ...props
-}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+// }: React.ComponentProps<"button"> & { asChild?: boolean }) {
+//   const Comp = asChild ? Slot : "button"
+}: React.HTMLAttributes<HTMLElement> & { asChild?: boolean }) {
   const Comp = asChild ? Slot : "button"
 
   return (
@@ -495,6 +519,56 @@ const sidebarMenuButtonVariants = cva(
   }
 )
 
+// function SidebarMenuButton({
+//   asChild = false,
+//   isActive = false,
+//   variant = "default",
+//   size = "default",
+//   tooltip,
+//   className,
+//   ...props
+// }: React.ComponentProps<"button"> & {
+//   asChild?: boolean
+//   isActive?: boolean
+//   tooltip?: string | React.ComponentProps<typeof TooltipContent>
+// } & VariantProps<typeof sidebarMenuButtonVariants>) {
+//   const Comp = asChild ? Slot : "button"
+//   const { isMobile, state } = useSidebar()
+
+//   const button = (
+//     <Comp
+//       data-slot="sidebar-menu-button"
+//       data-sidebar="menu-button"
+//       data-size={size}
+//       data-active={isActive}
+//       className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
+//       {...props}
+//     />
+//   )
+
+//   if (!tooltip) {
+//     return button
+//   }
+
+//   if (typeof tooltip === "string") {
+//     tooltip = {
+//       children: tooltip,
+//     }
+//   }
+
+//   return (
+//     <Tooltip>
+//       <TooltipTrigger asChild>{button}</TooltipTrigger>
+//       <TooltipContent
+//         side="right"
+//         align="center"
+//         hidden={state !== "collapsed" || isMobile}
+//         {...tooltip}
+//       />
+//     </Tooltip>
+//   )
+// }
+
 function SidebarMenuButton({
   asChild = false,
   isActive = false,
@@ -503,7 +577,7 @@ function SidebarMenuButton({
   tooltip,
   className,
   ...props
-}: React.ComponentProps<"button"> & {
+}: React.HTMLAttributes<HTMLElement> & {
   asChild?: boolean
   isActive?: boolean
   tooltip?: string | React.ComponentProps<typeof TooltipContent>
@@ -545,12 +619,13 @@ function SidebarMenuButton({
   )
 }
 
+
 function SidebarMenuAction({
   className,
   asChild = false,
   showOnHover = false,
   ...props
-}: React.ComponentProps<"button"> & {
+}: React.HtmlHTMLAttributes<HTMLElement> & {
   asChild?: boolean
   showOnHover?: boolean
 }) {
@@ -672,7 +747,7 @@ function SidebarMenuSubButton({
   isActive = false,
   className,
   ...props
-}: React.ComponentProps<"a"> & {
+}: React.HTMLAttributes<HTMLElement> & {
   asChild?: boolean
   size?: "sm" | "md"
   isActive?: boolean

@@ -9,7 +9,10 @@ import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 
 export default function PoolDetailPage() {
-  const { poolId } = useParams();
+  // const { poolId } = useParams();
+  const params = useParams();
+
+  const poolId = params!.poolId
   const router = useRouter();
 
   const [pool, setPool] = useState<TokenizedInvoicePoolOut | null>(null);

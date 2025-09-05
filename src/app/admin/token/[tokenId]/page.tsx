@@ -164,7 +164,9 @@ import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 
 export default function TokenDetailPage() {
-  const { tokenId } = useParams();
+  const params = useParams();
+
+  const tokenId = params!.tokenId;
   const router = useRouter();
 
   const [token, setToken] = useState<TokenRead | null>(null);

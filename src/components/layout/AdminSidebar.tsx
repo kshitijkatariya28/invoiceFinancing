@@ -24,7 +24,7 @@ export default function AdminSidebar() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
 
-  const isActive = (path: string) => pathname.startsWith(path);
+  const isActive = (path: string) => pathname!.startsWith(path);
 
   return (
     <aside className="hidden md:flex md:flex-col bg-gray-100 dark:bg-gray-900 w-64 h-screen shadow-md border-r border-gray-200 dark:border-gray-800">

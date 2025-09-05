@@ -19,7 +19,11 @@ type Form = {
 };
 
 export default function JurisdictionDetailPage() {
-  const { jurisdictionId:ruleId }: {jurisdictionId: string} = useParams();
+  // const { jurisdictionId:ruleId }: {jurisdictionId: string} = useParams();
+  const params = useParams();
+
+  const ruleId = params!.jurisdictionId as string;
+
   const router = useRouter();
 
   const [rule, setRule] = useState<JurisdictionRuleOut | null>(null);

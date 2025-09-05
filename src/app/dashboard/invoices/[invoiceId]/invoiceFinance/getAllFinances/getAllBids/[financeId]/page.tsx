@@ -13,7 +13,11 @@ import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'next/navigation';
 
 export default function BidsByFinancePage() {
-  const { financeId } = useParams();
+  // const { financeId } = useParams();
+  const params = useParams();
+
+  const financeId = params!.financeId as string;
+
   const router = useRouter();
   const {user} = useAuth();
   const [bids, setBids] = useState<FinanceBidBasic[]>([]);

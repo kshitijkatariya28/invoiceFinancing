@@ -29,7 +29,8 @@ type Form = {
 };
 
 export default function FeeDetailPage() {
-  const { feesId }: {feesId: string} = useParams();
+  const params = useParams();
+  const feesId = params!.feesId as string
   const router = useRouter();
 
   const [fee, setFee] = useState<PlatformFeeOut | null>(null);

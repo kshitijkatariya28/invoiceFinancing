@@ -14,9 +14,10 @@ export const useAuth = () => {
   const router = useRouter();
 
   // Load token from storage
-  const getToken = async (): Promise<string | null> => {
+  const getToken = async (): Promise<string | null | void> => {
     try {
       // const token = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+      if (typeof window === 'undefined') return;
       const token = localStorage.getItem(ACCESS_TOKEN_KEY);
       return token;
     } catch (err) {
@@ -28,6 +29,7 @@ export const useAuth = () => {
   // Save token
   const setToken = async (token: string) => {
     try {
+        if (typeof window === 'undefined') return;
       await localStorage.setItem(ACCESS_TOKEN_KEY, token);
     } catch (err) {
       console.error('[useAuth] Failed to save token:', err);
@@ -37,6 +39,7 @@ export const useAuth = () => {
   // Remove token
   const clearToken = async () => {
     try {
+        if (typeof window === 'undefined') return;
       localStorage.removeItem(ACCESS_TOKEN_KEY);
       const userKey = user?.id || user?.email || 'default';
       localStorage.removeItem(`latestNotificationId_${userKey}`);
@@ -84,6 +87,7 @@ export const useAuth = () => {
   };
 
   useEffect(() => {
+      if (typeof window === 'undefined') return;
     const initialize = async () => {
       const token = await getToken();
       if (token) {

@@ -26,7 +26,9 @@ const tabs = [
 ];
 
 export default function DisputeOnchainPage() {
-  const { disputeId } = useParams();
+  // const { disputeId } = useParams();
+        const params = useParams();
+  const disputeId = params!.disputeId as string;
   const [activeTab, setActiveTab] = useState(0);
   const [data, setData] = useState<any>(null);
 
@@ -118,7 +120,9 @@ export default function DisputeOnchainPage() {
 
 // function ViewOnChain({data, setData}: {data:any, setData: any}) {
 function ViewOnChain() {
-  const { disputeId } = useParams();
+  // const { disputeId } = useParams();
+       const params = useParams();
+  const disputeId = params!.disputeId as string;
   const [data, setData] = useState<any>(null);
 
 
@@ -155,7 +159,9 @@ function ViewOnChain() {
 }
 
 function ResolveOnChain() {
-  const { disputeId } = useParams();
+  // const { disputeId } = useParams();
+       const params = useParams();
+  const disputeId = params!.disputeId as string;
   const [resolution, setResolution] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -182,7 +188,9 @@ function ResolveOnChain() {
 }
 
 function CancelOnChain() {
-  const { disputeId } = useParams();
+  // const { disputeId } = useParams();
+       const params = useParams();
+  const disputeId = params!.disputeId as string;
   const [loading, setLoading] = useState(false);
 
   const submit = async () => {
@@ -205,7 +213,9 @@ function CancelOnChain() {
 }
 
 function ReopenDispute() {
-  const { disputeId } = useParams();
+  // const { disputeId } = useParams();
+       const params = useParams();
+  const disputeId = params!.disputeId as string;
   const [loading, setLoading] = useState(false);
 
   const handleReopen = async () => {

@@ -9,7 +9,11 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 
 export default function InvoiceOnchainPage() {
-    const { invoiceId } = useParams();
+    // const { invoiceId } = useParams();
+    const params = useParams();
+
+    const invoiceId = params!.invoiceId;
+
     const [loading, setLoading] = useState(false);
     const {user} = useAuth();
 

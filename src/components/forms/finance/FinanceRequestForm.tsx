@@ -11,7 +11,12 @@ import { toast } from "react-hot-toast";
 // export function FinanceRequestForm({ invoiceId, financierId }: Props) {
 export function FinanceRequestForm() {
 
-  const { invoiceId }: { invoiceId: string } = useParams();
+  // const { invoiceId }: { invoiceId: string } = useParams();
+
+    const params = useParams();
+
+  const invoiceId = params!.invoiceId as string;
+
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
 

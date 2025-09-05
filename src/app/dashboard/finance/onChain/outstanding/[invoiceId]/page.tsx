@@ -6,7 +6,11 @@ import { FinanceService } from '@/services/finance.service';
 import { Loader } from '@/components/ui/Loader';
 
 export default function OutstandingDebtPage() {
-  const { invoiceId } = useParams();
+  // const { invoiceId } = useParams();
+  const params = useParams();
+
+  const invoiceId = params!.invoiceId;
+  
   const [debt, setDebt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 

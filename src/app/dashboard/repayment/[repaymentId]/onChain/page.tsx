@@ -12,7 +12,11 @@ import { ethers } from "ethers";
 import Link from 'next/link';
 
 export default function RepaymentOnChainPage() {
-  const { repaymentId:invoiceId } = useParams();
+  // const { repaymentId:invoiceId } = useParams();
+  const params = useParams();
+
+  const invoiceId = params!.repaymentId;
+
   const {user} = useAuth();
   const [tab, setTab] = useState<number>(0);
   const [loading, setLoading] = useState(false);

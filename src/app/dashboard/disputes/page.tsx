@@ -9,6 +9,7 @@ import clsx from "clsx";
 import toast from "react-hot-toast";
 import { NotificationService } from "@/services/notification.service";
 import { DisputeNotifications } from "@/schemas/notification";
+import { useParams } from "next/navigation";
 
 type Message = {
   id: string;
@@ -40,6 +41,10 @@ export default function DisputeChat() {
   const [file, setFile] = useState<File | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const [addedCounter , setAddedCounter] = useState<string | File | null>(null);
+
+  const params = useParams();
+
+  const disputeId = params!.disputeId;
 
   useEffect(() => {
     getAllDisputeNotifications()
@@ -78,7 +83,7 @@ export default function DisputeChat() {
 
     try {
 
-      const response: DisputeNotifications[] = await NotificationService.getAllDisputeMessages() as DisputeNotifications[];
+      const response: DisputeNotifications[] = await NotificationService.getAllDisputeMessages(disputeId as string) as DisputeNotifications[];
 
       console.log("The response we are getting from dispute messages", response);
 

@@ -108,7 +108,9 @@ import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 
 export default function ContractDetailPage() {
-  const { contractId } = useParams();
+  // const { contractId } = useParams();
+    const params = useParams();
+  const contractId = params!.contractId;
   const router = useRouter();
 
   const [contract, setContract] = useState<ContractRead | null>(null);

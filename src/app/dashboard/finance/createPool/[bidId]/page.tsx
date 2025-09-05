@@ -20,7 +20,9 @@ type TokenizedInvoicePoolCreate = {
 };
 
 export default function CreatePoolPage() {
-  const { bidId } = useParams();
+  // const { bidId } = useParams();
+           const params = useParams();
+  const bidId = params!.bidId as string;
   const router = useRouter();
   const { user } = useAuth();
 

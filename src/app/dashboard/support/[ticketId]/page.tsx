@@ -9,7 +9,12 @@ import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 
 export default function SupportTicketDetailPage() {
-  const { ticketId } = useParams();
+  // const { ticketId } = useParams();
+
+  const params = useParams();
+
+  const ticketId = params!.ticketId;
+
   const router = useRouter();
   const [ticket, setTicket] = useState<SupportTicketOut | null>(null);
   const [loading, setLoading] = useState(true);

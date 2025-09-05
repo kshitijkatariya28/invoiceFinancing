@@ -8,7 +8,9 @@ import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/Button';
 
 export default function ProposalDetailPage() {
-  const { proposalId:id } = useParams();
+  // const { proposalId:id } = useParams();
+  const params = useParams();
+  const id = params!.proposalId;
   const [proposal, setProposal] = useState<GovernanceProposalRead | null>(null);
 
   useEffect(() => {

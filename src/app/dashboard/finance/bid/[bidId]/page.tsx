@@ -9,7 +9,11 @@ import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 
 export default function BidDetailPage() {
-  const { bidId } = useParams();
+  // const { bidId } = useParams();
+
+         const params = useParams();
+  const bidId = params!.bidId as string;
+
   const router = useRouter();
 
   const [bid, setBid] = useState<FinanceBidOut | null>(null);

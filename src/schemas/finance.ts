@@ -96,16 +96,9 @@ export interface FinanceBidOut {
   updated_at: string;
   supplier_name?: string;
   buyer_name?: string;
-  supplier_score?: {
-
-    score: string;
-
-  };
-  buyer_score?: {
-
-    score: string;
-
-  }
+  supplier_score?: string;
+  buyer_score?: string;
+  currency?: string;
 }
 
 
@@ -201,6 +194,7 @@ export interface FinanceBidBasic {
   finance_id: string;
   financier_name: string;
   financier_id: string;
+  currency: string;
 }
 
 

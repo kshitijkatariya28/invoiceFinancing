@@ -108,7 +108,7 @@ export default function DashboardMetrics({user}: {user: UserOut}) {
         console.log("The disputes we are getting are", allDisputes);
 
         setMetrics({
-          invoices: allInvoices.filter((invoice: InvoiceOut) => (invoice?.supplier_name?.toLowerCase() === user?.username?.toLowerCase() && invoice?.status?.toLowerCase() !== "draft"))?.length,
+          invoices: user?.role?.toLowerCase() === "supplier" ? allInvoices.filter((invoice: InvoiceOut) => (invoice?.supplier_name?.toLowerCase() === user?.username?.toLowerCase() && invoice?.status?.toLowerCase() !== "draft"))?.length : allInvoices?.filter((invoice: InvoiceOut) => invoice?.buyer_name?.toLowerCase() === user?.username?.toLowerCase())?.length,
           disputes: allDisputes && (+allDisputes?.disputes_against as number + +allDisputes?.disputes_raised as number) as number,
           pendingKYC: statusKyc && typeof statusKyc === 'object' && (statusKyc.kyc_status === 'pending'),
         });

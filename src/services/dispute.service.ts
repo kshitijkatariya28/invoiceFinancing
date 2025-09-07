@@ -326,7 +326,7 @@ static async getDisputesAwaitingDecisionFiles(): Promise<DisputeAwaitingDecision
   static async submitDecision (disputeId: string,data: DisputeDecision){
 
     const url: string = `${API_BASE_URL}/disputes/${disputeId}/admin-decision-with-blockchain`
-    const response = await axios.post(url,null,{ params: data }
+    const response = await axios.post(url,null,{ params: data , ...this.getAuthHeaders()}
 
   );
   return response.data;

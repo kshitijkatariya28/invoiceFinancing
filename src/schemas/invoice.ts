@@ -71,6 +71,7 @@ export interface InvoiceOut {
   remaining_fractions?: number;
   finance_requested: boolean;
   finance_status: string;
+  total_fractions?:string;
 }
 
 

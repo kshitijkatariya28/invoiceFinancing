@@ -422,7 +422,7 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
                       <CommandEmpty className="p-2 text-center text-sm text-gray-500">
                         No buyer found.
                       </CommandEmpty>
-                      <CommandGroup>
+                      <CommandGroup className='h-[150px] overflow-y-auto'>
                         {buyerList?.map((buyer, index) => (
                           <CommandItem
                             key={index}

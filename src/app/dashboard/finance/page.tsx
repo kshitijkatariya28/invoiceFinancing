@@ -98,10 +98,10 @@ export default function FinanceDashboardPage() {
                   {/* </Link> */}
                   <p className="text-sm text-gray-600">
                     <strong>Supplier:</strong> {finance?.supplier_name?.toString()} |{" "}
-                    <strong>Supplier Credit Score:</strong> {finance?.supplier_score?.score?.toString() ?? 0} <br/>
+                    <strong>Supplier Credit Score:</strong> {finance?.supplier_score?.toString() ?? 0} <br/>
                     <strong>Buyer:</strong> {finance?.buyer_name?.toString()} |{" "}
-                    <strong>Buyer Credit Score:</strong> {finance?.buyer_score?.score?.toString() ?? 0} <br/>
-                    <strong>Amount:</strong> ₹{finance?.amount_offered?.toLocaleString()} |{" "}
+                    <strong>Buyer Credit Score:</strong> {finance?.buyer_score?.toString() ?? 0} <br/>
+                    <strong>Amount:</strong> {`${finance?.amount_offered?.toLocaleString()} ${finance?.currency?.toString ?? ""}`} |{" "}
                     <strong>Rate:</strong> {finance?.interest_rate}% |{" "}
                     <strong>Tenure:</strong> {finance?.tenure} days
                   </p>

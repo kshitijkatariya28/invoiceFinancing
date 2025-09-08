@@ -210,17 +210,25 @@ export function FinanceRequestForm() {
 
       <div>
         <label className="block font-medium mb-1">Bid Amount</label>
-        {/* <input
+        <input
           type="number"
           step="0.01"
           {...register("amount_offered", {
             required: "Bid amount is required",
             min: { value: 1, message: "Must be greater than 0" },
+            validate: (value) => {
+
+              return value <= +amount! || `Bid amount must be less than or equal to invoice amount (${amount})`
+            }
           })}
           className="input input-bordered w-full"
-        /> */}
+        />
+        {errors.amount_offered && (
+          <p className="text-red-500 text-sm">{errors.amount_offered.message}</p>
+        )}
 
-        <input
+
+        {/* <input
           type="number"
           readOnly
           value={amount ?? 0}
@@ -230,7 +238,7 @@ export function FinanceRequestForm() {
 
         {errors.amount_offered && (
           <p className="text-red-500 text-sm">{errors.amount_offered.message}</p>
-        )}
+        )} */}
       </div>
 
       {/* <div>
@@ -289,20 +297,35 @@ export function FinanceRequestForm() {
 
       <div>
         <label className="block font-medium mb-1">Expected Return</label>
-        {/* <input
-          type="number"
-          {...register("expected_return", { required: "Expected return is required" })}
-          className="input input-bordered w-full"
-        /> */}
-
         <input
+          type="number"
+          {...register("expected_return", 
+            { 
+              required: "Expected return is required",
+              min: {value: 1, message: "Expected Return Should be atleast 1"},
+              validate: (value) => {
+
+                return value <= +amount! || `Expected amount must be less than or equal to invoice amount (${amount})`
+
+              }
+            }
+          
+          )}
+          className="input input-bordered w-full"
+        />
+
+        {errors.expected_return && (
+          <p className="text-red-500 text-sm">{errors.expected_return.message}</p>
+        )}
+
+        {/* <input
 
           type="number"
           readOnly
           value={amount ?? 0}
           className="input input-bordered w-full"
 
-        />
+        /> */}
 
       </div>
 

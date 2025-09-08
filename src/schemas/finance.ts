@@ -106,7 +106,7 @@ export interface FinanceBidOut {
     score :string
   
   };
-  currency?: string;
+  invoice_currency?: string;
 }
 
 
@@ -192,6 +192,7 @@ export interface InvoiceFinance {
   submitted_at: string;
   accepted_at: string;
   rejected_at: string;
+  invoice_currency?:string;
 }
 
 

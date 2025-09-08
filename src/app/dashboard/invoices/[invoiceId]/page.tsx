@@ -619,7 +619,7 @@ export default function InvoiceDetailPage() {
 
             }
             {
-              ((user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "settled_supplier" || invoice?.status?.toLowerCase() === "partially funded") || (invoice?.status?.toLowerCase() === "tokenized" && +invoice?.total_fractions! > 0 ))
+              ((user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "settled_supplier" || invoice?.status?.toLowerCase() === "partially funded") || (user?.role?.toLowerCase() === "buyer" && invoice?.status?.toLowerCase() === "tokenized" && +invoice?.total_fractions! > 0 ))
 
               &&
               // <Button disabled={isMarkingPaid} onClick={() => handleTransition('mark-paid')}>{isMarkingPaid ? "Marking Paid" : "Mark as Paid"}</Button>

@@ -101,7 +101,7 @@ export default function FinanceDashboardPage() {
                     <strong>Supplier Credit Score:</strong> {finance?.supplier_score?.score?.toString() ?? 0} <br/>
                     <strong>Buyer:</strong> {finance?.buyer_name?.toString()} |{" "}
                     <strong>Buyer Credit Score:</strong> {finance?.buyer_score?.score?.toString() ?? 0} <br/>
-                    <strong>Amount:</strong> {`${finance?.amount_offered?.toLocaleString()} ${finance?.currency?.toString ?? ""}`} |{" "}
+                    <strong>Amount:</strong> {`${finance?.amount_offered?.toLocaleString()} ${finance?.invoice_currency?.toString ?? ""}`} |{" "}
                     <strong>Rate:</strong> {finance?.interest_rate}% |{" "}
                     <strong>Tenure:</strong> {finance?.tenure} days
                   </p>

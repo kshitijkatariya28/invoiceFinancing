@@ -134,7 +134,7 @@ export default function InvoiceDetailPage() {
 
           localStorage.setItem(invoiceId, data.status);
 
-          if (data?.remaining_fractions === 0) {
+          if (data?.finance_fractions === data?.total_fractions) {
 
             localStorage.removeItem(`Fractionise-${invoiceId}`)
 
@@ -422,6 +422,7 @@ export default function InvoiceDetailPage() {
     } catch (error) {
 
       console.log(error);
+      throw error;
 
     }
 
@@ -459,9 +460,11 @@ export default function InvoiceDetailPage() {
 
       }
 
-    } catch (error) {
+    } catch (error: any) {
 
       console.log(error);
+
+      toast.error(error.message || error?.response?.data?.detail);
 
 
     }finally {
@@ -619,7 +622,8 @@ export default function InvoiceDetailPage() {
 
             }
             {
-              ((user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "settled_supplier" || invoice?.status?.toLowerCase() === "partially funded") || (user?.role?.toLowerCase() === "buyer" && invoice?.status?.toLowerCase() === "tokenized" && +invoice?.total_fractions! > 0 ))
+              // ((user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "settled_supplier" || invoice?.status?.toLowerCase() === "partially funded") || (user?.role?.toLowerCase() === "buyer" && invoice?.status?.toLowerCase() === "tokenized" && +invoice?.total_fractions! > 0 && invoice.status?.toLowerCase() !== "paid"))
+              (((user?.role?.toLowerCase() === "buyer" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "settled_supplier" || invoice?.status?.toLowerCase() === "partially funded")) || (user?.role?.toLowerCase() === "buyer" && invoice?.status?.toLowerCase() === "tokenized" && invoice?.paid_amounts?.length > 0))
 
               &&
               // <Button disabled={isMarkingPaid} onClick={() => handleTransition('mark-paid')}>{isMarkingPaid ? "Marking Paid" : "Mark as Paid"}</Button>
@@ -635,7 +639,8 @@ export default function InvoiceDetailPage() {
             }
 
             {
-              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "confirmed" || invoice?.status?.toLowerCase() === "tokenized" || invoice?.status?.toLowerCase() === "paid") && invoice?.remaining_fractions !== 0)
+              // ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "confirmed" || invoice?.status?.toLowerCase() === "tokenized" || invoice?.status?.toLowerCase() === "paid") && invoice?.remaining_fractions !== 0)
+              ((user?.role?.toLowerCase() === "supplier" || user?.role?.toLowerCase() === "admin") && (invoice?.status?.toLowerCase() === "tokenized") && invoice?.finance_fractions !== invoice?.total_fractions)
 
 
               &&

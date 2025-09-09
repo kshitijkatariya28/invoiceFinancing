@@ -24,6 +24,7 @@ export function FinanceRequestForm() {
   const [amount, setAmount] = useState<string | null>("");
   const [numOfFractions, setNumOfFractions] = useState<number | null>(null);
   const [totalFractions, setTotalFractions] = useState<number | null>(null);
+  const [remainingFractions, setRemainingFractions] = useState<number | null>(null);
   const [baseAmount, setBaseAmount] = useState<number | null>(null)
 
   const {
@@ -66,7 +67,11 @@ export function FinanceRequestForm() {
 
         }
 
+        if(data?.total_fractions){
 
+          setRemainingFractions(+data?.total_fractions! - data?.finance_fractions!);
+
+        }
 
       }
     } catch (err: any) {
@@ -376,10 +381,25 @@ export function FinanceRequestForm() {
           <label className="block font-medium mb-1">Number Of Fractions</label>
           <input
             type="number"
-            {...register("numberOfFractions", { required: "Number Of Fractions are required" })}
+            {...register("numberOfFractions", { 
+              required: "Number Of Fractions are required",
+              validate: (value) => {
+
+                return value! <= remainingFractions! || `Number Of Fractions Cannot be more than remaining fractions (${remainingFractions})`;
+
+              }
+            })}
             className="input input-bordered w-full"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNumOfFractions(+e?.target?.value)}
           />
+
+            {
+
+              errors?.numberOfFractions &&
+              <p className="text-red-500 text-sm">{errors?.numberOfFractions?.message}</p>
+
+            }
+
         </div>
 
       }

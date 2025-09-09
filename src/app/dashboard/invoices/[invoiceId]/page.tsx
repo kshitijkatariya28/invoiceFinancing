@@ -564,10 +564,10 @@ export default function InvoiceDetailPage() {
             {
 
               // (user?.role?.toLowerCase() === "supplier" && invoice?.status?.toLowerCase() === "tokenized")
-              (user?.role?.toLowerCase() === "supplier" && (invoice?.finance_status?.toLowerCase() === "requested" || invoice?.finance_status?.toLowerCase() === "bidding") || (invoice?.status?.toLowerCase() === "tokenized" && +invoice?.total_fractions! > 0))
+              (user?.role?.toLowerCase() === "supplier" && (invoice?.finance_status?.toLowerCase() === "requested" || invoice?.finance_status?.toLowerCase() === "bidding") || ((invoice?.status?.toLowerCase() === "tokenized" || invoice?.status?.toLowerCase() === "partially funded") && +invoice?.total_fractions! > 0))
 
               &&
-
+              (
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
                 className="flex items-center gap-2 text-blue-600 underline w-fit"
@@ -578,6 +578,7 @@ export default function InvoiceDetailPage() {
                 {isExpanded ? <FaChevronUp className='transition-transform duration-300 mt-1' /> : <FaChevronDown className='transition-transform duration-300 mt-1' />}
               </button>
 
+              )
 
             }
 

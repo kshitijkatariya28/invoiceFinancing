@@ -203,7 +203,7 @@ export interface FinanceBidBasic {
   finance_id: string;
   financier_name: string;
   financier_id: string;
-  currency: string;
+  invoice_currency: string;
 }
 
 

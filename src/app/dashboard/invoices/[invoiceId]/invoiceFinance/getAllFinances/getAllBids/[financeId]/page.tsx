@@ -144,7 +144,7 @@ export default function BidsByFinancePage() {
             </div>
             <div>
               <span className="text-gray-500 text-xs">Amount</span>
-              <div className="font-medium">{`${bid.amount} ${bid.currency ?? ""}`}</div>
+              <div className="font-medium">{`${bid.amount} ${bid.invoice_currency ?? ""}`}</div>
             </div>
             <div>
               <span className="text-gray-500 text-xs">Description</span>

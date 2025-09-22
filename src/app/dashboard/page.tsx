@@ -65,7 +65,7 @@ export default function DashboardPage() {
   return (
     <ErrorBoundary>
       <div className="space-y-6 p-4">
-        <h1 className="text-2xl font-bold">Welcome, {user?.full_name || user?.email}</h1>
+        <h1 className="text-2xl font-bold">Welcome, {user?.username || user?.email}</h1>
 
         <DashboardMetrics user={user as UserOut}/>
 

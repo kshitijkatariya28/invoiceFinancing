@@ -454,7 +454,7 @@ export function FinanceRequestForm() {
         disabled={isSubmitting}
         className="btn btn-primary w-full"
       >
-        {isSubmitting ? "Submitting..." : "Submit Finance"}
+        {isSubmitting ? "Submitting..." : "Submit Finance Bid Request"}
       </Button>
     </form>
   );

@@ -1,6 +1,9 @@
 import axios from 'axios';
 
-const API_BASE_URL = '/api/v1/fx';
+import { API_BASE_URL } from '@/lib/constants';
+import { getAccessToken } from '@/lib/authHelpers';
+
+const BASE_URL = `${API_BASE_URL}/api/v1/fx`;
 
 export interface FxFeeLedgerCreate {
   user_id: string;
@@ -86,4 +89,25 @@ export class FxService {
       throw new Error(error?.response?.data?.detail || 'Failed to update FX fee ledger');
     }
   }
+
+  static async getAllSupportedCurrencies(){
+
+    try {
+
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/currencies-details`, {headers: {"Authorization": `Bearer ${token}`}});
+
+      return response;
+
+    } catch (error) {
+
+      console.log(error);
+
+      throw error;
+      
+    }
+
+  }
+
 }

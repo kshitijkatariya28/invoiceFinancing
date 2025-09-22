@@ -37,7 +37,12 @@ const Header = () => {
 
   const handleLogout = async () => {
     try {
-      await logout();
+      await logout(); 
+
+      const userKey = user?.id || user?.email || 'default';
+        const storageKey = `latestNotificationId_${userKey}`
+
+      localStorage.removeItem(storageKey);
       toast.success('Logged out successfully');
       router.push('/auth/login');
     } catch (err: any) {
@@ -66,7 +71,7 @@ const Header = () => {
 
   useEffect(() => {
 
-    if (!user || notifications.length === 0 || !isOpen) return;
+    if (!user || notifications.length === 0) return;
 
     const userKey = user?.id || user?.email || 'default';
     const storageKey = `latestNotificationId_${userKey}`

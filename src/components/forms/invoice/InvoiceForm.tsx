@@ -15,6 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
+import { FxService } from '@/services/fx.service';
 
 const invoiceSchema = z.object({
   // buyer_id: z.string().uuid({ message: 'Buyer ID is required' }),
@@ -36,6 +37,14 @@ interface InvoiceFormProps {
   onSuccess?: () => void;
 }
 
+interface CurrencyType {
+
+  code: string;
+  name: string;
+  type: string;
+
+}
+
 export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
   const {
     register,
@@ -55,7 +64,11 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
   // const [fileFormData, setFileFormData] = useState<FormData | null>(null);
 
   const [buyerList, setBuyerList] = useState<string[] | null>(null);
+
+  const [currencyList, setCurrencyList] = useState<string[] | null>(null);
   const [isOpen, setIsOpen] = useState<boolean>(false);
+
+  const [isCurrencyOpen, setIsCurrencyOpen] = useState<boolean>(false);
 
   const { user } = useAuth();
 
@@ -117,10 +130,10 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
 
       // console.log("The payload we are getting is", payload)
 
-      if(!selectedFile){
+      if (!selectedFile) {
 
-          toast.error("Please provide the invoice proof");
-          return;
+        toast.error("Please provide the invoice proof");
+        return;
 
       }
 
@@ -189,7 +202,7 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
 
   useEffect(() => {
 
-    const fetchData = async (): Promise<void> => {
+    const fetchAllBuyer = async (): Promise<void> => {
 
       try {
 
@@ -213,8 +226,32 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
       }
 
     }
+    const fetchAllSupportedCurrencies = async (): Promise<void> => {
 
-    fetchData()
+      try {
+
+        const response = await FxService.getAllSupportedCurrencies();
+
+        console.log("the currencies  we are getting is", response?.data);
+
+        const currencyList = response?.data?.map((currency: CurrencyType) => currency?.code);
+
+        console.log("The currency list we are getting is", currencyList);
+
+        setCurrencyList(currencyList);
+
+      } catch (error: any) {
+
+        console.log(error);
+
+        toast.error(error?.nessage);
+
+      }
+
+    }
+
+    fetchAllBuyer()
+    fetchAllSupportedCurrencies();
 
   }, [])
 
@@ -408,7 +445,7 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
                     side="bottom"
                     align="start"
                     sideOffset={4}
-                    className="p-0 shadow-md rounded-md overflow-hidden z-50"
+                    className="p-0 shadow-md rounded-md overflow-hidden z-50 overflow-y-auto"
                     style={{
                       width: triggerWidth || "100%",
                       maxHeight: "240px",
@@ -422,7 +459,7 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
                       <CommandEmpty className="p-2 text-center text-sm text-gray-500">
                         No buyer found.
                       </CommandEmpty>
-                      <CommandGroup className='h-[150px] overflow-y-auto'>
+                      <CommandGroup>
                         {buyerList?.map((buyer, index) => (
                           <CommandItem
                             key={index}
@@ -461,15 +498,243 @@ export const InvoiceForm = ({ defaultValues, onSuccess }: InvoiceFormProps) => {
 
         <div>
           <label className="form-label">Amount</label>
-          <input type="number" step="0.01" {...register('amount', { valueAsNumber: true })} className="form-input" />
-          {errors.amount && <p className="form-error">{errors.amount.message}</p>}
+          <input type="number" step="0.0001" {...register('amount', { valueAsNumber: true })} className="form-input" />
+          {errors.amount && <p className="text-red-500">{errors.amount.message}</p>}
         </div>
 
-        <div>
+        {/* <div>
           <label className="form-label">Currency</label>
           <input {...register('currency')} className="form-input" />
           {errors.currency && <p className="form-error">{errors.currency.message}</p>}
-        </div>
+        </div> */}
+
+
+        {/* <Controller
+  control={control}
+  name="currency"
+  rules={{ required: "Currency is required" }}
+  render={({ field }) => {
+    const selected = field.value;
+    const triggerRef = useRef<HTMLDivElement>(null);
+    const [triggerWidth, setTriggerWidth] = useState<number>(0);
+
+    useEffect(() => {
+      const updateWidth = () => {
+        if (triggerRef.current) {
+          setTriggerWidth(triggerRef.current.offsetWidth);
+        }
+      };
+
+      updateWidth();
+
+      const observer = new ResizeObserver(() => updateWidth());
+      if (triggerRef.current) {
+        observer.observe(triggerRef.current);
+      }
+
+      window.addEventListener("resize", updateWidth);
+
+      return () => {
+        window.removeEventListener("resize", updateWidth);
+        observer.disconnect();
+      };
+    }, []);
+
+    return (
+      <div className="space-y-1 w-full">
+        <label className="form-label">Select Currency</label>
+        <Popover open={isCurrencyOpen} onOpenChange={setIsCurrencyOpen}>
+          <PopoverTrigger asChild>
+            <div
+              ref={triggerRef}
+              className="relative w-full cursor-pointer"
+              onClick={() => setIsCurrencyOpen(true)}
+            >
+              <input
+                type="text"
+                readOnly
+                value={selected || ""}
+                placeholder="Select currency"
+                className={cn(
+                  "form-input w-full pr-10 text-left cursor-pointer text-sm",
+                  "border border-gray-300",
+                  "focus:outline-none focus:ring-0 focus-visible:ring-0 ring-0",
+                  !selected && "text-gray-400"
+                )}
+              />
+              <ChevronsUpDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+            </div>
+          </PopoverTrigger>
+
+          <PopoverContent
+            side="bottom"
+            align="start"
+            sideOffset={4}
+            className="p-0 shadow-md rounded-md overflow-hidden z-50"
+            style={{
+              width: triggerWidth || "100%",
+              maxHeight: "240px",
+            }}
+          >
+            <Command className="w-full ring-0 focus:ring-0 focus-visible:ring-0 outline-none focus:outline-none">
+              <CommandInput
+                placeholder="Search currency..."
+                className="px-3 py-2 w-full text-sm bg-white border-none outline-none shadow-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+              />
+              <CommandEmpty className="p-2 text-center text-sm text-gray-500">
+                No currency found.
+              </CommandEmpty>
+              <CommandGroup className="h-[150px] overflow-y-auto">
+                {currencyList?.map((currency, index) => (
+                  <CommandItem
+                    key={index}
+                    value={currency}
+                    onSelect={(currentValue) => {
+                      field.onChange(currentValue);
+                      setIsCurrencyOpen(false);
+                    }}
+                    className={cn(
+                      "cursor-pointer px-3 py-2 hover:bg-gray-100 flex items-center",
+                      selected === currency ? "bg-blue-100" : ""
+                    )}
+                  >
+                    <Check
+                      className={cn(
+                        "mr-2 h-4 w-4 text-blue-600",
+                        selected === currency ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                    {currency}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </Command>
+          </PopoverContent>
+        </Popover>
+
+        {errors.currency && (
+          <p className="form-error mt-1">{errors.currency.message}</p>
+        )}
+      </div>
+    );
+  }}
+/> */}
+
+        <Controller
+          control={control}
+          name="currency"
+          rules={{ required: "Currency is required" }}
+          render={({ field }) => {
+            const selected = field.value;
+            const triggerRef = useRef<HTMLDivElement>(null);
+            const [triggerWidth, setTriggerWidth] = useState<number>(0);
+
+            useEffect(() => {
+              const updateWidth = () => {
+                if (triggerRef.current) {
+                  setTriggerWidth(triggerRef.current.offsetWidth);
+                }
+              };
+
+              updateWidth();
+
+              const observer = new ResizeObserver(() => updateWidth());
+              if (triggerRef.current) {
+                observer.observe(triggerRef.current);
+              }
+
+              window.addEventListener("resize", updateWidth);
+
+              return () => {
+                window.removeEventListener("resize", updateWidth);
+                observer.disconnect();
+              };
+            }, []);
+
+            return (
+              <div className="space-y-1 w-full">
+                <label className="form-label">Select Currency</label>
+                <Popover open={isCurrencyOpen} onOpenChange={setIsCurrencyOpen}>
+                  <PopoverTrigger asChild>
+                    <div
+                      ref={triggerRef}
+                      className="relative w-full cursor-pointer"
+                      onClick={() => setIsCurrencyOpen(true)}
+                    >
+                      <input
+                        type="text"
+                        readOnly
+                        value={selected || ""}
+                        placeholder="Select currency"
+                        className={cn(
+                          "form-input w-full pr-10 text-left cursor-pointer text-sm",
+                          "border border-gray-300",
+                          "focus:outline-none focus:ring-0 focus-visible:ring-0 ring-0",
+                          !selected && "text-gray-400"
+                        )}
+                      />
+                      <ChevronsUpDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                    </div>
+                  </PopoverTrigger>
+
+                  <PopoverContent
+                    side="bottom"
+                    align="start"
+                    sideOffset={4}
+                    className="p-0 shadow-md rounded-md overflow-hidden z-50 overflow-y-auto"
+                    style={{
+                      width: triggerWidth || "100%",
+                      maxHeight: "240px",
+                    }}
+                  >
+                    <Command className="w-full ring-0 focus:ring-0 focus-visible:ring-0 outline-none focus:outline-none">
+                      <CommandInput
+                        placeholder="Search currency..."
+                        className="px-3 py-2 w-full text-sm bg-white border-none outline-none shadow-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+                      />
+                      <CommandEmpty className="p-2 text-center text-sm text-gray-500">
+                        No currency found.
+                      </CommandEmpty>
+                      <CommandGroup>
+                        {currencyList?.map((currency, index) => (
+                          <CommandItem
+                            key={index}
+                            value={currency}
+                            onSelect={(currentValue) => {
+                              field.onChange(currentValue);
+                              setIsCurrencyOpen(false);
+                            }}
+                            className={cn(
+                              "cursor-pointer px-3 py-2 hover:bg-gray-100 flex items-center",
+                              selected === currency ? "bg-blue-100" : ""
+                            )}
+                          >
+                            <Check
+                              className={cn(
+                                "mr-2 h-4 w-4 text-blue-600",
+                                selected === currency ? "opacity-100" : "opacity-0"
+                              )}
+                            />
+                            {currency}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+
+                {errors.currency && (
+                  <p className="form-error mt-1">{errors.currency.message}</p>
+                )}
+              </div>
+            );
+          }}
+        />
+
+
+
+
+
 
         <div>
           <label className="form-label">Invoice Number</label>

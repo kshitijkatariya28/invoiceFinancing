@@ -9,6 +9,7 @@ import {
 
 import { API_BASE_URL } from '@/lib/constants';
 import { getAccessToken } from '@/lib/authHelpers';
+import getCSRFToken from '@/lib/getCSRFToken';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/token`;
 
@@ -19,8 +20,14 @@ export class TokenService {
   static async createToken(payload: TokenCreate): Promise<TokenRead> {
     try {
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      const res = await axios.post(`${BASE_URL}/`, payload,{headers: {"Authorization": `Bearer ${token}`}});
+
+      const res = await axios.post(`${BASE_URL}/`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return res.data;
     } catch (error: any) {
       console.error('[TokenService] Create Token Error:', error);
@@ -36,8 +43,8 @@ export class TokenService {
   static async listTokens(): Promise<TokenRead[]> {
     try {
       const token = getAccessToken();
-      
-      const res = await axios.get(BASE_URL,{headers: {"Authorization": `Bearer ${token}`}});
+
+      const res = await axios.get(BASE_URL, { withCredentials: true });
       return res.data;
     } catch (error: any) {
       console.error('[TokenService] List Tokens Error:', error);
@@ -52,7 +59,7 @@ export class TokenService {
     try {
       const token = getAccessToken();
 
-      const res = await axios.get(`${BASE_URL}/${tokenId}`,{headers: {"Authorization": `Bearer ${token}`}});
+      const res = await axios.get(`${BASE_URL}/${tokenId}`, { withCredentials: true });
       return res.data;
     } catch (error: any) {
       console.error(`[TokenService] Get Token ${tokenId} Error:`, error);
@@ -69,8 +76,14 @@ export class TokenService {
     try {
 
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      const res = await axios.put(`${BASE_URL}/${tokenId}`, payload,{headers: {"Authorization": `Bearer ${token}`}});
+
+      const res = await axios.put(`${BASE_URL}/${tokenId}`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return res.data;
     } catch (error: any) {
       console.error(`[TokenService] Update Token ${tokenId} Error:`, error);
@@ -88,8 +101,14 @@ export class TokenService {
     try {
 
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      await axios.delete(`${BASE_URL}/${tokenId}`,{headers: {"Authorization": `Bearer ${token}`}});
+
+      await axios.delete(`${BASE_URL}/${tokenId}`, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
     } catch (error: any) {
       console.error(`[TokenService] Delete Token ${tokenId} Error:`, error);
       const message = error?.response?.data?.detail || 'Failed to delete token';

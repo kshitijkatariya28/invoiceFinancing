@@ -96,7 +96,7 @@ export class FxService {
 
       const token = getAccessToken();
 
-      const response = await axios.get(`${BASE_URL}/currencies-details`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/currencies-details`, {withCredentials: true});
 
       return response;
 

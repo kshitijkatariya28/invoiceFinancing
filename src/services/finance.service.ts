@@ -19,6 +19,7 @@ import {
 
 import { API_BASE_URL } from '@/lib/constants';
 import { getAccessToken } from '@/lib/authHelpers';
+import getCSRFToken from '@/lib/getCSRFToken';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/finance`;
 
@@ -36,7 +37,13 @@ export class FinanceService {
   // -------------------------------
   static async createFinanceBid(payload: FinanceBidCreate): Promise<FinanceBidOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/bids`, payload, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.post(`${BASE_URL}/bids`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Create bid failed:', error);
@@ -46,7 +53,7 @@ export class FinanceService {
 
   static async getFinanceBidById(bidId: string): Promise<FinanceBidOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/bids/${bidId}`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/bids/${bidId}`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error(`[FinanceService] Get bid ${bidId} failed:`, error);
@@ -60,7 +67,7 @@ export class FinanceService {
   }): Promise<FinanceBidOut[]> {
     try {
       const response = await axios.get(`${BASE_URL}/get-bids`, {
-        ...this.getAuthHeaders(),
+        withCredentials: true,
         params,
       });
       return response.data;
@@ -75,25 +82,31 @@ export class FinanceService {
     try {
 
       const response = await axios.get(`${BASE_URL}/get_finance`, {
-        ...this.getAuthHeaders(),
-        params: {Finance_id: finance_id}
+        withCredentials: true,
+        params: { Finance_id: finance_id }
       });
 
       return response?.data;
-      
+
     } catch (error) {
 
       console.log(error);
 
       throw error;
-      
+
     }
 
   }
 
   static async updateFinanceBid(bidId: string, payload: FinanceBidUpdate): Promise<FinanceBidOut> {
     try {
-      const response = await axios.patch(`${BASE_URL}/bids/${bidId}`, payload, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.patch(`${BASE_URL}/bids/${bidId}`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error(`[FinanceService] Update bid ${bidId} failed:`, error);
@@ -106,7 +119,13 @@ export class FinanceService {
   // -------------------------------
   static async createTokenizedInvoicePool(payload: TokenizedInvoicePoolCreate): Promise<TokenizedInvoicePoolOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/token-pools`, payload, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.post(`${BASE_URL}/token-pools`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Create tokenized pool failed:', error);
@@ -116,7 +135,7 @@ export class FinanceService {
 
   static async getTokenizedInvoicePoolById(poolId: string): Promise<TokenizedInvoicePoolOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/token-pools/${poolId}`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/token-pools/${poolId}`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error(`[FinanceService] Get token pool ${poolId} failed:`, error);
@@ -130,7 +149,7 @@ export class FinanceService {
   }): Promise<TokenizedInvoicePoolOut[]> {
     try {
       const response = await axios.get(`${BASE_URL}/token-pools`, {
-        ...this.getAuthHeaders(),
+        withCredentials: true,
         params,
       });
       return response.data;
@@ -142,7 +161,13 @@ export class FinanceService {
 
   static async updateTokenizedInvoicePool(poolId: string, payload: TokenizedInvoicePoolUpdate): Promise<TokenizedInvoicePoolOut> {
     try {
-      const response = await axios.patch(`${BASE_URL}/token-pools/${poolId}`, payload, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.patch(`${BASE_URL}/token-pools/${poolId}`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error(`[FinanceService] Update token pool ${poolId} failed:`, error);
@@ -155,7 +180,13 @@ export class FinanceService {
   // -------------------------------
   static async createRequest(payload: FinanceRequestCreate): Promise<FinanceRequestOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/requests`, payload, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.post(`${BASE_URL}/requests`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Create request failed:', error);
@@ -165,7 +196,7 @@ export class FinanceService {
 
   static async getAllFinanceRequests(): Promise<FinanceRequestOut[]> {
     try {
-      const response = await axios.get(`${BASE_URL}/requests`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/requests`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Failed to get finance requests:', error);
@@ -175,7 +206,7 @@ export class FinanceService {
 
   static async getAllFinanceBids(): Promise<FinanceBidOut[]> {
     try {
-      const response = await axios.get(`${BASE_URL}/bids`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/bids`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Failed to get finance bids:', error);
@@ -188,7 +219,13 @@ export class FinanceService {
   // -------------------------------
   static async depositToPool(amountWei: number): Promise<{ status: string; tx_hash: string }> {
     try {
-      const response = await axios.post(`${BASE_URL}/onchain/deposit`, {},{...this.getAuthHeaders(), params:{amount_wei: amountWei} });
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.post(`${BASE_URL}/onchain/deposit`, {}, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        }, params: { amount_wei: amountWei }
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Deposit to pool failed:', error);
@@ -198,7 +235,13 @@ export class FinanceService {
 
   static async withdrawFromPool(amountWei: number): Promise<{ status: string; tx_hash: string }> {
     try {
-      const response = await axios.post(`${BASE_URL}/onchain/withdraw`, {}, {...this.getAuthHeaders(), params: {amount_wei: amountWei}});
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.post(`${BASE_URL}/onchain/withdraw`, {}, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        }, params: { amount_wei: amountWei }
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Withdraw from pool failed:', error);
@@ -212,13 +255,19 @@ export class FinanceService {
     amountWei: number
   ): Promise<{ status: string; tx_hash: string }> {
     try {
-      const response = await axios.post(`${BASE_URL}/onchain/allocate`,{}, {...this.getAuthHeaders(), params:{
+      const csrfToken = getCSRFToken('csrf_token');
 
-        invoice_id: invoiceId.trim(),
-        borrower,
-        amount_wei: amountWei,
+      const response = await axios.post(`${BASE_URL}/onchain/allocate`, {}, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        }, params: {
 
-      }});
+          invoice_id: invoiceId.trim(),
+          borrower,
+          amount_wei: amountWei,
+
+        }
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Fund allocation failed:', error);
@@ -228,10 +277,16 @@ export class FinanceService {
 
   static async repayFunds(invoiceId: string, amountWei: number): Promise<{ status: string; tx_hash: string }> {
     try {
-      const response = await axios.post(`${BASE_URL}/onchain/repay`, {}, {...this.getAuthHeaders(), params: {        
-        invoice_id: invoiceId,
-        amount_wei: amountWei,
-      }});
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.post(`${BASE_URL}/onchain/repay`, {}, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        }, params: {
+          invoice_id: invoiceId,
+          amount_wei: amountWei,
+        }
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Repayment failed:', error);
@@ -241,7 +296,7 @@ export class FinanceService {
 
   static async getPoolBalance(): Promise<{ pool_balance: string }> {
     try {
-      const response = await axios.get(`${BASE_URL}/onchain/balance`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/onchain/balance`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Failed to get pool balance:', error);
@@ -251,7 +306,7 @@ export class FinanceService {
 
   static async getOutstandingDebt(invoiceId: string): Promise<{ outstanding_debt: string }> {
     try {
-      const response = await axios.get(`${BASE_URL}/onchain/${invoiceId}`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/onchain/${invoiceId}`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Failed to get outstanding debt:', error);
@@ -261,20 +316,20 @@ export class FinanceService {
 
   // Add to src/services/finance.service.ts
 
-static async getFinancesByInvoiceId(invoiceId: string): Promise<InvoiceFinance[]> {
-  try {
-    const response = await axios.get(`${BASE_URL}/bids/invoice/${invoiceId}`, this.getAuthHeaders());
-    return response.data;
-  } catch (error: any) {
-    console.error(`[FinanceService] Failed to fetch bids for invoice ${invoiceId}:`, error);
-    throw new Error(error?.response?.data?.detail || 'Failed to fetch invoice bids');
+  static async getFinancesByInvoiceId(invoiceId: string): Promise<InvoiceFinance[]> {
+    try {
+      const response = await axios.get(`${BASE_URL}/bids/invoice/${invoiceId}`, { withCredentials: true });
+      return response.data;
+    } catch (error: any) {
+      console.error(`[FinanceService] Failed to fetch bids for invoice ${invoiceId}:`, error);
+      throw new Error(error?.response?.data?.detail || 'Failed to fetch invoice bids');
+    }
   }
-}
 
 
   static async getBidsByFinanceId(financeId: string): Promise<FinanceBidBasic[]> {
     try {
-      const response = await axios.get(`${API_BASE_URL}/Bids/finance/${financeId}`, this.getAuthHeaders());
+      const response = await axios.get(`${API_BASE_URL}/Bids/finance/${financeId}`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Failed to fetch bids by finance ID:', error);
@@ -282,9 +337,15 @@ static async getFinancesByInvoiceId(invoiceId: string): Promise<InvoiceFinance[]
     }
   }
 
-    static async createSimpleBid(payload: BidCreate): Promise<BidResponse> {
+  static async createSimpleBid(payload: BidCreate): Promise<BidResponse> {
     try {
-      const response = await axios.post(`${API_BASE_URL}/Bids/`, payload, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.post(`${API_BASE_URL}/Bids/`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Failed to create simple bid:', error);
@@ -292,9 +353,15 @@ static async getFinancesByInvoiceId(invoiceId: string): Promise<InvoiceFinance[]
     }
   }
 
-    static async acceptBid(payload: AcceptBid): Promise<AxiosResponse> {
+  static async acceptBid(payload: AcceptBid): Promise<AxiosResponse> {
     try {
-      const response = await axios.post(`${API_BASE_URL}/Bids/accept`, {} ,{...this.getAuthHeaders(), params: {...payload}});
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.post(`${API_BASE_URL}/Bids/accept`, {}, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        }, params: { ...payload }
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FinanceService] Failed to create simple bid:', error);
@@ -302,20 +369,26 @@ static async getFinancesByInvoiceId(invoiceId: string): Promise<InvoiceFinance[]
     }
   }
 
-  static async verifyAcceptedBidPayment(order_id: string): Promise<AxiosResponse | void>{
+  static async verifyAcceptedBidPayment(order_id: string): Promise<AxiosResponse | void> {
 
     try {
+      const csrfToken = getCSRFToken('csrf_token');
 
-      const response = await axios.post(`${API_BASE_URL}/Bids/verify`, {}, {params: {order_id}, ...this.getAuthHeaders()});
+
+      const response = await axios.post(`${API_BASE_URL}/Bids/verify`, {}, {
+        params: { order_id }, withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
 
       return response?.data;
-      
+
     } catch (error) {
 
       console.log(error);
 
       throw error;
-      
+
     }
 
   }

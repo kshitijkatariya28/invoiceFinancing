@@ -1,4 +1,4 @@
-// src/services/notification.service.ts
+
 
 import axios from 'axios';
 import {
@@ -10,6 +10,7 @@ import {
 import { getAccessToken } from '@/lib/authHelpers';
 
 import { API_BASE_URL } from '@/lib/constants';
+import getCSRFToken from '@/lib/getCSRFToken';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/notifications`;
 
@@ -22,7 +23,7 @@ export class NotificationService {
 
       const token = getAccessToken();
 
-      const response = await axios.get(`${BASE_URL}/`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error('[NotificationService] Failed to list notifications:', error);
@@ -37,8 +38,14 @@ export class NotificationService {
     try {
 
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      const response = await axios.post(`${BASE_URL}/`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+
+      const response = await axios.post(`${BASE_URL}/`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error('[NotificationService] Failed to create notification:', error);
@@ -55,8 +62,14 @@ export class NotificationService {
   ): Promise<NotificationOut> {
     try {
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      const response = await axios.put(`${BASE_URL}/${notificationId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+
+      const response = await axios.put(`${BASE_URL}/${notificationId}`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error(`[NotificationService] Failed to update notification ${notificationId}:`, error);
@@ -71,8 +84,14 @@ export class NotificationService {
     try {
 
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      await axios.delete(`${BASE_URL}/${notificationId}`, {headers: {"Authorization": `Bearer ${token}`}});
+
+      await axios.delete(`${BASE_URL}/${notificationId}`, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
     } catch (error: any) {
       console.error(`[NotificationService] Failed to delete notification ${notificationId}:`, error);
       throw new Error(error?.response?.data?.detail || 'Failed to delete notification');
@@ -87,7 +106,7 @@ export class NotificationService {
 
       const token = getAccessToken();
 
-      const response = await axios.get(`${BASE_URL}/${notificationId}`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/${notificationId}`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       if (error?.response?.status === 404) return null;
@@ -113,22 +132,22 @@ export class NotificationService {
     }
   }
 
-  static async getAllDisputeMessages(dispute_id: string) :Promise<DisputeNotifications[] | void>{
+  static async getAllDisputeMessages(dispute_id: string): Promise<DisputeNotifications[] | void> {
 
     try {
 
       const token = getAccessToken();
 
-      const response = await axios.get(`${BASE_URL}/user/dispute-notifications?dispute_id=${dispute_id}`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/user/dispute-notifications?dispute_id=${dispute_id}`, { withCredentials: true });
 
       return response.data;
-      
+
     } catch (error: any) {
 
       console.log(error);
 
       throw new Error(error?.response?.data?.detail || 'Failed to get all dispute notifications');
-      
+
     }
 
   }

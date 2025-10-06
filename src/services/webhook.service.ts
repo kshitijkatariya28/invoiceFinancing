@@ -1,4 +1,4 @@
-// src/services/webhook.service.ts
+
 
 import axios from 'axios';
 import { WebhookEventCreate, WebhookEventOut } from '@/schemas/webhook';
@@ -6,6 +6,7 @@ import { WebhookEventCreate, WebhookEventOut } from '@/schemas/webhook';
 
 import { API_BASE_URL } from '@/lib/constants';
 import { getAccessToken } from '@/lib/authHelpers';
+import getCSRFToken from '@/lib/getCSRFToken';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/webhook`;
 
@@ -14,8 +15,12 @@ export class WebhookService {
   static async triggerWebhook(payload: WebhookEventCreate): Promise<WebhookEventOut> {
     try {
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      const response = await axios.post(`${BASE_URL}/trigger`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+
+      const response = await axios.post(`${BASE_URL}/trigger`, payload, {withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },});
       return response.data;
     } catch (error: any) {
       console.error('[WebhookService] triggerWebhook error:', error);
@@ -30,7 +35,7 @@ export class WebhookService {
     try {
       const token = getAccessToken();
 
-      const response = await axios.get(`${BASE_URL}/`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/`, {withCredentials: true});
       return response.data;
     } catch (error: any) {
       console.error('[WebhookService] listWebhookEvents error:', error);
@@ -45,7 +50,7 @@ export class WebhookService {
     try {
       const token = getAccessToken();
 
-      const response = await axios.get(`${BASE_URL}/${eventId}`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/${eventId}`, {withCredentials: true});
       return response.data;
     } catch (error: any) {
       console.error('[WebhookService] getWebhookEvent error:', error);

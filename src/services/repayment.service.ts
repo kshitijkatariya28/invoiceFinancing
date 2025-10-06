@@ -9,6 +9,7 @@ import {
 
 import { API_BASE_URL } from '@/lib/constants';
 import { getAccessToken } from '@/lib/authHelpers';
+import getCSRFToken from '@/lib/getCSRFToken';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/repayments`;
 
@@ -26,7 +27,13 @@ export class RepaymentService {
    */
   static async createRepayment(payload: RepaymentCreate): Promise<RepaymentOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/`, payload, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.post(`${BASE_URL}/`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error('[RepaymentService] Failed to create repayment:', error);
@@ -39,7 +46,7 @@ export class RepaymentService {
    */
   static async getRepayment(repaymentId: string): Promise<RepaymentOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/${repaymentId}`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/${repaymentId}`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error(`[RepaymentService] Failed to fetch repayment ${repaymentId}:`, error);
@@ -56,7 +63,7 @@ export class RepaymentService {
   }): Promise<RepaymentOut[]> {
     try {
       const response = await axios.get(`${BASE_URL}/`, {
-        ...this.getAuthHeaders(),
+        withCredentials: true,
         params,
       });
       return response.data;
@@ -74,7 +81,13 @@ export class RepaymentService {
     payload: RepaymentUpdate
   ): Promise<RepaymentOut> {
     try {
-      const response = await axios.put(`${BASE_URL}/${repaymentId}`, payload, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.put(`${BASE_URL}/${repaymentId}`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error(`[RepaymentService] Failed to update repayment ${repaymentId}:`, error);
@@ -87,7 +100,13 @@ export class RepaymentService {
    */
   static async deleteRepayment(repaymentId: string): Promise<void> {
     try {
-      await axios.delete(`${BASE_URL}/${repaymentId}`, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      await axios.delete(`${BASE_URL}/${repaymentId}`, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
     } catch (error: any) {
       console.error(`[RepaymentService] Failed to delete repayment ${repaymentId}:`, error);
       throw new Error(error?.response?.data?.detail || 'Failed to delete repayment');
@@ -107,10 +126,16 @@ export class RepaymentService {
     amountWei: number
   ): Promise<{ status: string; tx_hash: string }> {
     try {
+      const csrfToken = getCSRFToken('csrf_token');
+
       const response = await axios.post(
         `${BASE_URL}/onchain/deposit`, {},
-        {...this.getAuthHeaders(), params: {invoice_id: invoiceId, lock_period: lockPeriod, amount_wei: amountWei }},
-        
+        {
+          withCredentials: true, headers: {
+            'X-CSRF-Token': csrfToken,
+          }, params: { invoice_id: invoiceId, lock_period: lockPeriod, amount_wei: amountWei }
+        },
+
       );
       return response.data;
     } catch (error: any) {
@@ -127,10 +152,16 @@ export class RepaymentService {
     recipient: string
   ): Promise<{ status: string; tx_hash: string }> {
     try {
+      const csrfToken = getCSRFToken('csrf_token');
+
       const response = await axios.post(
         `${BASE_URL}/onchain/release`, {},
-        {...this.getAuthHeaders(), params:{invoice_id: invoiceId, recipient }},
-        
+        {
+          withCredentials: true, headers: {
+            'X-CSRF-Token': csrfToken,
+          }, params: { invoice_id: invoiceId, recipient }
+        },
+
       );
       return response.data;
     } catch (error: any) {
@@ -147,10 +178,16 @@ export class RepaymentService {
     payer: string
   ): Promise<{ status: string; tx_hash: string }> {
     try {
+      const csrfToken = getCSRFToken('csrf_token');
+
       const response = await axios.post(
-        `${BASE_URL}/onchain/refund`,{},
-        {...this.getAuthHeaders(), params:{invoice_id: invoiceId, payer}},
-        
+        `${BASE_URL}/onchain/refund`, {},
+        {
+          withCredentials: true, headers: {
+            'X-CSRF-Token': csrfToken,
+          }, params: { invoice_id: invoiceId, payer }
+        },
+
       );
       return response.data;
     } catch (error: any) {
@@ -164,7 +201,7 @@ export class RepaymentService {
    */
   static async getEscrowInfo(invoiceId: string): Promise<any> {
     try {
-      const response = await axios.get(`${BASE_URL}/onchain/${invoiceId}`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/onchain/${invoiceId}`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error('[RepaymentService] Failed to get escrow info:', error);
@@ -177,7 +214,7 @@ export class RepaymentService {
    */
   static async getDepositedAmount(invoiceId: string): Promise<{ amount: string }> {
     try {
-      const response = await axios.get(`${BASE_URL}/onchain/${invoiceId}/amount`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/onchain/${invoiceId}/amount`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error('[RepaymentService] Failed to get deposited amount:', error);
@@ -190,7 +227,7 @@ export class RepaymentService {
    */
   static async getSettlementTime(invoiceId: string): Promise<{ settlement_time: number }> {
     try {
-      const response = await axios.get(`${BASE_URL}/onchain/${invoiceId}/settle`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/onchain/${invoiceId}/settle`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error('[RepaymentService] Failed to get settlement time:', error);

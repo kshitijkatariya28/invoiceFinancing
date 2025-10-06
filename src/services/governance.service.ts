@@ -22,7 +22,7 @@ export class GovernanceService {
 
       const token = getAccessToken();
 
-      const response = await axios.post(`${BASE_URL}/proposal`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.post(`${BASE_URL}/proposal`, payload, {withCredentials: true});
       return response.data;
     } catch (error: any) {
       console.error('[GovernanceService] Failed to create proposal:', error);
@@ -35,7 +35,7 @@ export class GovernanceService {
     try {
       const token = getAccessToken();
 
-      const response = await axios.get(`${BASE_URL}/proposals`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/proposals`, {withCredentials: true});
       return response.data;
     } catch (error: any) {
       console.error('[GovernanceService] Failed to list proposals:', error);
@@ -50,7 +50,7 @@ export class GovernanceService {
 
       const token = getAccessToken();
 
-      const response = await axios.post(`${BASE_URL}/vote`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.post(`${BASE_URL}/vote`, payload, {withCredentials: true});
       return response.data;
     } catch (error: any) {
       console.error('[GovernanceService] Failed to cast vote:', error);

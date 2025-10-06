@@ -127,11 +127,18 @@ export default function SignupPage() {
       toast.success("Account Created Succesfully");
 
       await refresh();
-      router.push('/auth/login');
 
-    } catch (error) {
+      setTimeout(() => {
+        
+        router.push('/auth/login');
+
+      }, 1000)
+
+    } catch (error: any) {
 
       console.log(error);
+
+      toast.error(error?.response?.data?.detail);
 
     }
 

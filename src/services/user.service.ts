@@ -15,6 +15,7 @@ import {
 
 import { API_BASE_URL } from '@/lib/constants';
 import { getAccessToken } from '@/lib/authHelpers';
+import getCSRFToken from '@/lib/getCSRFToken';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/user`;
 
@@ -24,11 +25,7 @@ export class UserService {
     try {
       const response = await axios.get(`${BASE_URL}/me`, {
 
-          headers:{
-
-            "Authorization": `Bearer ${token}`
-
-          }
+        withCredentials: true
 
       });
       return response.data;
@@ -60,8 +57,14 @@ export class UserService {
 
   static async submitPasswordReset(payload: PasswordResetSubmit): Promise<{ message: string }> {
     try {
+      const csrfToken = getCSRFToken('csrf_token');
+
       const token = getAccessToken();
-      const response = await axios.post(`${API_BASE_URL}/api/v1/auth/reset-password`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.post(`${API_BASE_URL}/api/v1/auth/reset-password`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error) {
       console.error('[UserService] Failed to submit password reset:', error);
@@ -76,11 +79,7 @@ export class UserService {
 
       const response = await axios.get(`${BASE_URL}/kyc-status`, {
 
-        headers:{
-
-          "Authorization": `Bearer ${token}`
-
-        }
+        withCredentials: true
 
       });
       return response.data;
@@ -121,121 +120,133 @@ export class UserService {
   }
 
   static async getAllUsers(params?: { page: number; limit: number }): Promise<UserOut[]> {
-  try {
-    const response = await axios.get(`${BASE_URL}/admin`, {
-      params,
-    });
-    return response.data;
-  } catch (error) {
-    console.error('[UserService] Failed to fetch all users:', error);
-    throw new Error('Unable to fetch users');
-  }
-}
-
-static async updateKYCStatus(userId: string, status: 'Approved' | 'Rejected'): Promise<void> {
-  try {
-    await axios.post(`/api/v1/admin/users/${userId}/kyc-status`, { status });
-  } catch (error) {
-    console.error(`[UserService] Failed to update KYC status for user ${userId}:`, error);
-    throw new Error('Failed to update KYC status');
-  }
-}
-
-static async updateUserStatus(userId: string, isActive: boolean): Promise<void> {
-  try {
-    await axios.post(`/api/v1/admin/users/${userId}/status`, { is_active: isActive });
-  } catch (error) {
-    console.error(`[UserService] Failed to update status for user ${userId}:`, error);
-    throw new Error('Failed to update user status');
-  }
-}
-
-static async getAllBuyers(): Promise<[{username: string}] | void>{
-
-  try {
-
-    const token = getAccessToken();
-    
-    const response = await axios?.get(`${BASE_URL}/get-all-buyers`, {headers: {"Authorization": `Bearer ${token}`}});
-
-    return response?.data;
-
-  } catch (error: any) {
-
-    console.log("Failed to get the buyer list", error);
-
-    throw error?.message;
-
-
-    
+    try {
+      const response = await axios.get(`${BASE_URL}/admin`, {
+        params,
+      });
+      return response.data;
+    } catch (error) {
+      console.error('[UserService] Failed to fetch all users:', error);
+      throw new Error('Unable to fetch users');
+    }
   }
 
-}
-
-static async getAllRoles(): Promise<[{username: string}] | void> {
-
-  try {
-
-    const token = getAccessToken();
-
-    const response = await axios.get(`${BASE_URL}/get-user-role`, {headers: {"Authorization": `Bearer ${token}`}});
-    return response?.data;
-
-  } catch (error) {
-
-    console.log(error);
-
-    throw new Error(JSON.stringify(error));
-    
+  static async updateKYCStatus(userId: string, status: 'Approved' | 'Rejected'): Promise<void> {
+    try {
+      await axios.post(`/api/v1/admin/users/${userId}/kyc-status`, { status });
+    } catch (error) {
+      console.error(`[UserService] Failed to update KYC status for user ${userId}:`, error);
+      throw new Error('Failed to update KYC status');
+    }
   }
 
-}
-
-static async sendOTPForAadhar(aadhaar_number: string): Promise<AxiosResponse |  void>{
-
-  try {
-
-    const token = getAccessToken();
-
-    const response = await axios.post(`${BASE_URL}/send-otp`, {aadhaar_number}, {headers: {Authorization: `Bearer ${token}`}});
-    
-    return response?.data;
-    
-  } catch (error) {
-
-    console.log(error);
-
-    throw error;
-    
+  static async updateUserStatus(userId: string, isActive: boolean): Promise<void> {
+    try {
+      await axios.post(`/api/v1/admin/users/${userId}/status`, { is_active: isActive });
+    } catch (error) {
+      console.error(`[UserService] Failed to update status for user ${userId}:`, error);
+      throw new Error('Failed to update user status');
+    }
   }
 
-}
+  static async getAllBuyers(): Promise<[{ username: string }] | void> {
 
-static async verifyOTPForAadhar(otp: string, aadhaar_number: string): Promise<AxiosResponse | void> {
+    try {
 
-  try {
+      const token = getAccessToken();
 
-    const body = {
+      const response = await axios?.get(`${BASE_URL}/get-all-buyers`, { withCredentials: true });
 
-      otp,
-      aadhaar_number
+      return response?.data;
+
+    } catch (error: any) {
+
+      console.log("Failed to get the buyer list", error);
+
+      throw error?.message;
+
+
 
     }
-    
-    const token = getAccessToken();
 
-    const response = await axios.post(`${BASE_URL}/verify-otp`, body, {headers: {Authorization: `Bearer ${token}`}});
-    return response?.data;
-
-  } catch (error) {
-
-    console.log(error);
-
-    throw error;
-    
   }
 
-}
+  static async getAllRoles(): Promise<[{ username: string }] | void> {
+
+    try {
+
+      const token = getAccessToken();
+
+      const response = await axios.get(`${BASE_URL}/get-user-role`, { withCredentials: true });
+      return response?.data;
+
+    } catch (error) {
+
+      console.log(error);
+
+      throw new Error(JSON.stringify(error));
+
+    }
+
+  }
+
+  static async sendOTPForAadhar(aadhaar_number: string): Promise<AxiosResponse | void> {
+
+    try {
+
+      const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
+
+
+      const response = await axios.post(`${BASE_URL}/send-otp`, { aadhaar_number }, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
+
+      return response?.data;
+
+    } catch (error) {
+
+      console.log(error);
+
+      throw error;
+
+    }
+
+  }
+
+  static async verifyOTPForAadhar(otp: string, aadhaar_number: string): Promise<AxiosResponse | void> {
+
+    try {
+
+      const body = {
+
+        otp,
+        aadhaar_number
+
+      }
+
+      const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
+
+
+      const response = await axios.post(`${BASE_URL}/verify-otp`, body, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
+      return response?.data;
+
+    } catch (error) {
+
+      console.log(error);
+
+      throw error;
+
+    }
+
+  }
 
 }
 

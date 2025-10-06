@@ -15,8 +15,10 @@ import { API_BASE_URL } from '@/lib/constants';
 
 import { UserRegister } from '@/schemas/user';
 import { getAccessToken } from '@/lib/authHelpers';
+import getCSRFToken from '@/lib/getCSRFToken';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/auth`;
+
 
 export class AuthService {
   // static async registerUser(payload: UserRegister): Promise<TokenResponse> {
@@ -28,14 +30,48 @@ export class AuthService {
   }
 
   static async loginUser(payload: LoginRequest): Promise<TokenResponse> {
-    const response = await axios.post(`${BASE_URL}/login`, payload);
-    return response.data;
+
+    try {
+      
+        const response = await axios.post(`${BASE_URL}/login`, payload);
+        return response.data;
+
+    } catch (error) {
+
+      console.log(error);
+
+      throw error;
+      
+    }
+
   }
 
   static async verifyOtp(payload: VerifyOtp): Promise<TokenResponse> {
-    const token = getAccessToken();
-    const response = await axios.post(`${BASE_URL}/verify-otp`, payload, {headers: {"Authorization": `Bearer ${token}`}});
-    return response.data;
+
+    try {
+
+      const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
+
+      console.log("The csrf token we are getting is", csrfToken);
+
+      const response = await axios.post(`${BASE_URL}/verify-otp`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+      // const response = await axios.post(`${BASE_URL}/verify-otp/`, payload, {
+      //   withCredentials: true,
+      //   headers: {
+      //     'X-CSRF-Token': csrfToken,
+      //   },
+      // });
+      return response.data;
+
+    } catch (error) {
+
+      console.log(error);
+
+      throw error;
+
+    }
+
   }
 
   static async loginAdmin(payload: LoginRequest): Promise<TokenResponse> {

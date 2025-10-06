@@ -8,6 +8,7 @@ import {
 } from '@/schemas/fee';
 import { getAccessToken } from '@/lib/authHelpers';
 import { API_BASE_URL } from '@/lib/constants';
+import getCSRFToken from '@/lib/getCSRFToken';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/fees`;
 
@@ -25,7 +26,13 @@ export class FeeService {
    */
   static async createPlatformFee(payload: PlatformFeeCreate): Promise<PlatformFeeOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/`, payload, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.post(`${BASE_URL}/`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FeeService] Failed to create fee:', error);
@@ -38,7 +45,7 @@ export class FeeService {
    */
   static async getPlatformFeeById(feeId: string): Promise<PlatformFeeOut> {
     try {
-      const response = await axios.get(`${BASE_URL}/${feeId}`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/${feeId}`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error(`[FeeService] Failed to get fee ${feeId}:`, error);
@@ -56,7 +63,7 @@ export class FeeService {
   }): Promise<PlatformFeeOut[]> {
     try {
       const response = await axios.get(`${BASE_URL}/`, {
-        ...this.getAuthHeaders(),
+        withCredentials: true,
         params,
       });
       return response.data;
@@ -71,7 +78,13 @@ export class FeeService {
    */
   static async updatePlatformFee(feeId: string, payload: PlatformFeeUpdate): Promise<PlatformFeeOut> {
     try {
-      const response = await axios.patch(`${BASE_URL}/${feeId}`, payload, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.patch(`${BASE_URL}/${feeId}`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error(`[FeeService] Failed to update fee ${feeId}:`, error);
@@ -84,7 +97,13 @@ export class FeeService {
    */
   static async deactivatePlatformFee(feeId: string): Promise<PlatformFeeOut> {
     try {
-      const response = await axios.post(`${BASE_URL}/${feeId}/deactivate`, {}, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.post(`${BASE_URL}/${feeId}/deactivate`, {}, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error(`[FeeService] Failed to deactivate fee ${feeId}:`, error);
@@ -104,10 +123,16 @@ export class FeeService {
     amounts: number[]
   ): Promise<{ status: string; tx_hash: string }> {
     try {
+      const csrfToken = getCSRFToken('csrf_token');
+
       const response = await axios.post(
         `${BASE_URL}/distribute`,
         { recipients, amounts },
-        this.getAuthHeaders()
+        {
+          withCredentials: true, headers: {
+            'X-CSRF-Token': csrfToken,
+          },
+        }
       );
       return response.data;
     } catch (error: any) {
@@ -121,7 +146,13 @@ export class FeeService {
    */
   static async sweepToTreasury(): Promise<{ status: string; tx_hash: string }> {
     try {
-      const response = await axios.post(`${BASE_URL}/sweep`, {}, this.getAuthHeaders());
+      const csrfToken = getCSRFToken('csrf_token');
+
+      const response = await axios.post(`${BASE_URL}/sweep`, {}, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error('[FeeService] Failed to sweep to treasury:', error);
@@ -134,11 +165,19 @@ export class FeeService {
    */
   static async setTreasuryAddress(newAddress: string): Promise<{ status: string; tx_hash: string }> {
     try {
+      const csrfToken = getCSRFToken('csrf_token');
+
       const response = await axios.post(
         `${BASE_URL}/set-treasury`,
         {},
-        {...this.getAuthHeaders(), params:{new_address: newAddress }}
-        
+        {
+          withCredentials: true, params: {
+            new_address: newAddress, headers: {
+              'X-CSRF-Token': csrfToken,
+            },
+          }
+        }
+
       );
       return response.data;
     } catch (error: any) {
@@ -152,7 +191,7 @@ export class FeeService {
    */
   static async getTreasuryAddress(): Promise<{ treasury_address: string }> {
     try {
-      const response = await axios.get(`${BASE_URL}/treasury-address`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/treasury-address`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error('[FeeService] Failed to get treasury address:', error);
@@ -165,7 +204,7 @@ export class FeeService {
    */
   static async getAvailableFees(): Promise<{ available_fees: string }> {
     try {
-      const response = await axios.get(`${BASE_URL}/available`, this.getAuthHeaders());
+      const response = await axios.get(`${BASE_URL}/available`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error('[FeeService] Failed to get available fees:', error);

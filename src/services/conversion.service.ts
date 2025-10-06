@@ -9,6 +9,7 @@ import {
 import { getAccessToken } from '@/lib/authHelpers';
 
 import { API_BASE_URL } from '@/lib/constants';
+import getCSRFToken from '@/lib/getCSRFToken';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/conversions`;
 
@@ -17,8 +18,14 @@ export class ConversionService {
     try {
 
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      const response = await axios.post(`${BASE_URL}/`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+
+      const response = await axios.post(`${BASE_URL}/`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error) {
       console.error('[ConversionService] Failed to create conversion:', error);
@@ -32,14 +39,14 @@ export class ConversionService {
 
       const token = getAccessToken();
 
-      const response = await axios.get(`${BASE_URL}/`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/`, { withCredentials: true });
       return response?.data;
-      
+
     } catch (error) {
 
       console.log(error);
       throw new Error("Failed To Get Conversions");
-      
+
     }
 
 
@@ -50,7 +57,7 @@ export class ConversionService {
     try {
       const token = getAccessToken();
 
-      const response = await axios.get(`${BASE_URL}/${conversionId}`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/${conversionId}`, { withCredentials: true });
       return response.data;
     } catch (error) {
       console.error(`[ConversionService] Failed to retrieve conversion ${conversionId}:`, error);
@@ -64,8 +71,14 @@ export class ConversionService {
   ): Promise<ConversionOut> {
     try {
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      const response = await axios.put(`${BASE_URL}/${conversionId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+
+      const response = await axios.put(`${BASE_URL}/${conversionId}`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error) {
       console.error(`[ConversionService] Failed to update conversion ${conversionId}:`, error);
@@ -75,10 +88,16 @@ export class ConversionService {
 
   static async processConversion(conversionId: string): Promise<ConversionOut> {
     try {
-      
-      const token = getAccessToken();
 
-      const response = await axios.post(`${BASE_URL}/${conversionId}/process`, {}, {headers: {"Authorization": `Bearer ${token}`}});
+      const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
+
+
+      const response = await axios.post(`${BASE_URL}/${conversionId}/process`, {}, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error) {
       console.error(`[ConversionService] Failed to process conversion ${conversionId}:`, error);

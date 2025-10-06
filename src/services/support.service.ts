@@ -9,6 +9,7 @@ import {
 
 import { API_BASE_URL } from '@/lib/constants';
 import { getAccessToken } from '@/lib/authHelpers';
+import getCSRFToken from '@/lib/getCSRFToken';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/support`;
 
@@ -19,8 +20,14 @@ export class SupportService {
   static async createTicket(payload: SupportTicketCreate): Promise<SupportTicketOut> {
     try {
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      const response = await axios.post(`${BASE_URL}/`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+
+      const response = await axios.post(`${BASE_URL}/`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error('[SupportService] Failed to create support ticket:', error);
@@ -35,7 +42,7 @@ export class SupportService {
     try {
       const token = getAccessToken();
 
-      const response = await axios.get(`${BASE_URL}/${ticketId}`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/${ticketId}`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error(`[SupportService] Failed to fetch ticket ${ticketId}:`, error);
@@ -54,9 +61,9 @@ export class SupportService {
     try {
       const token = getAccessToken();
 
-      console.log("The token we are getting is" ,token)
+      console.log("The token we are getting is", token)
 
-      const response = await axios.get(`${BASE_URL}/`, {headers: {"Authorization": `Bearer ${token}`}, params });
+      const response = await axios.get(`${BASE_URL}/`, { withCredentials: true, params });
       return response.data;
     } catch (error: any) {
       console.error('[SupportService] Failed to list tickets:', error);
@@ -71,8 +78,14 @@ export class SupportService {
   ): Promise<SupportTicketOut> {
     try {
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      const response = await axios.put(`${BASE_URL}/${ticketId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+
+      const response = await axios.put(`${BASE_URL}/${ticketId}`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error(`[SupportService] Failed to update ticket ${ticketId}:`, error);
@@ -84,8 +97,14 @@ export class SupportService {
   static async deleteTicket(ticketId: string): Promise<void> {
     try {
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      await axios.delete(`${BASE_URL}/${ticketId}`, {headers: {"Authorization": `Bearer ${token}`}});
+
+      await axios.delete(`${BASE_URL}/${ticketId}`, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
     } catch (error: any) {
       console.error(`[SupportService] Failed to delete ticket ${ticketId}:`, error);
       throw new Error(error?.response?.data?.detail || 'Failed to delete support ticket');

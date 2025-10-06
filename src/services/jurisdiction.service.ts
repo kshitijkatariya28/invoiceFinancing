@@ -9,6 +9,7 @@ import {
 
 import { API_BASE_URL } from '@/lib/constants';
 import { getAccessToken } from '@/lib/authHelpers';
+import getCSRFToken from '@/lib/getCSRFToken';
 
 const BASE_URL = `${API_BASE_URL}/api/v1/jurisdictions`;
 
@@ -18,8 +19,14 @@ export class JurisdictionService {
     try {
 
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      const response = await axios.post(`${BASE_URL}/`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+
+      const response = await axios.post(`${BASE_URL}/`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error('[JurisdictionService] Create rule failed:', error);
@@ -37,7 +44,7 @@ export class JurisdictionService {
     try {
       const token = getAccessToken();
 
-      const response = await axios.get(BASE_URL, {headers: {"Authorization": `Bearer ${token}`}, params });
+      const response = await axios.get(BASE_URL, { withCredentials: true, params });
       return response.data;
     } catch (error: any) {
       console.error('[JurisdictionService] List rules failed:', error);
@@ -50,7 +57,7 @@ export class JurisdictionService {
     try {
       const token = getAccessToken();
 
-      const response = await axios.get(`${BASE_URL}/${ruleId}`, {headers: {"Authorization": `Bearer ${token}`}});
+      const response = await axios.get(`${BASE_URL}/${ruleId}`, { withCredentials: true });
       return response.data;
     } catch (error: any) {
       console.error(`[JurisdictionService] Get rule ${ruleId} failed:`, error);
@@ -64,8 +71,14 @@ export class JurisdictionService {
   ): Promise<JurisdictionRuleOut> {
     try {
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      const response = await axios.put(`${BASE_URL}/${ruleId}`, payload, {headers: {"Authorization": `Bearer ${token}`}});
+
+      const response = await axios.put(`${BASE_URL}/${ruleId}`, payload, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
       return response.data;
     } catch (error: any) {
       console.error(`[JurisdictionService] Update rule ${ruleId} failed:`, error);
@@ -77,8 +90,14 @@ export class JurisdictionService {
   static async deleteRule(ruleId: string): Promise<void> {
     try {
       const token = getAccessToken();
+      const csrfToken = getCSRFToken('csrf_token');
 
-      await axios.delete(`${BASE_URL}/${ruleId}`, {headers: {"Authorization": `Bearer ${token}`}});
+
+      await axios.delete(`${BASE_URL}/${ruleId}`, {
+        withCredentials: true, headers: {
+          'X-CSRF-Token': csrfToken,
+        },
+      });
     } catch (error: any) {
       console.error(`[JurisdictionService] Delete rule ${ruleId} failed:`, error);
       throw new Error(error?.response?.data?.detail || 'Failed to delete jurisdiction rule');
